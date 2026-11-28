@@ -168,6 +168,14 @@
         .original-price { text-decoration: line-through; color: var(--ws-muted); font-size: .85rem; margin-left: 6px; }
         .badge-discount { background: var(--ws-gold); color: #fff; font-weight: 600; }
         .rating-stars { color: var(--ws-gold); letter-spacing: 1px; }
+        .product-card .product-image { transition: transform .45s ease; }
+        .product-card:hover .product-image { transform: scale(1.06); }
+        .product-brand { text-transform: uppercase; letter-spacing: .12em; font-weight: 700; color: var(--ws-gold); font-size: .72rem; }
+        .product-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.9em; }
+        .product-name a:hover { color: var(--ws-gold) !important; }
+        .product-spec-mini { font-size: .78rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .product-spec-mini i { color: var(--ws-gold); }
+        .product-save { font-size: .78rem; font-weight: 600; color: #2e7d32; }
         .btn-add-cart { background: var(--ws-black); border: 1px solid var(--ws-black); color: #fff; font-size: .85rem; }
         .btn-add-cart:hover { background: var(--ws-gold); border-color: var(--ws-gold); color: #fff; }
         .btn-gold { background: var(--ws-gold); border: 1px solid var(--ws-gold); color: #fff; font-weight: 600; }

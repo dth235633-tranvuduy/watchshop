@@ -66,46 +66,8 @@
 
 <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4" id="productList">
     @forelse($sanpham as $sp)
-        @php $salePrice = $sp->dongia * (100 - $sp->giamgia) / 100; @endphp
         <div class="col">
-            <div class="card product-card h-100">
-                <div class="position-relative overflow-hidden">
-                    @php
-                        $imgUrl = !empty($sp->hinhanh)
-                            ? (str_starts_with($sp->hinhanh, 'http') ? $sp->hinhanh : route('frontend.hinhanh', ['path' => $sp->hinhanh]))
-                            : route('frontend.hinhanh', ['path' => '__missing__']);
-                    @endphp
-                    <img src="{{ $imgUrl }}"
-                         class="card-img-top product-image"
-                         alt="{{ $sp->tensanpham }}"
-                         loading="lazy"
-                         onerror="this.onerror=null;this.src='{{ route('frontend.hinhanh', ['path' => '__missing__']) }}';">
-                    @if($sp->giamgia > 0)
-                        <span class="badge badge-discount position-absolute top-0 start-0 m-2">-{{ $sp->giamgia }}%</span>
-                    @endif
-                </div>
-                <div class="card-body d-flex flex-column">
-                    <small class="text-muted mb-1">{{ optional($sp->HangSanXuat)->tenhang }}</small>
-                    <h6 class="card-title text-truncate mb-2">{{ $sp->tensanpham }}</h6>
-                    <div class="rating-stars small mb-2">
-                        @for($star = 1; $star <= 5; $star++)
-                            <i class="fas fa-star{{ $star <= round($sp->danhgia) ? '' : ' text-muted' }}"></i>
-                        @endfor
-                    </div>
-                    <div class="mt-auto">
-                        <div class="mb-2">
-                            <span class="price">{{ number_format($salePrice, 0, ',', '.') }} đ</span>
-                            @if($sp->giamgia > 0)
-                                <span class="original-price">{{ number_format($sp->dongia, 0, ',', '.') }} đ</span>
-                            @endif
-                        </div>
-                        <div class="d-flex gap-2">
-                            <a href="{{ route('frontend.sanpham.chitiet', ['tenloai_slug' => $sp->LoaiSanPham->tenloai_slug ?? 'san-pham', 'tensanpham_slug' => $sp->tensanpham_slug]) }}" class="btn btn-outline-gold btn-sm flex-grow-1"><i class="fas fa-eye"></i></a>
-                            <a href="{{ route('frontend.giohang.them', $sp->tensanpham_slug) }}" class="btn btn-add-cart btn-sm flex-grow-1"><i class="fas fa-cart-plus me-1"></i>Thêm</a>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            @include('frontend.partials.product_card', ['sp' => $sp])
         </div>
     @empty
         <div class="col-12 text-center py-5">
