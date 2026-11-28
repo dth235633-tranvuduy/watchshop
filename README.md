@@ -88,7 +88,7 @@ WatchShop mô phỏng quy trình bán đồng hồ trực tuyến:
 - Hủy đơn (khi chưa giao và chưa thanh toán), xác nhận đã thanh toán chuyển khoản.
 - Yêu cầu đổi/trả trong 7 ngày sau khi giao hàng; hoàn tiền về tài khoản ngân hàng đã cung cấp trong 2–5 ngày làm việc.
 - Đánh giá sản phẩm đã mua, hiển thị ngay trên trang sản phẩm.
-- Dùng mã giảm giá (voucher) dành cho thành viên.
+- Dùng mã giảm giá (voucher) theo đối tượng được admin quy định; mỗi tài khoản chỉ dùng mỗi mã 1 lần.
 
 ### Dành cho khách vãng lai (không cần tài khoản)
 
@@ -345,7 +345,7 @@ Các lệnh tải dữ liệu bên ngoài cần kết nối mạng. Hãy kiểm 
 
 ## Kiểm thử và định dạng mã nguồn
 
-Bộ kiểm thử tự động hiện có **82 test** (PHPUnit, chạy trên SQLite in-memory), bao phủ luồng đặt hàng của khách có tài khoản và khách vãng lai, phân quyền nhân viên/admin, đổi/trả, nhập kho và thông báo hàng về.
+Bộ kiểm thử tự động hiện có **89 test** (PHPUnit, chạy trên SQLite in-memory), bao phủ luồng đặt hàng của khách có tài khoản và khách vãng lai, phân quyền nhân viên/admin, voucher theo đối tượng, đổi/trả, nhập kho và thông báo hàng về.
 
 Chạy toàn bộ test:
 

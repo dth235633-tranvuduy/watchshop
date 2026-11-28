@@ -21,8 +21,8 @@ class KhachHangController extends Controller
 {
     public function __construct()
     {
-        // Đặt hàng mở cho khách vãng lai; các trang tài khoản vẫn bắt đăng nhập.
-        $this->middleware('auth')->except(['getDatHang', 'postDatHang', 'getDatHangThanhCong']);
+        // Đặt hàng và áp mã giảm giá mở cho khách vãng lai; các trang tài khoản vẫn bắt đăng nhập.
+        $this->middleware('auth')->except(['getDatHang', 'postDatHang', 'getDatHangThanhCong', 'postApDungVoucher']);
     }
 
     public function getHome()
@@ -98,6 +98,17 @@ class KhachHangController extends Controller
 
         $subtotal = collect($cart)->sum(fn (array $item): float => $item['price'] * $item['qty']);
         $voucher = session('voucher');
+
+        // Mã đã lưu trong phiên có thể không còn hợp lệ với người đang xem
+        // (đổi tài khoản, sai đối tượng, đã dùng rồi) — kiểm tra lại trước khi hiển thị.
+        if ($voucher) {
+            $voucherModel = Voucher::find($voucher['id'] ?? null);
+            if (! $voucherModel || ! $voucherModel->isUsable($subtotal) || $voucherModel->lyDoKhongApDungCho(Auth::user())) {
+                session()->forget('voucher');
+                $voucher = null;
+            }
+        }
+
         $discount = $voucher ? (float) ($voucher['discount'] ?? 0) : 0;
         $shipping = 0;
         $vat = round(max(0, $subtotal - $discount) * 0.10, 2);
@@ -118,6 +129,10 @@ class KhachHangController extends Controller
         }
         if (! $voucher->isUsable($subtotal)) {
             return back()->with('error', $voucher->unavailableReason($subtotal) ?? 'Mã giảm giá chưa thể áp dụng.');
+        }
+
+        if ($lyDoDoiTuong = $voucher->lyDoKhongApDungCho(Auth::user())) {
+            return back()->with('error', $lyDoDoiTuong);
         }
 
         session()->put('voucher', [
@@ -174,10 +189,16 @@ class KhachHangController extends Controller
             $voucherData = session('voucher');
             $voucher = $voucherData ? Voucher::lockForUpdate()->find($voucherData['id']) : null;
             $subtotal = collect($cart)->sum(fn (array $item): float => $item['price'] * $item['qty']);
-            $discount = $voucher && $voucher->isUsable($subtotal) ? $voucher->discountFor($subtotal) : 0;
+            // Kiểm tra lại đối tượng áp dụng ngay lúc đặt hàng: phiên áp mã và
+            // tài khoản đặt hàng có thể khác nhau (áp mã lúc chưa đăng nhập...).
+            $voucherHopLe = $voucher
+                && $voucher->isUsable($subtotal)
+                && ! $voucher->lyDoKhongApDungCho(Auth::user());
+            $voucherBiGo = $voucherData && ! $voucherHopLe;
+            $discount = $voucherHopLe ? $voucher->discountFor($subtotal) : 0;
             $vat = round(max(0, $subtotal - $discount) * 0.10, 2);
             $shipping = 0;
-            $donhang->voucher_id = $voucher?->id;
+            $donhang->voucher_id = $voucherHopLe ? $voucher->id : null;
             $donhang->tiengiam = $discount;
             $donhang->tongtien = max(0, $subtotal - $discount + $vat + $shipping);
             $donhang->tennguoinhan = $validated['tennguoinhan'];
@@ -216,7 +237,13 @@ class KhachHangController extends Controller
             session()->forget('voucher');
             session()->flash('latest_order_id', $donhang->id);
 
-            return redirect()->route('user.dathangthanhcong');
+            $redirect = redirect()->route('user.dathangthanhcong');
+
+            if ($voucherBiGo) {
+                $redirect->with('warning', 'Mã giảm giá đã được gỡ khỏi đơn vì không áp dụng cho tài khoản hiện tại của bạn.');
+            }
+
+            return $redirect;
         } catch (Throwable $exception) {
             DB::rollBack();
 

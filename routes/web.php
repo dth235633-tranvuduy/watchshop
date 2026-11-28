@@ -84,7 +84,6 @@ Route::prefix('user')->name('user.')->middleware(['auth', 'active', 'activity'])
     Route::patch('/don-hang/{id}/huy', [KhachHangController::class, 'postHuyDon'])->name('donhang.huy');
     Route::post('/don-hang/{id}/doi-tra', [KhachHangController::class, 'postDoiTra'])->name('donhang.doitra');
     Route::patch('/don-hang/{id}/doi-tra/{yeuCauId}/huy', [KhachHangController::class, 'patchHuyYeuCauDoiTra'])->name('donhang.doitra.huy');
-    Route::post('/ap-dung-voucher', [KhachHangController::class, 'postApDungVoucher'])->name('voucher.apdung');
     Route::post('/danh-gia/{sanphamId}', [KhachHangController::class, 'postDanhGia'])->name('danhgia.luu');
 
     Route::post('/dang-xuat', [KhachHangController::class, 'postDangXuat'])->name('dangxuat');
@@ -95,6 +94,7 @@ Route::prefix('user')->name('user.')->middleware(['active'])->group(function () 
     Route::get('/dat-hang', [KhachHangController::class, 'getDatHang'])->name('dathang');
     Route::post('/dat-hang', [KhachHangController::class, 'postDatHang'])->name('dathang');
     Route::get('/dat-hang-thanh-cong', [KhachHangController::class, 'getDatHangThanhCong'])->name('dathangthanhcong');
+    Route::post('/ap-dung-voucher', [KhachHangController::class, 'postApDungVoucher'])->name('voucher.apdung');
 });
 
 // Route alias hỗ trợ trang đăng nhập user

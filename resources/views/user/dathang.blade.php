@@ -133,16 +133,13 @@
                     </div>
                 @endforeach
 
-                @auth
-                    <form method="POST" action="{{ route('user.voucher.apdung') }}" class="input-group mt-3">
-                        @csrf
-                        <input name="code" class="form-control" placeholder="Nhập mã giảm giá"
-                               value="{{ $voucher['code'] ?? '' }}" maxlength="50">
-                        <button class="btn btn-outline-gold" type="submit">Áp dụng</button>
-                    </form>
-                @else
-                    <p class="small text-muted mt-3 mb-0"><i class="fas fa-ticket me-1"></i><a href="{{ route('login') }}">Đăng nhập</a> để sử dụng mã giảm giá dành cho thành viên.</p>
-                @endauth
+                <form method="POST" action="{{ route('user.voucher.apdung') }}" class="input-group mt-3">
+                    @csrf
+                    <input name="code" class="form-control" placeholder="Nhập mã giảm giá"
+                           value="{{ $voucher['code'] ?? '' }}" maxlength="50">
+                    <button class="btn btn-outline-gold" type="submit">Áp dụng</button>
+                </form>
+                <p class="small text-muted mt-2 mb-0"><i class="fas fa-ticket me-1"></i>Một số mã chỉ dành cho nhóm khách nhất định (thành viên, nhân viên hoặc khách vãng lai) — hệ thống sẽ thông báo nếu mã không áp dụng cho bạn.</p>
 
                 <div class="d-flex justify-content-between mt-3">
                     <span>Tổng tiền</span>

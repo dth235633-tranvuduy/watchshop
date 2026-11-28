@@ -57,6 +57,7 @@ class AdminVoucherController extends Controller
             'ngay_ketthuc' => ['nullable', 'date', 'after_or_equal:ngay_batdau'],
             'soluong' => ['nullable', 'integer', 'min:1'],
             'trangthai' => ['nullable', 'boolean'],
+            'doi_tuong' => ['required', 'in:tat_ca,khach_hang,nhan_vien,khach_vang_lai'],
         ]);
         $data['code'] = strtoupper($data['code']);
         $data['trangthai'] = $request->boolean('trangthai');
