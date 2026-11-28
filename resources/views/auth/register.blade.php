@@ -36,6 +36,17 @@
     </div>
 
     <div class="mb-3">
+        <label for="phone" class="form-label small fw-semibold">Số điện thoại</label>
+        <input id="phone" name="phone" type="tel" value="{{ old('phone') }}"
+               class="form-control form-control-lg auth-control @error('phone') is-invalid @enderror"
+               placeholder="0909 123 456" required autocomplete="tel">
+        <div class="form-text">Dùng để đăng nhập, tra cứu đơn hàng và bảo hành.</div>
+        @error('phone')
+            <div class="invalid-feedback">{{ $message }}</div>
+        @enderror
+    </div>
+
+    <div class="mb-3">
         <label for="password" class="form-label small fw-semibold">Mật khẩu</label>
         <div class="password-field">
             <input id="password" name="password" type="password" minlength="8"
@@ -80,14 +91,6 @@
     </div>
 
     <button type="submit" class="btn btn-auth btn-lg rounded-pill shadow-sm w-100 mb-4">Tạo tài khoản</button>
-
-    <div class="auth-divider mb-4">hoặc đăng ký với</div>
-
-    <div class="row g-2 mb-4">
-        <div class="col-4"><a href="#" class="btn btn-social w-100 py-2" aria-label="Google"><i class="fab fa-google"></i></a></div>
-        <div class="col-4"><a href="#" class="btn btn-social w-100 py-2" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a></div>
-        <div class="col-4"><a href="#" class="btn btn-social w-100 py-2" aria-label="Apple"><i class="fab fa-apple"></i></a></div>
-    </div>
 
     <p class="text-center small text-muted mb-0">
         Đã có tài khoản?

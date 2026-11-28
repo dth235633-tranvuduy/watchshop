@@ -17,21 +17,36 @@ class AuthController extends Controller
 
     public function login(Request $request)
     {
-        $credentials = $request->validate([
-            'email' => ['required', 'email'],
+        $request->validate([
             'password' => ['required', 'string'],
         ]);
 
-        if (! Auth::attempt($credentials, $request->boolean('remember'))) {
-            return back()->withInput($request->only('email'))
-                ->withErrors(['email' => 'Email hoặc mật khẩu không chính xác.']);
+        // Một ô nhập duy nhất: email hoặc số điện thoại (chấp cả field
+        // "email" cũ để tương thích form đã lưu trong bộ nhớ đệm — lỗi
+        // được gắn vào đúng field mà form đã gửi lên).
+        $errorKey = $request->has('login') ? 'login' : 'email';
+        $identifier = trim((string) ($request->input('login') ?? $request->input('email') ?? ''));
+
+        if ($identifier === '') {
+            return back()->withErrors([$errorKey => 'Vui lòng nhập email hoặc số điện thoại.']);
+        }
+
+        $field = filter_var($identifier, FILTER_VALIDATE_EMAIL) ? 'email' : 'phone';
+
+        if ($field === 'phone') {
+            $identifier = preg_replace('/[\s.]+/', '', $identifier);
+        }
+
+        if (! Auth::attempt([$field => $identifier, 'password' => $request->input('password')], $request->boolean('remember'))) {
+            return back()->withInput($request->only($errorKey))
+                ->withErrors([$errorKey => 'Thông tin đăng nhập hoặc mật khẩu không chính xác.']);
         }
 
         if (! Auth::user()->is_active) {
             Auth::logout();
 
-            return back()->withInput($request->only('email'))
-                ->withErrors(['email' => 'Tài khoản của bạn đang bị vô hiệu hóa.']);
+            return back()->withInput($request->only($errorKey))
+                ->withErrors([$errorKey => 'Tài khoản của bạn đang bị vô hiệu hóa.']);
         }
 
         $request->session()->regenerate();
@@ -50,18 +65,26 @@ class AuthController extends Controller
 
     public function register(Request $request)
     {
+        $request->merge([
+            'phone' => preg_replace('/[\s.]+/', '', (string) $request->input('phone')),
+        ]);
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'phone' => ['required', 'string', 'regex:/^0\d{9}$/', 'unique:users,phone'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
             'privacy' => ['accepted'],
         ], [
             'privacy.accepted' => 'Bạn cần đồng ý với Chính sách bảo mật để tiếp tục.',
+            'phone.regex' => 'Số điện thoại phải gồm 10 chữ số và bắt đầu bằng số 0.',
+            'phone.unique' => 'Số điện thoại này đã được dùng để đăng ký tài khoản khác.',
         ]);
 
         $user = User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
+            'phone' => $validated['phone'],
             'password' => Hash::make($validated['password']),
             'role' => 'user',
         ]);

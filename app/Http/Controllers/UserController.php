@@ -26,14 +26,19 @@ class UserController extends Controller
         $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users',
+            'phone' => 'nullable|string|regex:/^0\d{9}$/|unique:users,phone',
             'role' => 'required|in:admin,staff,user',
             'is_active' => ['required', 'boolean'],
             'password' => 'required|string|min:6|confirmed',
+        ], [
+            'phone.regex' => 'Số điện thoại phải gồm 10 chữ số và bắt đầu bằng số 0.',
+            'phone.unique' => 'Số điện thoại này đã thuộc về tài khoản khác.',
         ]);
 
         User::create([
             'name' => $request->name,
             'email' => $request->email,
+            'phone' => $request->phone,
             'role' => $request->role,
             'is_active' => $request->boolean('is_active'),
             'password' => Hash::make($request->password),
@@ -56,6 +61,7 @@ class UserController extends Controller
         $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users,email,'.$id,
+            'phone' => 'nullable|string|regex:/^0\d{9}$/|unique:users,phone,'.$id,
             'role' => 'required|in:admin,staff,user',
             'is_active' => ['required', 'boolean'],
             'doimatkhau' => ['nullable', 'boolean'],
@@ -78,6 +84,7 @@ class UserController extends Controller
 
         $user->name = $request->name;
         $user->email = $request->email;
+        $user->phone = $request->phone;
         $user->role = $request->role;
         $user->is_active = $request->boolean('is_active');
 

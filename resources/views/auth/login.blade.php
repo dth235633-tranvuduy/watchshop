@@ -20,11 +20,11 @@
     @csrf
 
     <div class="mb-3">
-        <label for="email" class="form-label small fw-semibold">Email</label>
-        <input id="email" name="email" type="email" value="{{ old('email') }}"
-               class="form-control form-control-lg auth-control @error('email') is-invalid @enderror"
-               placeholder="ban@example.com" required autofocus autocomplete="email">
-        @error('email')
+        <label for="login" class="form-label small fw-semibold">Email hoặc số điện thoại</label>
+        <input id="login" name="login" type="text" value="{{ old('login') }}"
+               class="form-control form-control-lg auth-control @error('login') is-invalid @enderror"
+               placeholder="ban@example.com hoặc 0909 123 456" required autofocus autocomplete="username">
+        @error('login')
             <div class="invalid-feedback">{{ $message }}</div>
         @enderror
     </div>
@@ -49,18 +49,10 @@
             <input id="remember" name="remember" type="checkbox" value="1" class="form-check-input" {{ old('remember') ? 'checked' : '' }}>
             <label for="remember" class="form-check-label small">Ghi nhớ đăng nhập</label>
         </div>
-        <a href="#" class="small text-decoration-none" style="color:var(--ws-gold);">Quên mật khẩu?</a>
+        <span class="small text-muted">Quên mật khẩu? Liên hệ hotline 0909 123 456 để được cấp lại.</span>
     </div>
 
     <button type="submit" class="btn btn-auth btn-lg rounded-pill shadow-sm w-100 mb-4">Đăng nhập</button>
-
-    <div class="auth-divider mb-4">hoặc tiếp tục với</div>
-
-    <div class="row g-2 mb-4">
-        <div class="col-4"><a href="#" class="btn btn-social w-100 py-2" aria-label="Google"><i class="fab fa-google"></i></a></div>
-        <div class="col-4"><a href="#" class="btn btn-social w-100 py-2" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a></div>
-        <div class="col-4"><a href="#" class="btn btn-social w-100 py-2" aria-label="Apple"><i class="fab fa-apple"></i></a></div>
-    </div>
 
     <p class="text-center small text-muted mb-0">
         Chưa có tài khoản?

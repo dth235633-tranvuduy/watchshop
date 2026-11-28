@@ -20,6 +20,7 @@
                         <th class="text-center ps-4" style="width:60px;">#</th>
                         <th>Họ và tên</th>
                         <th>Email</th>
+                        <th>Số điện thoại</th>
                         <th class="text-center" style="width:130px;">Quyền hạn</th>
                         <th class="text-center" style="width:150px;">Trạng thái</th>
                         <th class="text-center" style="width:110px;">Sửa</th>
@@ -32,6 +33,7 @@
                             <td class="text-center ps-4">{{ $loop->iteration }}</td>
                             <td class="fw-semibold">{{ $user->name }}</td>
                             <td>{{ $user->email }}</td>
+                            <td>{{ $user->phone ?? '—' }}</td>
                             <td class="text-center">
                                 <span class="badge {{ $user->role === 'admin' ? 'bg-danger' : ($user->role === 'staff' ? 'bg-warning text-dark' : 'bg-info text-dark') }}">
                                     {{ $user->role === 'admin' ? 'Quản trị viên' : ($user->role === 'staff' ? 'Nhân viên' : 'Khách hàng') }}
@@ -76,7 +78,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="text-center text-muted py-4">Không có tài khoản nào</td>
+                            <td colspan="8" class="text-center text-muted py-4">Không có tài khoản nào</td>
                         </tr>
                     @endforelse
                 </tbody>

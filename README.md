@@ -80,7 +80,7 @@ WatchShop mô phỏng quy trình bán đồng hồ trực tuyến:
   - Thêm sản phẩm.
   - Tăng, giảm hoặc xóa sản phẩm.
   - Kiểm tra số lượng tồn kho khi cập nhật.
-- Đăng ký, đăng nhập và đăng xuất.
+- Đăng ký (bắt buộc số điện thoại, không trùng giữa các tài khoản), đăng nhập bằng **email hoặc số điện thoại** trong cùng một ô nhập, và đăng xuất.
 - Cập nhật thông tin cá nhân.
 - Đổi mật khẩu.
 - Đặt hàng với thông tin người nhận, số điện thoại, địa chỉ và ghi chú.
@@ -345,7 +345,7 @@ Các lệnh tải dữ liệu bên ngoài cần kết nối mạng. Hãy kiểm 
 
 ## Kiểm thử và định dạng mã nguồn
 
-Bộ kiểm thử tự động hiện có **90 test** (PHPUnit, chạy trên SQLite in-memory), bao phủ luồng đặt hàng của khách có tài khoản và khách vãng lai, phân quyền nhân viên/admin, voucher theo đối tượng, đổi/trả, nhập kho và thông báo hàng về.
+Bộ kiểm thử tự động hiện có **97 test** (PHPUnit, chạy trên SQLite in-memory), bao phủ luồng đặt hàng của khách có tài khoản và khách vãng lai, đăng nhập bằng số điện thoại, phân quyền nhân viên/admin, voucher theo đối tượng, đổi/trả, nhập kho và thông báo hàng về.
 
 Chạy toàn bộ test:
 
