@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Schema;
 
@@ -103,5 +104,63 @@ class DonHang extends Model
             'user_id' => $userId,
             'ghichu' => $ghiChu,
         ]);
+    }
+
+    public function YeuCauDoiTra(): HasMany
+    {
+        return $this->hasMany(YeuCauDoiTra::class, 'donhang_id')->latest();
+    }
+
+    /**
+     * Các yêu cầu đổi/trả của đơn, hoặc danh sách rỗng khi chưa có bảng yeucaudoitra.
+     */
+    public function danhSachDoiTra(): Collection
+    {
+        if (! YeuCauDoiTra::coBang()) {
+            return collect();
+        }
+
+        return $this->YeuCauDoiTra;
+    }
+
+    /** Thời điểm đơn được giao thành công, suy từ lịch sử trạng thái. */
+    public function thoiDiemGiaoHang(): ?Carbon
+    {
+        if (self::coBangLichSu()) {
+            $mocGiao = $this->LichSu
+                ->where('ten_trang_thai', 'Đã giao')
+                ->last();
+
+            if ($mocGiao) {
+                return $mocGiao->created_at;
+            }
+        }
+
+        return $this->TinhTrang?->tinhtrang === 'Đã giao' ? $this->updated_at : null;
+    }
+
+    /** Đơn còn trong hạn gửi yêu cầu đổi/trả hay không (7 ngày kể từ khi giao). */
+    public function conHanDoiTra(): bool
+    {
+        $thoiDiemGiao = $this->thoiDiemGiaoHang();
+
+        return $thoiDiemGiao !== null
+            && now()->lessThanOrEqualTo($thoiDiemGiao->copy()->addDays(YeuCauDoiTra::SO_NGAY_DUOC_DOI_TRA)->endOfDay());
+    }
+
+    /** Số lượng của một sản phẩm đã nằm trong các yêu cầu đổi/trả còn hiệu lực. */
+    public function soLuongDaYeuCauDoiTra(int $sanphamId): int
+    {
+        if (! YeuCauDoiTra::coBang()) {
+            return 0;
+        }
+
+        return (int) YeuCauDoiTraChiTiet::query()
+            ->whereHas('YeuCauDoiTra', function ($query): void {
+                $query->where('donhang_id', $this->id)
+                    ->whereIn('trangthai', YeuCauDoiTra::TRANG_THAI_CON_HIEU_LUC);
+            })
+            ->where('sanpham_id', $sanphamId)
+            ->sum('soluong');
     }
 }

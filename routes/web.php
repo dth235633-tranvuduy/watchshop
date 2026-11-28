@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AdminActivityLogController;
 use App\Http\Controllers\AdminBannerController;
+use App\Http\Controllers\AdminDoiTraController;
 use App\Http\Controllers\AdminInventoryController;
 use App\Http\Controllers\AdminReviewController;
 use App\Http\Controllers\AdminVoucherController;
@@ -74,6 +75,8 @@ Route::prefix('user')->name('user.')->middleware(['auth', 'active', 'activity'])
     Route::post('/dat-hang', [KhachHangController::class, 'postDatHang'])->name('dathang');
     Route::post('/don-hang/{id}/thanh-toan', [KhachHangController::class, 'postThanhToan'])->name('donhang.thanhtoan');
     Route::patch('/don-hang/{id}/huy', [KhachHangController::class, 'postHuyDon'])->name('donhang.huy');
+    Route::post('/don-hang/{id}/doi-tra', [KhachHangController::class, 'postDoiTra'])->name('donhang.doitra');
+    Route::patch('/don-hang/{id}/doi-tra/{yeuCauId}/huy', [KhachHangController::class, 'patchHuyYeuCauDoiTra'])->name('donhang.doitra.huy');
     Route::post('/ap-dung-voucher', [KhachHangController::class, 'postApDungVoucher'])->name('voucher.apdung');
     Route::post('/danh-gia/{sanphamId}', [KhachHangController::class, 'postDanhGia'])->name('danhgia.luu');
     Route::get('/dat-hang-thanh-cong', [KhachHangController::class, 'getDatHangThanhCong'])->name('dathangthanhcong');
@@ -119,6 +122,11 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'active', 'role:admi
     // --- Đánh giá sản phẩm ---
     Route::get('/danh-gia', [AdminReviewController::class, 'index'])->name('danhgia.danhsach');
     Route::patch('/danh-gia/{danhGia}', [AdminReviewController::class, 'update'])->name('danhgia.capnhat');
+
+    // --- Yêu cầu đổi/trả ---
+    Route::get('/doi-tra', [AdminDoiTraController::class, 'getDanhSach'])->name('doitra.danhsach');
+    Route::get('/doi-tra/{id}', [AdminDoiTraController::class, 'getChiTiet'])->name('doitra.chitiet');
+    Route::patch('/doi-tra/{id}/trang-thai', [AdminDoiTraController::class, 'updateTrangThai'])->name('doitra.trangthai');
 
     // --- Banner trang chủ ---
     Route::get('/banner', [AdminBannerController::class, 'index'])->name('banner.danhsach');

@@ -9,6 +9,7 @@ use App\Models\SanPham;
 use App\Models\TinhTrang;
 use App\Models\User;
 use App\Models\Voucher;
+use App\Models\YeuCauDoiTra;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -71,6 +72,9 @@ class KhachHangController extends Controller
             $relations = ['TinhTrang', 'DonHang_ChiTiet.SanPham'];
             if (DonHang::coBangLichSu()) {
                 $relations[] = 'LichSu';
+            }
+            if (YeuCauDoiTra::coBang()) {
+                $relations[] = 'YeuCauDoiTra.ChiTiet';
             }
             $query->with($relations)
                 ->latest();
@@ -333,6 +337,116 @@ class KhachHangController extends Controller
         }
 
         return back()->with('success', 'Đã hủy đơn hàng và hoàn lại tồn kho.');
+    }
+
+    public function postDoiTra(Request $request, int $id)
+    {
+        if (! YeuCauDoiTra::coBang()) {
+            return back()->with('error', 'Tính năng đổi/trả chưa sẵn sàng. Vui lòng thử lại sau.');
+        }
+
+        $validated = $request->validate([
+            'loai' => ['required', 'string', 'in:'.implode(',', array_keys(YeuCauDoiTra::LOAI))],
+            'lydo' => ['required', 'string', 'max:1000'],
+            'soluong' => ['required', 'array'],
+            'soluong.*' => ['nullable', 'integer', 'min:0'],
+        ]);
+
+        try {
+            DB::transaction(function () use ($id, $validated): void {
+                $order = DonHang::where('user_id', Auth::id())
+                    ->with('TinhTrang')
+                    ->with('DonHang_ChiTiet')
+                    ->lockForUpdate()
+                    ->findOrFail($id);
+
+                if ($order->TinhTrang?->tinhtrang !== 'Đã giao') {
+                    abort(422, 'Chỉ đơn hàng đã giao mới có thể yêu cầu đổi/trả.');
+                }
+                if (! $order->conHanDoiTra()) {
+                    abort(422, 'Đơn hàng đã quá hạn '.YeuCauDoiTra::SO_NGAY_DUOC_DOI_TRA.' ngày đổi/trả kể từ ngày giao.');
+                }
+
+                $chiTietChon = [];
+                foreach ($order->DonHang_ChiTiet as $detail) {
+                    $soLuongMuon = (int) ($validated['soluong'][$detail->id] ?? 0);
+                    if ($soLuongMuon <= 0 || ! $detail->sanpham_id) {
+                        continue;
+                    }
+                    $soLuongConLai = $detail->soluongban - $order->soLuongDaYeuCauDoiTra((int) $detail->sanpham_id);
+                    if ($soLuongMuon > $soLuongConLai) {
+                        abort(422, 'Số lượng đổi/trả của sản phẩm "'.($detail->tensanpham_snapshot ?: 'không rõ').'" vượt quá số lượng còn được đổi/trả ('.$soLuongConLai.').');
+                    }
+                    $chiTietChon[] = [$detail, $soLuongMuon];
+                }
+
+                if ($chiTietChon === []) {
+                    abort(422, 'Vui lòng chọn ít nhất một sản phẩm để đổi/trả.');
+                }
+
+                $yeuCau = YeuCauDoiTra::create([
+                    'donhang_id' => $order->id,
+                    'user_id' => Auth::id(),
+                    'loai' => $validated['loai'],
+                    'lydo' => trim($validated['lydo']),
+                    'trangthai' => 'cho_duyet',
+                ]);
+
+                foreach ($chiTietChon as [$detail, $soLuongMuon]) {
+                    $yeuCau->ChiTiet()->create([
+                        'sanpham_id' => $detail->sanpham_id,
+                        'tensanpham_snapshot' => $detail->tensanpham_snapshot,
+                        'soluong' => $soLuongMuon,
+                        'dongia' => $detail->dongiaban,
+                    ]);
+                }
+
+                $order->ghiLichSu(Auth::id(), 'Khách hàng gửi yêu cầu '.($validated['loai'] === 'doi' ? 'đổi hàng' : 'trả hàng').' #'.$yeuCau->id.'. Lý do: '.trim($validated['lydo']));
+            });
+        } catch (Throwable $exception) {
+            if ($exception instanceof HttpExceptionInterface) {
+                return back()->with('error', $exception->getMessage());
+            }
+
+            report($exception);
+
+            return back()->with('error', 'Gửi yêu cầu đổi/trả không thành công. Vui lòng thử lại.');
+        }
+
+        return back()->with('success', 'Đã gửi yêu cầu đổi/trả. Cửa hàng sẽ xem xét và phản hồi sớm nhất.');
+    }
+
+    public function patchHuyYeuCauDoiTra(int $id, int $yeuCauId)
+    {
+        if (! YeuCauDoiTra::coBang()) {
+            return back()->with('error', 'Tính năng đổi/trả chưa sẵn sàng. Vui lòng thử lại sau.');
+        }
+
+        try {
+            DB::transaction(function () use ($id, $yeuCauId): void {
+                $yeuCau = YeuCauDoiTra::where('user_id', Auth::id())
+                    ->where('donhang_id', $id)
+                    ->lockForUpdate()
+                    ->findOrFail($yeuCauId);
+
+                if ($yeuCau->trangthai !== 'cho_duyet') {
+                    abort(422, 'Chỉ hủy được yêu cầu đang chờ duyệt.');
+                }
+
+                $yeuCau->update(['trangthai' => 'da_huy']);
+                $yeuCau->DonHang->ghiLichSu(Auth::id(), 'Khách hàng đã hủy yêu cầu đổi/trả #'.$yeuCau->id.'.');
+            });
+        } catch (Throwable $exception) {
+            if ($exception instanceof HttpExceptionInterface) {
+                return back()->with('error', $exception->getMessage());
+            }
+
+            report($exception);
+
+            return back()->with('error', 'Hủy yêu cầu đổi/trả không thành công. Vui lòng thử lại.');
+        }
+
+        return back()->with('success', 'Đã hủy yêu cầu đổi/trả.');
     }
 
     public function postHoSo(Request $request)

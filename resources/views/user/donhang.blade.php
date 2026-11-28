@@ -42,6 +42,15 @@
                             ? 'Thanh toán chuyển khoản'
                             : 'Thanh toán khi nhận hàng (COD)';
                         $coTheHuy = in_array($statusName, ['Chờ xác nhận', 'Đã xác nhận'], true) && ! $dh->da_thanh_toan;
+                        $cacYeuCauDoiTra = $dh->danhSachDoiTra();
+                        $conHanDoiTra = $statusName === 'Đã giao' && $dh->conHanDoiTra();
+                        $soLuongConLaiDoiTra = [];
+                        foreach ($dh->DonHang_ChiTiet as $ctDem) {
+                            $soLuongConLaiDoiTra[$ctDem->id] = $ctDem->sanpham_id
+                                ? $ctDem->soluongban - $dh->soLuongDaYeuCauDoiTra((int) $ctDem->sanpham_id)
+                                : 0;
+                        }
+                        $conSanPhamDoiTra = collect($soLuongConLaiDoiTra)->max() > 0;
                     @endphp
                     <tr>
                         <td class="text-center">{{ $loop->iteration }}</td>
@@ -63,16 +72,27 @@
                             <button class="btn btn-outline-gold btn-sm" data-bs-toggle="collapse" data-bs-target="#chiTiet{{ $dh->id }}"><i class="fas fa-eye"></i></button>
                         </td>
                         <td class="text-center">
-                            @if($coTheHuy)
-                                <button type="button" class="btn btn-sm btn-outline-danger"
-                                        data-bs-toggle="modal" data-bs-target="#huyDon{{ $dh->id }}">
-                                    <i class="fas fa-times me-1"></i>Hủy đơn
-                                </button>
-                            @elseif($statusName === 'Đã hủy')
-                                <span class="small text-danger fw-semibold">Đã hủy</span>
-                            @else
-                                <span class="text-muted">—</span>
-                            @endif
+                            <div class="d-flex flex-column align-items-center gap-1">
+                                @if($coTheHuy)
+                                    <button type="button" class="btn btn-sm btn-outline-danger"
+                                            data-bs-toggle="modal" data-bs-target="#huyDon{{ $dh->id }}">
+                                        <i class="fas fa-times me-1"></i>Hủy đơn
+                                    </button>
+                                @endif
+                                @if($conHanDoiTra && $conSanPhamDoiTra)
+                                    <button type="button" class="btn btn-sm btn-outline-gold"
+                                            data-bs-toggle="modal" data-bs-target="#doiTra{{ $dh->id }}">
+                                        <i class="fas fa-rotate-left me-1"></i>Đổi / Trả
+                                    </button>
+                                @endif
+                                @if(! $coTheHuy && ! ($conHanDoiTra && $conSanPhamDoiTra))
+                                    @if($statusName === 'Đã hủy')
+                                        <span class="small text-danger fw-semibold">Đã hủy</span>
+                                    @else
+                                        <span class="text-muted">—</span>
+                                    @endif
+                                @endif
+                            </div>
                         </td>
                     </tr>
                     <tr>
@@ -165,6 +185,50 @@
                                             </tbody>
                                         </table>
                                     </div>
+                                    @if($cacYeuCauDoiTra->isNotEmpty())
+                                        <div class="mt-3 bg-white border rounded p-3">
+                                            <h6 class="fw-bold mb-3"><i class="fas fa-rotate-left me-1" style="color:var(--ws-gold);"></i>Yêu cầu đổi / trả của đơn này</h6>
+                                            @foreach($cacYeuCauDoiTra as $yc)
+                                                @php
+                                                    $badgeDoiTra = match ($yc->trangthai) {
+                                                        'da_duyet' => 'info',
+                                                        'tu_choi' => 'danger',
+                                                        'hoan_tat' => 'success',
+                                                        'da_huy' => 'secondary',
+                                                        default => 'warning',
+                                                    };
+                                                @endphp
+                                                <div class="border rounded p-2 mb-2">
+                                                    <div class="d-flex flex-wrap align-items-center gap-2">
+                                                        <strong>Yêu cầu #{{ $yc->id }}</strong>
+                                                        <span class="badge bg-secondary">{{ $yc->tenLoai() }}</span>
+                                                        <span class="badge bg-{{ $badgeDoiTra }}">{{ $yc->tenTrangThai() }}</span>
+                                                        <span class="small text-muted">{{ optional($yc->created_at)->format('H:i · d/m/Y') }}</span>
+                                                        @if($yc->trangthai === 'cho_duyet')
+                                                            <form method="POST" action="{{ route('user.donhang.doitra.huy', [$dh->id, $yc->id]) }}" class="ms-auto"
+                                                                  onsubmit="return confirm('Bạn chắc chắn muốn hủy yêu cầu đổi/trả này?');">
+                                                                @csrf
+                                                                @method('PATCH')
+                                                                <button type="submit" class="btn btn-sm btn-outline-danger">Hủy yêu cầu</button>
+                                                            </form>
+                                                        @endif
+                                                    </div>
+                                                    <div class="small mt-1">
+                                                        @foreach($yc->ChiTiet as $ctyc)
+                                                            <div>· {{ $ctyc->tensanpham_snapshot ?: optional($ctyc->SanPham)->tensanpham ?: 'Sản phẩm đã xóa' }} × {{ $ctyc->soluong }}</div>
+                                                        @endforeach
+                                                    </div>
+                                                    <div class="small mt-1"><strong>Lý do:</strong> {{ $yc->lydo }}</div>
+                                                    @if($yc->ghichu_admin)
+                                                        <div class="small mt-1 text-muted"><strong>Phản hồi của cửa hàng:</strong> {{ $yc->ghichu_admin }}</div>
+                                                    @endif
+                                                    @if($yc->trangthai === 'da_duyet')
+                                                        <div class="small mt-1" style="color:var(--ws-gold);"><i class="fas fa-truck me-1"></i>Yêu cầu đã được duyệt — bạn gửi hàng về cửa hàng kèm mã đơn #{{ $dh->id }} nhé. Cửa hàng nhận được hàng sẽ hoàn tất và xử lý hoàn tiền/đổi hàng cho bạn.</div>
+                                                    @endif
+                                                </div>
+                                            @endforeach
+                                        </div>
+                                    @endif
                                     @php
                                         $mocThoiGian = collect();
                                         $lichSuDon = $dh->lichSuTrangThai();
@@ -265,6 +329,87 @@
                     <div class="modal-footer">
                         <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Không hủy</button>
                         <button type="submit" class="btn btn-danger">Xác nhận hủy</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    @endif
+@endforeach
+
+@foreach($user->DonHang as $dh)
+    @php
+        $statusModal = optional($dh->TinhTrang)->tinhtrang;
+        $soLuongConLaiModal = [];
+        foreach ($dh->DonHang_ChiTiet as $ctModal) {
+            $soLuongConLaiModal[$ctModal->id] = $ctModal->sanpham_id
+                ? $ctModal->soluongban - $dh->soLuongDaYeuCauDoiTra((int) $ctModal->sanpham_id)
+                : 0;
+        }
+    @endphp
+    @if($statusModal === 'Đã giao' && $dh->conHanDoiTra() && collect($soLuongConLaiModal)->max() > 0)
+        <div class="modal fade" id="doiTra{{ $dh->id }}" tabindex="-1"
+             aria-labelledby="doiTraLabel{{ $dh->id }}" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-lg">
+                <form method="POST" action="{{ route('user.donhang.doitra', $dh->id) }}" class="modal-content">
+                    @csrf
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="doiTraLabel{{ $dh->id }}">Yêu cầu đổi / trả — đơn #{{ $dh->id }}</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Bạn muốn <span class="text-danger">*</span></label>
+                            <div class="d-flex gap-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="loai" id="loaiTra{{ $dh->id }}" value="tra" checked>
+                                    <label class="form-check-label" for="loaiTra{{ $dh->id }}">Trả hàng — hoàn tiền</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="loai" id="loaiDoi{{ $dh->id }}" value="doi">
+                                    <label class="form-check-label" for="loaiDoi{{ $dh->id }}">Đổi sản phẩm khác</label>
+                                </div>
+                            </div>
+                        </div>
+                        <label class="form-label fw-semibold">Chọn sản phẩm và số lượng <span class="text-danger">*</span></label>
+                        <div class="table-responsive mb-3">
+                            <table class="table table-sm table-bordered mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Sản phẩm</th>
+                                        <th class="text-center" style="width:130px;">Đã mua</th>
+                                        <th class="text-center" style="width:150px;">Số lượng đổi/trả</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach($dh->DonHang_ChiTiet as $ct)
+                                        <tr>
+                                            <td>{{ $ct->tensanpham_snapshot ?: optional($ct->SanPham)->tensanpham ?: 'Sản phẩm đã xóa' }}</td>
+                                            <td class="text-center">{{ $ct->soluongban }}</td>
+                                            <td>
+                                                @if($soLuongConLaiModal[$ct->id] > 0)
+                                                    <input type="number" class="form-control form-control-sm text-center"
+                                                           name="soluong[{{ $ct->id }}]" min="0" max="{{ $soLuongConLaiModal[$ct->id] }}" value="0">
+                                                    <div class="small text-muted text-center">Còn được đổi/trả: {{ $soLuongConLaiModal[$ct->id] }}</div>
+                                                @else
+                                                    <div class="small text-muted text-center">Đã yêu cầu đổi/trả hết</div>
+                                                @endif
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                        <label for="lydoDoiTra{{ $dh->id }}" class="form-label fw-semibold">
+                            Lý do đổi/trả <span class="text-danger">*</span>
+                        </label>
+                        <textarea id="lydoDoiTra{{ $dh->id }}" name="lydo" rows="3"
+                                  class="form-control" maxlength="1000" required
+                                  placeholder="Ví dụ: sản phẩm lỗi, sai kích thước, muốn đổi mẫu khác..."></textarea>
+                        <p class="small text-muted mt-2 mb-0">Chính sách của cửa hàng: đổi/trả trong vòng 7 ngày kể từ ngày giao hàng. Sau khi cửa hàng duyệt, bạn gửi hàng về kèm mã đơn; cửa hàng nhận được hàng sẽ hoàn tiền hoặc gửi sản phẩm đổi cho bạn.</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Để sau</button>
+                        <button type="submit" class="btn btn-gold">Gửi yêu cầu</button>
                     </div>
                 </form>
             </div>

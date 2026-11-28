@@ -394,6 +394,9 @@
                                 <a class="nav-link {{ request()->routeIs('admin.donhang.*') ? 'active' : '' }}" href="{{ route('admin.donhang.danhsach') }}"><i class="fas fa-shopping-cart"></i>Đơn hàng</a>
                             </li>
                             <li class="nav-item">
+                                <a class="nav-link {{ request()->routeIs('admin.doitra.*') ? 'active' : '' }}" href="{{ route('admin.doitra.danhsach') }}"><i class="fas fa-rotate-left"></i>Đổi trả</a>
+                            </li>
+                            <li class="nav-item">
                                 <a class="nav-link {{ request()->routeIs('admin.kho.*') ? 'active' : '' }}" href="{{ route('admin.kho.danhsach') }}"><i class="fas fa-boxes-stacked"></i>Kho hàng</a>
                             </li>
                             <li class="nav-item">
