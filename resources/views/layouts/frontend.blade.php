@@ -51,6 +51,30 @@
         .ws-icon-btn:hover { color: var(--ws-gold); }
         .cart-badge { position: absolute; top: -2px; right: 0; background: var(--ws-gold); color: #fff; border-radius: 50%; min-width: 18px; height: 18px; font-size: 10px; display: flex; align-items: center; justify-content: center; font-weight: 700; padding: 0 4px; }
 
+        /* Thanh quản trị + khu vực tài khoản */
+        .admin-strip { background: linear-gradient(90deg, #141414, #3a2f10); color: #f3e3ae; font-size: .8rem; height: 36px; z-index: 1041; }
+        .admin-strip a { color: #f3e3ae; text-decoration: none; font-weight: 600; padding: 2px 8px; border-radius: 20px; transition: background .2s, color .2s; }
+        .admin-strip a:hover { background: var(--ws-gold); color: #141414; }
+        .avatar-initial { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(140deg, #eecf7a, #b8860b); color: #fff; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; box-shadow: 0 3px 8px rgba(184,134,11,.35); }
+        .avatar-initial.lg { width: 46px; height: 46px; font-size: 1.2rem; }
+        .account-toggle { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; color: var(--ws-black); padding: 4px 6px; border-radius: 40px; transition: background .2s; }
+        .account-toggle:hover { background: var(--ws-cream); color: var(--ws-black); }
+        .account-toggle::after { margin-left: 2px; color: var(--ws-muted); }
+        .user-menu { min-width: 272px; padding: 0 0 8px; overflow: hidden; }
+        .user-menu-head { background: var(--ws-black); color: #fff; padding: 14px 16px; margin-bottom: 8px; }
+        .user-menu .dropdown-item { padding: 8px 16px; font-size: .92rem; }
+        .user-menu .dropdown-item i { width: 18px; color: var(--ws-gold); }
+        .user-menu .menu-label { padding: 6px 16px 2px; font-size: .7rem; text-transform: uppercase; letter-spacing: 1.4px; color: var(--ws-muted); font-weight: 700; }
+        .role-badge { font-size: .68rem; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; padding: 3px 8px; border-radius: 20px; }
+        .role-badge.admin { background: var(--ws-gold); color: #141414; }
+        .role-badge.member { background: rgba(255,255,255,.16); color: #eee; border: 1px solid rgba(255,255,255,.35); }
+        .header-action { display: inline-flex; flex-direction: column; align-items: center; gap: 0; }
+        .header-action .ha-label { font-size: .66rem; font-weight: 600; color: var(--ws-muted); line-height: 1; margin-top: 1px; }
+        .hotline-block { display: flex; align-items: center; gap: 10px; }
+        .hotline-block .hb-icon { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--ws-gold); color: var(--ws-gold); display: flex; align-items: center; justify-content: center; font-size: 1.05rem; }
+        .hotline-block .hb-label { font-size: .7rem; color: var(--ws-muted); text-transform: uppercase; letter-spacing: .8px; line-height: 1.2; }
+        .hotline-block .hb-num { font-weight: 800; color: var(--ws-black); line-height: 1.2; }
+
         /* Nav */
         .ws-nav { background: var(--ws-black); }
         .ws-nav .nav-link {
@@ -213,6 +237,12 @@
             }
         }
     </style>
+    @if(auth()->check() && auth()->user()->role === 'admin')
+    <style>
+        /* Có thêm thanh quản trị 36px trên cùng (chỉ desktop, giống topbar) */
+        @media (min-width: 992px) { body { padding-top: 181px; } }
+    </style>
+    @endif
 </head>
 <body>
     @php
@@ -225,8 +255,26 @@
         $cartQuantity = collect($cart)->sum(fn (array $item): int => (int) $item['qty']);
     @endphp
 
+    @php $isAdminUser = auth()->check() && auth()->user()->role === 'admin'; @endphp
+
+    <!-- Thanh quản trị: chỉ hiện khi đăng nhập bằng tài khoản admin -->
+    @if($isAdminUser)
+    <div class="admin-strip fixed-top d-none d-lg-flex align-items-center" style="top: 0;">
+        <div class="container d-flex justify-content-between align-items-center">
+            <span><i class="fas fa-user-shield me-2"></i>Bạn đang đăng nhập với quyền <strong>Quản trị viên</strong></span>
+            <nav class="d-flex align-items-center gap-1">
+                <a href="{{ route('admin.home') }}"><i class="fas fa-gauge me-1"></i>Tổng quan</a>
+                <a href="{{ route('admin.donhang.danhsach') }}"><i class="fas fa-shopping-cart me-1"></i>Đơn hàng</a>
+                <a href="{{ route('admin.doitra.danhsach') }}"><i class="fas fa-rotate-left me-1"></i>Đổi trả</a>
+                <a href="{{ route('admin.sanpham.danhsach') }}"><i class="fas fa-tag me-1"></i>Sản phẩm</a>
+                <a href="{{ route('admin.kho.danhsach') }}"><i class="fas fa-boxes-stacked me-1"></i>Kho hàng</a>
+            </nav>
+        </div>
+    </div>
+    @endif
+
     <!-- Top bar -->
-    <div class="ws-topbar fixed-top d-none d-lg-block" style="top: 0; height: 34px;">
+    <div class="ws-topbar fixed-top d-none d-lg-block" style="top: {{ $isAdminUser ? 36 : 0 }}px; height: 34px;">
         <div class="container d-flex justify-content-between align-items-center">
             <div>
                 <i class="fas fa-headset me-1"></i> Hotline: <a href="tel:0909123456"><strong>0909 123 456</strong></a>
@@ -244,10 +292,10 @@
     </div>
 
     <!-- Header -->
-    <header class="ws-header fixed-top shadow-sm" style="top: 34px;">
+    <header class="ws-header fixed-top shadow-sm" style="top: {{ $isAdminUser ? 70 : 34 }}px;">
         <div class="container py-3">
             <div class="row align-items-center g-2">
-                <div class="col-lg-3 col-7">
+                <div class="col-lg-2 col-7">
                     <a class="ws-brand" href="{{ route('frontend.home') }}"><i class="fas fa-clock me-1"></i>Watch<span>Shop</span></a>
                 </div>
                 <div class="col-lg-5 d-none d-lg-block">
@@ -258,25 +306,58 @@
                         </div>
                     </form>
                 </div>
-                <div class="col-lg-4 col-5 d-flex justify-content-end align-items-center">
+                <div class="col-lg-5 col-5 d-flex justify-content-end align-items-center">
+                    <div class="hotline-block d-none d-xl-flex me-4">
+                        <span class="hb-icon"><i class="fas fa-headset"></i></span>
+                        <span>
+                            <span class="hb-label d-block">Hotline mua hàng</span>
+                            <a href="tel:0909123456" class="hb-num text-decoration-none">0909 123 456</a>
+                        </span>
+                    </div>
                     <button class="ws-icon-btn d-lg-none" data-bs-toggle="offcanvas" data-bs-target="#offcanvasSearch" aria-label="Tìm kiếm"><i class="fas fa-search"></i></button>
-                    <button type="button" class="ws-icon-btn ms-2" data-bs-toggle="offcanvas" data-bs-target="#offcanvasCart" aria-label="Giỏ hàng">
-                        <i class="fas fa-shopping-bag"></i><span class="cart-badge" id="cartBadge">{{ $cartQuantity }}</span>
-                    </button>
+                    <span class="header-action ms-2">
+                        <button type="button" class="ws-icon-btn" data-bs-toggle="offcanvas" data-bs-target="#offcanvasCart" aria-label="Giỏ hàng">
+                            <i class="fas fa-shopping-bag"></i><span class="cart-badge" id="cartBadge">{{ $cartQuantity }}</span>
+                        </button>
+                        <span class="ha-label d-none d-md-block">Giỏ hàng</span>
+                    </span>
                     @guest
-                        <a href="{{ route('login') }}" class="ws-icon-btn ms-2 d-none d-sm-inline" aria-label="Đăng nhập"><i class="fas fa-user"></i></a>
-                        <a href="{{ route('register') }}" class="btn btn-gold btn-sm ms-3 d-none d-md-inline">Đăng ký</a>
+                        <a href="{{ route('login') }}" class="ws-icon-btn ms-2 d-md-none" aria-label="Đăng nhập"><i class="fas fa-user"></i></a>
+                        <a href="{{ route('login') }}" class="btn btn-outline-dark btn-sm ms-3 d-none d-md-inline">Đăng nhập</a>
+                        <a href="{{ route('register') }}" class="btn btn-gold btn-sm ms-2 d-none d-md-inline">Đăng ký</a>
                     @else
-                        <div class="dropdown ms-2">
-                            <a class="ws-icon-btn dropdown-toggle" href="#" data-bs-toggle="dropdown"><i class="fas fa-user-circle me-1"></i><span class="d-none d-md-inline">{{ Auth::user()->name }}</span></a>
-                            <ul class="dropdown-menu dropdown-menu-end shadow">
+                        <div class="dropdown ms-3">
+                            <a class="account-toggle dropdown-toggle" href="#" data-bs-toggle="dropdown" aria-expanded="false">
+                                <span class="avatar-initial">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr(Auth::user()->name, 0, 1)) }}</span>
+                                <span class="d-none d-md-flex flex-column align-items-start lh-sm">
+                                    <small class="text-muted" style="font-size:.68rem;">Xin chào,</small>
+                                    <span class="fw-bold" style="font-size:.92rem;">{{ Auth::user()->name }}</span>
+                                </span>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end shadow user-menu">
+                                <li class="user-menu-head">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="avatar-initial lg">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr(Auth::user()->name, 0, 1)) }}</span>
+                                        <div class="lh-sm">
+                                            <div class="fw-bold">{{ Auth::user()->name }}</div>
+                                            <div class="small text-white-50">{{ Auth::user()->email }}</div>
+                                            <span class="role-badge {{ $isAdminUser ? 'admin' : 'member' }} mt-1 d-inline-block">{{ $isAdminUser ? 'Quản trị viên' : 'Thành viên' }}</span>
+                                        </div>
+                                    </div>
+                                </li>
+                                <li><div class="menu-label">Tài khoản của tôi</div></li>
                                 <li><a class="dropdown-item" href="{{ route('user.home') }}"><i class="fas fa-tachometer-alt me-2"></i>Trang cá nhân</a></li>
                                 <li><a class="dropdown-item" href="{{ route('user.donhang') }}"><i class="fas fa-shopping-bag me-2"></i>Đơn hàng của tôi</a></li>
-                                @if(Auth::user()->role === 'admin')
-                                    <li><a class="dropdown-item" href="{{ route('admin.home') }}"><i class="fas fa-cog me-2"></i>Quản trị</a></li>
+                                @if($isAdminUser)
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><div class="menu-label">Quản trị cửa hàng</div></li>
+                                    <li><a class="dropdown-item fw-bold" style="color:var(--ws-gold);" href="{{ route('admin.home') }}"><i class="fas fa-gauge me-2"></i>Vào trang quản trị</a></li>
+                                    <li><a class="dropdown-item" href="{{ route('admin.donhang.danhsach') }}"><i class="fas fa-shopping-cart me-2"></i>Quản lý đơn hàng</a></li>
+                                    <li><a class="dropdown-item" href="{{ route('admin.doitra.danhsach') }}"><i class="fas fa-rotate-left me-2"></i>Quản lý đổi trả</a></li>
+                                    <li><a class="dropdown-item" href="{{ route('admin.kho.danhsach') }}"><i class="fas fa-boxes-stacked me-2"></i>Quản lý kho hàng</a></li>
                                 @endif
                                 <li><hr class="dropdown-divider"></li>
-                                <li><form method="POST" action="{{ route('logout') }}">@csrf<button type="submit" class="dropdown-item text-danger"><i class="fas fa-sign-out-alt me-2"></i>Đăng xuất</button></form></li>
+                                <li><form method="POST" action="{{ route('logout') }}">@csrf<button type="submit" class="dropdown-item text-danger"><i class="fas fa-sign-out-alt me-2" style="color:inherit;"></i>Đăng xuất</button></form></li>
                             </ul>
                         </div>
                     @endguest
