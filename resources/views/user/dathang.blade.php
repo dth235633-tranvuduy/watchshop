@@ -13,12 +13,18 @@
                     <form method="POST" action="{{ route('user.dathang') }}">
                         @csrf
 
+                        @guest
+                            <div class="alert alert-warning small">
+                                <i class="fas fa-circle-info me-1"></i>Bạn đang đặt hàng <strong>không cần tài khoản</strong>. Hãy ghi nhớ <strong>mã đơn hàng</strong> và số điện thoại giao hàng để tra cứu tình trạng đơn tại mục <em>Tra cứu đơn hàng</em> ở cuối trang. Có tài khoản sẽ tiện hơn: <a href="{{ route('register') }}">đăng ký miễn phí</a> để theo dõi đơn và yêu cầu đổi trả online.
+                            </div>
+                        @endguest
+
                         <div class="mb-3">
                             <label for="tennguoinhan" class="form-label fw-semibold">Họ tên người nhận</label>
                             <input id="tennguoinhan" name="tennguoinhan" type="text"
-                                   value="{{ old('tennguoinhan', $user->name) }}"
-                                   class="form-control bg-light @error('tennguoinhan') is-invalid @enderror"
-                                   readonly required>
+                                   value="{{ old('tennguoinhan', $user?->name) }}"
+                                   class="form-control @error('tennguoinhan') is-invalid @enderror"
+                                   required>
                             @error('tennguoinhan')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
 
@@ -127,12 +133,16 @@
                     </div>
                 @endforeach
 
-                <form method="POST" action="{{ route('user.voucher.apdung') }}" class="input-group mt-3">
-                    @csrf
-                    <input name="code" class="form-control" placeholder="Nhập mã giảm giá"
-                           value="{{ $voucher['code'] ?? '' }}" maxlength="50">
-                    <button class="btn btn-outline-gold" type="submit">Áp dụng</button>
-                </form>
+                @auth
+                    <form method="POST" action="{{ route('user.voucher.apdung') }}" class="input-group mt-3">
+                        @csrf
+                        <input name="code" class="form-control" placeholder="Nhập mã giảm giá"
+                               value="{{ $voucher['code'] ?? '' }}" maxlength="50">
+                        <button class="btn btn-outline-gold" type="submit">Áp dụng</button>
+                    </form>
+                @else
+                    <p class="small text-muted mt-3 mb-0"><i class="fas fa-ticket me-1"></i><a href="{{ route('login') }}">Đăng nhập</a> để sử dụng mã giảm giá dành cho thành viên.</p>
+                @endauth
 
                 <div class="d-flex justify-content-between mt-3">
                     <span>Tổng tiền</span>

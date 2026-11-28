@@ -33,8 +33,8 @@
                             <td class="fw-semibold">{{ $user->name }}</td>
                             <td>{{ $user->email }}</td>
                             <td class="text-center">
-                                <span class="badge {{ $user->role === 'admin' ? 'bg-danger' : 'bg-info text-dark' }}">
-                                    {{ $user->role === 'admin' ? 'Quản trị' : 'Người dùng' }}
+                                <span class="badge {{ $user->role === 'admin' ? 'bg-danger' : ($user->role === 'staff' ? 'bg-warning text-dark' : 'bg-info text-dark') }}">
+                                    {{ $user->role === 'admin' ? 'Quản trị viên' : ($user->role === 'staff' ? 'Nhân viên' : 'Khách hàng') }}
                                 </span>
                             </td>
                             <td class="text-center">

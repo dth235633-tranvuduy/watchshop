@@ -1,6 +1,7 @@
 @extends('layouts.frontend')
 
 @section('title', $sanpham->tensanpham . ' - Watch Shop')
+@section('meta_description', 'Mua ' . $sanpham->tensanpham . ' chính hãng tại WatchShop — giá ' . number_format((float) $sanpham->dongia, 0, ',', '.') . ' đ, bảo hành 5 năm, đổi trả 7 ngày, giao hàng toàn quốc.')
 
 @push('styles')
 <style>
@@ -142,6 +143,17 @@
             </form>
         @else
             <button class="btn btn-secondary w-100 mb-3" disabled>Hết hàng</button>
+            <form method="POST" action="{{ route('frontend.hangve.dangky', $sanpham->id) }}" class="mb-3">
+                @csrf
+                <label class="form-label fw-semibold" for="lien_he_hangve"><i class="fas fa-bell me-1" style="color:var(--ws-gold);"></i>Báo tôi khi có hàng</label>
+                <div class="input-group">
+                    <input id="lien_he_hangve" name="lien_he" type="text" class="form-control @error('lien_he') is-invalid @enderror"
+                           value="{{ old('lien_he') }}" placeholder="Email hoặc số điện thoại" maxlength="100" required>
+                    <button class="btn btn-outline-gold" type="submit">Đăng ký</button>
+                </div>
+                @error('lien_he')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
+                <div class="form-text">Shop sẽ liên hệ ngay khi sản phẩm được nhập về.</div>
+            </form>
         @endif
 
         <ul class="list-unstyled trust-list mb-3">

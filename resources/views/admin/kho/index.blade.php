@@ -132,6 +132,37 @@
         </div>
     </div>
 
+    {{-- Khách đăng ký báo khi có hàng --}}
+    @if($dangKyHangVe->isNotEmpty())
+        <div class="vip-card mb-4">
+            <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <span><i class="fas fa-bell me-2"></i>Khách chờ hàng về</span>
+                <span class="text-muted small fw-normal">{{ $dangKyHangVe->where('da_co_hang', true)->count() }} lượt đã có hàng — cần liên hệ ngay</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-vip mb-0">
+                    <thead><tr><th>Sản phẩm</th><th>Liên hệ của khách</th><th>Ngày đăng ký</th><th class="text-end">Trạng thái</th></tr></thead>
+                    <tbody>
+                        @foreach($dangKyHangVe as $dangKy)
+                            <tr>
+                                <td>{{ $dangKy->SanPham?->tensanpham ?? 'Sản phẩm đã xóa' }}</td>
+                                <td class="fw-semibold">{{ $dangKy->lien_he }}</td>
+                                <td>{{ $dangKy->created_at?->format('d/m/Y H:i') }}</td>
+                                <td class="text-end">
+                                    @if($dangKy->da_co_hang)
+                                        <span class="badge bg-success">Đã có hàng — hãy liên hệ khách</span>
+                                    @else
+                                        <span class="badge bg-secondary">Đang chờ nhập</span>
+                                    @endif
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    @endif
+
     {{-- Lịch sử nhập hàng --}}
     <div class="vip-card">
         <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">

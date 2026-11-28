@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Exports\PhieuNhapExport;
 use App\Imports\PhieuNhapImport;
+use App\Models\DangKyHangVe;
 use App\Models\NhaCungCap;
 use App\Models\PhieuNhap;
 use App\Models\SanPham;
@@ -23,7 +24,11 @@ class AdminInventoryController extends Controller
         $receipts = PhieuNhap::with(['NhaCungCap', 'User', 'ChiTiet.SanPham'])->latest('ngaynhap')->paginate(15);
         $lowStock = SanPham::with('HangSanXuat')->where('soluong', '<', 3)->orderBy('soluong')->get();
 
-        return view('admin.kho.index', compact('receipts', 'lowStock'));
+        $dangKyHangVe = DangKyHangVe::coBang()
+            ? DangKyHangVe::with('SanPham')->latest()->take(15)->get()
+            : collect();
+
+        return view('admin.kho.index', compact('receipts', 'lowStock', 'dangKyHangVe'));
     }
 
     public function create(Request $request): View

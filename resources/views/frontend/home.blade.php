@@ -1,6 +1,7 @@
 @extends('layouts.frontend')
 
 @section('title', 'Trang chủ - Watch Shop')
+@section('meta_description', 'WatchShop — cửa hàng đồng hồ chính hãng: Longines, Mido, Tissot, Seiko... Bảo hành 5 năm, đền 20 lần nếu bán hàng giả, freeship đơn từ 1.000.000 đ.')
 
 @push('styles')
 <style>

@@ -5,6 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Watch Shop - Đồng Hồ Chính Hãng')</title>
+    <meta name="description" content="@yield('meta_description', 'WatchShop — đồng hồ chính hãng 100%, bảo hành 5 năm, đền 20 lần nếu bán hàng giả, miễn phí vận chuyển đơn từ 1.000.000 đ, đổi trả trong 7 ngày.')">
+    <meta property="og:title" content="@yield('title', 'Watch Shop - Đồng Hồ Chính Hãng')">
+    <meta property="og:description" content="@yield('meta_description', 'WatchShop — đồng hồ chính hãng 100%, bảo hành 5 năm, miễn phí vận chuyển đơn từ 1.000.000 đ.')">
+    <meta property="og:type" content="website">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
@@ -247,13 +251,17 @@
         $cartQuantity = collect($cart)->sum(fn (array $item): int => (int) $item['qty']);
     @endphp
 
-    @php $isAdminUser = auth()->check() && auth()->user()->role === 'admin'; @endphp
+    @php
+        $isAdminUser = auth()->check() && auth()->user()->role === 'admin';
+        $isStaffUser = auth()->check() && auth()->user()->role === 'staff';
+        $coQuyenQuanTri = $isAdminUser || $isStaffUser;
+    @endphp
 
-    <!-- Thanh quản trị: chỉ hiện khi đăng nhập bằng tài khoản admin -->
-    @if($isAdminUser)
+    <!-- Thanh quản trị: chỉ hiện khi đăng nhập bằng tài khoản admin / nhân viên -->
+    @if($coQuyenQuanTri)
     <div class="admin-strip d-none d-lg-flex align-items-center">
         <div class="container d-flex justify-content-between align-items-center">
-            <span><i class="fas fa-user-shield me-2"></i>Bạn đang đăng nhập với quyền <strong>Quản trị viên</strong></span>
+            <span><i class="fas fa-user-shield me-2"></i>Bạn đang đăng nhập với quyền <strong>{{ $isAdminUser ? 'Quản trị viên' : 'Nhân viên' }}</strong></span>
             <nav class="d-flex align-items-center gap-1">
                 <a href="{{ route('admin.home') }}"><i class="fas fa-gauge me-1"></i>Tổng quan</a>
                 <a href="{{ route('admin.donhang.danhsach') }}"><i class="fas fa-shopping-cart me-1"></i>Đơn hàng</a>
@@ -333,17 +341,17 @@
                                         <div class="lh-sm">
                                             <div class="fw-bold">{{ Auth::user()->name }}</div>
                                             <div class="small text-white-50">{{ Auth::user()->email }}</div>
-                                            <span class="role-badge {{ $isAdminUser ? 'admin' : 'member' }} mt-1 d-inline-block">{{ $isAdminUser ? 'Quản trị viên' : 'Thành viên' }}</span>
+                                            <span class="role-badge {{ $coQuyenQuanTri ? 'admin' : 'member' }} mt-1 d-inline-block">{{ $isAdminUser ? 'Quản trị viên' : ($isStaffUser ? 'Nhân viên' : 'Thành viên') }}</span>
                                         </div>
                                     </div>
                                 </li>
                                 <li><div class="menu-label">Tài khoản của tôi</div></li>
                                 <li><a class="dropdown-item" href="{{ route('user.home') }}"><i class="fas fa-tachometer-alt me-2"></i>Trang cá nhân</a></li>
                                 <li><a class="dropdown-item" href="{{ route('user.donhang') }}"><i class="fas fa-shopping-bag me-2"></i>Đơn hàng của tôi</a></li>
-                                @if($isAdminUser)
+                                @if($coQuyenQuanTri)
                                     <li><hr class="dropdown-divider"></li>
-                                    <li><div class="menu-label">Quản trị cửa hàng</div></li>
-                                    <li><a class="dropdown-item fw-bold" style="color:var(--ws-gold);" href="{{ route('admin.home') }}"><i class="fas fa-gauge me-2"></i>Vào trang quản trị</a></li>
+                                    <li><div class="menu-label">{{ $isAdminUser ? 'Quản trị cửa hàng' : 'Khu vực làm việc' }}</div></li>
+                                    <li><a class="dropdown-item fw-bold" style="color:var(--ws-gold);" href="{{ route('admin.home') }}"><i class="fas fa-gauge me-2"></i>{{ $isAdminUser ? 'Vào trang quản trị' : 'Vào khu vực làm việc' }}</a></li>
                                     <li><a class="dropdown-item" href="{{ route('admin.donhang.danhsach') }}"><i class="fas fa-shopping-cart me-2"></i>Quản lý đơn hàng</a></li>
                                     <li><a class="dropdown-item" href="{{ route('admin.doitra.danhsach') }}"><i class="fas fa-rotate-left me-2"></i>Quản lý đổi trả</a></li>
                                     <li><a class="dropdown-item" href="{{ route('admin.kho.danhsach') }}"><i class="fas fa-boxes-stacked me-2"></i>Quản lý kho hàng</a></li>
@@ -502,8 +510,10 @@
                     <h5>Hỗ trợ khách hàng</h5>
                     <ul class="list-unstyled">
                         <li><a href="{{ route('frontend.lienhe') }}"><i class="fas fa-headset me-2"></i>Liên hệ hỗ trợ</a></li>
-                        <li><a href="#"><i class="fas fa-shipping-fast me-2"></i>Chính sách giao hàng</a></li>
-                        <li><a href="#"><i class="fas fa-undo me-2"></i>Chính sách đổi trả</a></li>
+                        <li><a href="{{ route('frontend.tracuu.donhang') }}"><i class="fas fa-magnifying-glass me-2"></i>Tra cứu đơn hàng</a></li>
+                        <li><a href="{{ route('frontend.tracuu.baohanh') }}"><i class="fas fa-shield-halved me-2"></i>Tra cứu bảo hành</a></li>
+                        <li><a href="{{ route('frontend.chinhsach') }}#giao-hang"><i class="fas fa-shipping-fast me-2"></i>Chính sách giao hàng</a></li>
+                        <li><a href="{{ route('frontend.chinhsach') }}#doi-tra"><i class="fas fa-undo me-2"></i>Chính sách đổi trả</a></li>
                         <li><a href="{{ route('frontend.tuyendung') }}"><i class="fas fa-briefcase me-2"></i>Tuyển dụng</a></li>
                     </ul>
                 </div>

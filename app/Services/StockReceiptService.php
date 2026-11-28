@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\DangKyHangVe;
 use App\Models\NhaCungCap;
 use App\Models\PhieuNhap;
 use App\Models\SanPham;
@@ -52,7 +53,13 @@ class StockReceiptService
                     throw new RuntimeException("Sản phẩm ID {$item['sanpham_id']} không tồn tại.");
                 }
 
+                $hetHangTruocKhiNhap = (int) $product->soluong <= 0;
+
                 $product->increment('soluong', $item['soluong']);
+
+                if ($hetHangTruocKhiNhap && (int) $item['soluong'] > 0) {
+                    DangKyHangVe::danhDauCoHang($product->id);
+                }
 
                 if ($capNhatGiaBan && $item['dongianhap'] > 0) {
                     $product->update(['dongia' => self::giaBanTuGiaNhap($item['dongianhap'])]);

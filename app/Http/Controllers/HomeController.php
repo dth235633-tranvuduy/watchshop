@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Banner;
+use App\Models\DangKyHangVe;
 use App\Models\DanhGia;
 use App\Models\DonHang;
 use App\Models\HangSanXuat;
@@ -288,5 +289,38 @@ class HomeController extends Controller
     public function getLienHe()
     {
         return view('frontend.lienhe');
+    }
+
+    public function getChinhSach()
+    {
+        return view('frontend.chinhsach');
+    }
+
+    /**
+     * Khách đăng ký nhận thông báo khi sản phẩm hết hàng được nhập lại.
+     */
+    public function postDangKyHangVe(Request $request, SanPham $sanpham)
+    {
+        $validated = $request->validate([
+            'lien_he' => ['required', 'string', 'max:100'],
+        ], [
+            'lien_he.required' => 'Vui lòng nhập email hoặc số điện thoại để shop liên hệ khi hàng về.',
+        ]);
+
+        if (! DangKyHangVe::coBang()) {
+            return back()->with('error', 'Tính năng đang được cập nhật, vui lòng thử lại sau.');
+        }
+
+        if ((int) $sanpham->soluong > 0) {
+            return back()->with('error', 'Sản phẩm này đang còn hàng, bạn có thể đặt mua ngay.');
+        }
+
+        DangKyHangVe::firstOrCreate([
+            'sanpham_id' => $sanpham->id,
+            'lien_he' => trim($validated['lien_he']),
+            'da_co_hang' => false,
+        ]);
+
+        return back()->with('success', 'Đã ghi nhận! WatchShop sẽ liên hệ ngay khi "'.$sanpham->tensanpham.'" có hàng trở lại.');
     }
 }

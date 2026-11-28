@@ -21,7 +21,8 @@ class KhachHangController extends Controller
 {
     public function __construct()
     {
-        $this->middleware('auth');
+        // Đặt hàng mở cho khách vãng lai; các trang tài khoản vẫn bắt đăng nhập.
+        $this->middleware('auth')->except(['getDatHang', 'postDatHang', 'getDatHangThanhCong']);
     }
 
     public function getHome()
@@ -92,11 +93,8 @@ class KhachHangController extends Controller
                 ->with('error', 'Giỏ hàng đang trống.');
         }
 
-        /** @var User $user */
+        // Khách vãng lai được đặt hàng không cần đăng nhập; $user chỉ dùng để điền sẵn thông tin.
         $user = Auth::user();
-        if (! $user) {
-            return redirect()->route('login')->with('error', 'Vui lòng đăng nhập để đặt hàng.');
-        }
 
         $subtotal = collect($cart)->sum(fn (array $item): float => $item['price'] * $item['qty']);
         $voucher = session('voucher');
@@ -234,13 +232,22 @@ class KhachHangController extends Controller
         session()->forget('voucher');
 
         $orderId = session('latest_order_id');
-        $order = $orderId
-            ? DonHang::with('TinhTrang')->where('user_id', Auth::id())->find($orderId)
-            : DonHang::with('TinhTrang')
+        $order = null;
+
+        if ($orderId) {
+            $query = DonHang::with('TinhTrang');
+            // Khách có tài khoản chỉ xem được đơn của mình; khách vãng lai xem theo phiên đặt hàng.
+            if (Auth::check()) {
+                $query->where('user_id', Auth::id());
+            }
+            $order = $query->find($orderId);
+        } elseif (Auth::check()) {
+            $order = DonHang::with('TinhTrang')
                 ->where('user_id', Auth::id())
                 ->where('phuongthucthanhtoan', 'bank')
                 ->latest('id')
                 ->first();
+        }
 
         return view('user.dathangthanhcong', compact('order'));
     }

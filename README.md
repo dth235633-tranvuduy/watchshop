@@ -35,6 +35,7 @@
 - [Cấu trúc dự án](#cấu-trúc-dự-án)
 - [Mô hình dữ liệu](#mô-hình-dữ-liệu)
 - [Các lệnh hỗ trợ dữ liệu](#các-lệnh-hỗ-trợ-dữ-liệu)
+- [Ảnh chụp màn hình](#ảnh-chụp-màn-hình)
 - [Kiểm thử và định dạng mã nguồn](#kiểm-thử-và-định-dạng-mã-nguồn)
 - [Xử lý sự cố thường gặp](#xử-lý-sự-cố-thường-gặp)
 - [Bảo mật khi triển khai](#bảo-mật-khi-triển-khai)
@@ -83,20 +84,43 @@ WatchShop mô phỏng quy trình bán đồng hồ trực tuyến:
 - Cập nhật thông tin cá nhân.
 - Đổi mật khẩu.
 - Đặt hàng với thông tin người nhận, số điện thoại, địa chỉ và ghi chú.
-- Xem lịch sử đơn hàng.
-- Xem trang liên hệ và thông tin tuyển dụng.
+- Xem lịch sử đơn hàng, timeline trạng thái và thanh tiến trình giao hàng.
+- Hủy đơn (khi chưa giao và chưa thanh toán), xác nhận đã thanh toán chuyển khoản.
+- Yêu cầu đổi/trả trong 7 ngày sau khi giao hàng; hoàn tiền về tài khoản ngân hàng đã cung cấp trong 2–5 ngày làm việc.
+- Đánh giá sản phẩm đã mua, hiển thị ngay trên trang sản phẩm.
+- Dùng mã giảm giá (voucher) dành cho thành viên.
+
+### Dành cho khách vãng lai (không cần tài khoản)
+
+- Xem và mua hàng như khách thông thường, đặt hàng ngay tại `/user/dat-hang` mà không cần đăng nhập.
+- Tra cứu tình trạng đơn hàng bằng mã đơn + số điện thoại giao hàng tại `/tra-cuu-don-hang`.
+- Tra cứu thời hạn bảo hành 5 năm bằng số điện thoại mua hàng tại `/tra-cuu-bao-hanh`.
+- Đăng ký nhận thông báo khi sản phẩm hết hàng được nhập lại (ngay tại trang chi tiết sản phẩm).
+- Xem trang chính sách giao hàng, đổi trả và bảo hành tại `/chinh-sach`.
+
+### Dành cho nhân viên
+
+Khu vực quản trị tại `/admin` mở cho tài khoản `role = staff` với phạm vi vận hành:
+
+- Xử lý đơn hàng (xác nhận, giao hàng, hoàn tất) và yêu cầu đổi/trả.
+- Quản lý sản phẩm, kho hàng, phiếu nhập và nhà cung cấp.
+- Trả lời và ẩn/hiện đánh giá của khách.
+- Không truy cập được: tài khoản người dùng, voucher, banner, nhật ký hoạt động và thống kê doanh thu.
 
 ### Dành cho quản trị viên
 
-Khu vực quản trị nằm tại `/admin` và yêu cầu tài khoản có `role = admin`.
+Khu vực quản trị nằm tại `/admin` và yêu cầu tài khoản có `role = admin` hoặc `staff` (xem thêm mục phân quyền).
 
-- Dashboard quản trị.
+- Dashboard quản trị (doanh thu chỉ hiển thị với `admin`).
 - CRUD loại sản phẩm.
 - CRUD thương hiệu.
 - CRUD sản phẩm, bao gồm hình ảnh, tồn kho, giá, giảm giá và thông số kỹ thuật.
 - Quản lý trạng thái đơn hàng.
 - Xem, cập nhật và xóa đơn hàng.
-- Quản lý người dùng và vai trò.
+- Quản lý đổi/trả, kho hàng và phiếu nhập (giá bán tự tính từ giá nhập × 1.15).
+- Quản lý voucher, banner trang chủ và nhật ký hoạt động.
+- Thống kê doanh thu theo khoảng ngày, top sản phẩm bán chạy tại `/admin/thong-ke`.
+- Quản lý người dùng và vai trò (tạo tài khoản nhân viên, khóa/mở tài khoản).
 - Xem hồ sơ ứng tuyển, cập nhật trạng thái và tải CV.
 
 ## Yêu cầu hệ thống
@@ -190,14 +214,16 @@ Lệnh này cài dependency, tạo `.env`, sinh `APP_KEY`, chạy migration, cà
 
 ## Tài khoản và phân quyền
 
-Ứng dụng có hai nhóm quyền chính:
+Hệ thống có 4 nhóm người dùng:
 
-| Vai trò | Quyền |
-|---|---|
-| `user` | Mua hàng, quản lý hồ sơ, đổi mật khẩu và xem đơn hàng của bản thân |
-| `admin` | Truy cập toàn bộ khu vực quản trị và quản lý dữ liệu hệ thống |
+| Nhóm | Cách nhận diện | Quyền chính |
+|---|---|---|
+| Khách vãng lai | Chưa đăng nhập (không phải một `role` trong CSDL) | Xem sản phẩm, đặt hàng không cần tài khoản, tra cứu đơn hàng và bảo hành bằng số điện thoại |
+| Khách hàng | `role = user` | Mọi quyền của khách vãng lai, cộng thêm lịch sử đơn, đổi/trả online, đánh giá sản phẩm, dùng voucher |
+| Nhân viên | `role = staff` | Vào `/admin` xử lý đơn hàng, đổi/trả, sản phẩm, kho và đánh giá; không xem doanh thu, không quản lý tài khoản/voucher/banner |
+| Quản trị viên | `role = admin` | Toàn quyền, gồm phân quyền tài khoản, voucher, banner, nhật ký hoạt động và thống kê doanh thu |
 
-Middleware `role:admin` bảo vệ toàn bộ route dưới `/admin`. Không nên gán vai trò quản trị trực tiếp cho người dùng nếu chưa kiểm tra kỹ quyền truy cập.
+Phân quyền được chặn ở tầng route bằng middleware `role`: nhóm route `/admin` dùng `role:admin,staff`, các route chỉ dành cho admin (người dùng, voucher, banner, nhật ký, thống kê) được bọc thêm `role:admin`. Giao diện cũng ẩn các mục tương ứng theo vai trò, nhưng lớp bảo vệ chính là middleware phía server.
 
 ## Hướng dẫn sử dụng
 
@@ -207,9 +233,8 @@ Middleware `role:admin` bảo vệ toàn bộ route dưới `/admin`. Không nê
 2. Tìm kiếm hoặc lọc sản phẩm.
 3. Mở trang chi tiết sản phẩm.
 4. Thêm sản phẩm vào `/gio-hang`.
-5. Đăng nhập hoặc đăng ký tài khoản.
-6. Nhập thông tin giao hàng tại `/user/dat-hang`.
-7. Theo dõi đơn hàng tại `/user/don-hang`.
+5. Nhập thông tin giao hàng tại `/user/dat-hang` (không bắt buộc đăng nhập).
+6. Khách có tài khoản theo dõi đơn tại `/user/don-hang`; khách vãng lai tra cứu tại `/tra-cuu-don-hang` bằng mã đơn + số điện thoại.
 
 ### Luồng quản trị
 
@@ -249,18 +274,42 @@ storage/app/private/        # Hình ảnh sản phẩm, logo và CV không publi
 
 Các bảng nghiệp vụ chính:
 
-- `users`: tài khoản và vai trò người dùng.
+- `users`: tài khoản và vai trò người dùng (`user`, `staff`, `admin`).
 - `loaisanpham`: loại sản phẩm.
 - `hangsanxuat`: thương hiệu/nhà sản xuất.
 - `sanpham`: thông tin, giá, tồn kho và hình ảnh sản phẩm.
 - `tinhtrang`: danh mục trạng thái đơn hàng.
-- `donhang`: thông tin đơn hàng và người nhận.
+- `donhang`: thông tin đơn hàng và người nhận (`user_id` có thể trống với đơn của khách vãng lai).
 - `donhang_chitiet`: các sản phẩm thuộc đơn hàng.
+- `donhang_lichsu`: lịch sử thay đổi trạng thái của đơn hàng (timeline).
+- `yeucaudoitra` và `yeucaudoitra_chitiet`: yêu cầu đổi/trả và chi tiết sản phẩm đổi/trả.
+- `phieunhap` và `chitietphieunhap`: phiếu nhập kho và chi tiết.
+- `dangky_hangve`: khách đăng ký nhận thông báo khi sản phẩm hết hàng được nhập lại.
+- `vouchers`: mã giảm giá.
+- `banners`: banner trang chủ do admin quản lý.
+- `activity_logs`: nhật ký hoạt động trong khu vực quản trị.
 - `don_ung_tuyens`: hồ sơ ứng tuyển và trạng thái xử lý.
 
 Hình ảnh và CV được lưu trên private disk, sau đó được phục vụ qua các route có kiểm soát thay vì đặt trực tiếp trong thư mục public.
 
 ## Các lệnh hỗ trợ dữ liệu
+
+### Điền thông số kỹ thuật còn thiếu cho sản phẩm
+
+Điền chất liệu dây, mặt kính, độ chống nước, phong cách và mô tả cho các sản phẩm đang trống các trường này (không ghi đè dữ liệu đã có, trừ khi dùng `--force`):
+
+```bash
+php artisan watchshop:fill-product-info
+```
+
+### Làm tròn giá bán về nghìn đồng
+
+Khắc phục các giá lẻ dạng `900.311 đ` trong dữ liệu mẫu, làm tròn về nghìn đồng chẵn gần nhất:
+
+```bash
+php artisan watchshop:round-prices --dry-run
+php artisan watchshop:round-prices
+```
 
 ### Gán ảnh có sẵn cho sản phẩm
 
@@ -290,7 +339,13 @@ php artisan brands:download-logos
 
 Các lệnh tải dữ liệu bên ngoài cần kết nối mạng. Hãy kiểm tra nguồn ảnh, quyền sử dụng nội dung và kết quả tải trước khi dùng cho môi trường thật.
 
+## Ảnh chụp màn hình
+
+> Bổ sung ảnh chụp thật của ứng dụng đang chạy (trang chủ, chi tiết sản phẩm, giỏ hàng, đặt hàng, tra cứu đơn hàng, dashboard quản trị, quản lý đổi/trả) vào thư mục `docs/screenshots/` và chèn vào mục này trước khi nộp/bảo vệ.
+
 ## Kiểm thử và định dạng mã nguồn
+
+Bộ kiểm thử tự động hiện có **82 test** (PHPUnit, chạy trên SQLite in-memory), bao phủ luồng đặt hàng của khách có tài khoản và khách vãng lai, phân quyền nhân viên/admin, đổi/trả, nhập kho và thông báo hàng về.
 
 Chạy toàn bộ test:
 

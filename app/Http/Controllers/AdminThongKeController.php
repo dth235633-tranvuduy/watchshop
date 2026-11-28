@@ -1,0 +1,81 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\DonHang_ChiTiet;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
+
+class AdminThongKeController extends Controller
+{
+    /**
+     * Thống kê doanh thu theo khoảng ngày (chỉ Admin):
+     * tổng doanh thu, số đơn, giá trị đơn trung bình, doanh thu từng ngày
+     * và top sản phẩm bán chạy trong khoảng đã chọn. Đơn đã hủy không tính.
+     */
+    public function index(Request $request): View
+    {
+        $tuNgay = $request->date('tu_ngay') ?? now()->startOfMonth();
+        $denNgay = $request->date('den_ngay') ?? now();
+
+        if ($denNgay->lessThan($tuNgay)) {
+            [$tuNgay, $denNgay] = [$denNgay, $tuNgay];
+        }
+
+        $khoang = [$tuNgay->copy()->startOfDay(), $denNgay->copy()->endOfDay()];
+
+        $dongDoanhThu = fn () => DB::table('donhang_chitiet')
+            ->join('donhang', 'donhang.id', '=', 'donhang_chitiet.donhang_id')
+            ->join('tinhtrang', 'tinhtrang.id', '=', 'donhang.tinhtrang_id')
+            ->where('tinhtrang.tinhtrang', '!=', 'Đã hủy')
+            ->whereBetween('donhang.created_at', $khoang);
+
+        $tongDoanhThu = (float) $dongDoanhThu()
+            ->selectRaw('COALESCE(SUM(soluongban * dongiaban), 0) AS total')
+            ->value('total');
+
+        $soDon = (int) DB::table('donhang')
+            ->join('tinhtrang', 'tinhtrang.id', '=', 'donhang.tinhtrang_id')
+            ->where('tinhtrang.tinhtrang', '!=', 'Đã hủy')
+            ->whereBetween('donhang.created_at', $khoang)
+            ->count();
+
+        $dateExpression = DB::connection()->getDriverName() === 'sqlite'
+            ? 'date(donhang.created_at)'
+            : 'DATE(donhang.created_at)';
+
+        $theoNgayRows = $dongDoanhThu()
+            ->selectRaw($dateExpression.' AS ngay, SUM(soluongban * dongiaban) AS total')
+            ->groupByRaw($dateExpression)
+            ->pluck('total', 'ngay');
+
+        $theoNgay = [];
+        for ($ngay = $tuNgay->copy()->startOfDay(); $ngay->lessThanOrEqualTo($denNgay); $ngay->addDay()) {
+            $key = $ngay->format('Y-m-d');
+            $theoNgay[] = ['ngay' => $ngay->copy(), 'doanhthu' => (float) ($theoNgayRows[$key] ?? 0)];
+        }
+
+        $topSanPham = DonHang_ChiTiet::query()
+            ->select('sanpham_id', DB::raw('SUM(soluongban) AS total_quantity'), DB::raw('SUM(soluongban * dongiaban) AS total_revenue'))
+            ->join('donhang', 'donhang.id', '=', 'donhang_chitiet.donhang_id')
+            ->join('tinhtrang', 'tinhtrang.id', '=', 'donhang.tinhtrang_id')
+            ->where('tinhtrang.tinhtrang', '!=', 'Đã hủy')
+            ->whereBetween('donhang.created_at', $khoang)
+            ->with('SanPham')
+            ->groupBy('sanpham_id')
+            ->orderByDesc('total_revenue')
+            ->take(10)
+            ->get();
+
+        return view('admin.thongke.index', [
+            'tuNgay' => $tuNgay,
+            'denNgay' => $denNgay,
+            'tongDoanhThu' => $tongDoanhThu,
+            'soDon' => $soDon,
+            'giaTriDonTrungBinh' => $soDon > 0 ? $tongDoanhThu / $soDon : 0,
+            'theoNgay' => $theoNgay,
+            'topSanPham' => $topSanPham,
+        ]);
+    }
+}

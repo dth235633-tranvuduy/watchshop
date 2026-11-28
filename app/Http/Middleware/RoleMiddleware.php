@@ -16,7 +16,7 @@ class RoleMiddleware
      * - role=user      -> redirect to the customer home
      * - Any other role -> redirect to the storefront home
      */
-    public function handle(Request $request, Closure $next, string $role): Response
+    public function handle(Request $request, Closure $next, string ...$roles): Response
     {
         $user = $request->user();
 
@@ -25,7 +25,7 @@ class RoleMiddleware
                 ->with('error', 'Vui lòng đăng nhập để tiếp tục.');
         }
 
-        if ($user->role === $role) {
+        if (in_array($user->role, $roles, true)) {
             return $next($request);
         }
 

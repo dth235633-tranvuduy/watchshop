@@ -31,8 +31,9 @@
                     <div class="col-md-6">
                         <label for="role" class="form-label">Quyền hạn <span class="text-danger">*</span></label>
                         <select name="role" id="role" class="form-select @error('role') is-invalid @enderror" required>
-                            <option value="user" @selected(old('role', 'user') === 'user')>Người dùng</option>
-                            <option value="admin" @selected(old('role') === 'admin')>Quản trị</option>
+                            <option value="user" @selected(old('role', 'user') === 'user')>Khách hàng</option>
+                            <option value="staff" @selected(old('role') === 'staff')>Nhân viên</option>
+                            <option value="admin" @selected(old('role') === 'admin')>Quản trị viên</option>
                         </select>
                         @error('role')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>

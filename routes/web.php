@@ -5,6 +5,7 @@ use App\Http\Controllers\AdminBannerController;
 use App\Http\Controllers\AdminDoiTraController;
 use App\Http\Controllers\AdminInventoryController;
 use App\Http\Controllers\AdminReviewController;
+use App\Http\Controllers\AdminThongKeController;
 use App\Http\Controllers\AdminVoucherController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ChatLieuDayController;
@@ -18,6 +19,7 @@ use App\Http\Controllers\PhongCachController;
 use App\Http\Controllers\QuanTriVienController;
 use App\Http\Controllers\SanPhamController;
 use App\Http\Controllers\TinhTrangController;
+use App\Http\Controllers\TraCuuController;
 use App\Http\Controllers\TuyenDungController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
@@ -55,6 +57,13 @@ Route::name('frontend.')->group(function () {
 
     Route::get('/tuyen-dung', [HomeController::class, 'getTuyenDung'])->name('tuyendung');
     Route::get('/lien-he', [HomeController::class, 'getLienHe'])->name('lienhe');
+
+    Route::get('/chinh-sach', [HomeController::class, 'getChinhSach'])->name('chinhsach');
+    Route::get('/tra-cuu-don-hang', [TraCuuController::class, 'getDonHang'])->name('tracuu.donhang');
+    Route::post('/tra-cuu-don-hang', [TraCuuController::class, 'postDonHang'])->name('tracuu.donhang');
+    Route::get('/tra-cuu-bao-hanh', [TraCuuController::class, 'getBaoHanh'])->name('tracuu.baohanh');
+    Route::post('/tra-cuu-bao-hanh', [TraCuuController::class, 'postBaoHanh'])->name('tracuu.baohanh');
+    Route::post('/dang-ky-hang-ve/{sanpham}', [HomeController::class, 'postDangKyHangVe'])->name('hangve.dangky');
 });
 
 // ============================================================================
@@ -71,17 +80,21 @@ Route::prefix('user')->name('user.')->middleware(['auth', 'active', 'activity'])
     Route::post('/doi-mat-khau', [KhachHangController::class, 'postDoiMatKhau'])->name('doimatkhau');
 
     Route::get('/don-hang', [KhachHangController::class, 'getDonHang'])->name('donhang');
-    Route::get('/dat-hang', [KhachHangController::class, 'getDatHang'])->name('dathang');
-    Route::post('/dat-hang', [KhachHangController::class, 'postDatHang'])->name('dathang');
     Route::post('/don-hang/{id}/thanh-toan', [KhachHangController::class, 'postThanhToan'])->name('donhang.thanhtoan');
     Route::patch('/don-hang/{id}/huy', [KhachHangController::class, 'postHuyDon'])->name('donhang.huy');
     Route::post('/don-hang/{id}/doi-tra', [KhachHangController::class, 'postDoiTra'])->name('donhang.doitra');
     Route::patch('/don-hang/{id}/doi-tra/{yeuCauId}/huy', [KhachHangController::class, 'patchHuyYeuCauDoiTra'])->name('donhang.doitra.huy');
     Route::post('/ap-dung-voucher', [KhachHangController::class, 'postApDungVoucher'])->name('voucher.apdung');
     Route::post('/danh-gia/{sanphamId}', [KhachHangController::class, 'postDanhGia'])->name('danhgia.luu');
-    Route::get('/dat-hang-thanh-cong', [KhachHangController::class, 'getDatHangThanhCong'])->name('dathangthanhcong');
 
     Route::post('/dang-xuat', [KhachHangController::class, 'postDangXuat'])->name('dangxuat');
+});
+
+// Đặt hàng: mở cho cả khách vãng lai (không bắt đăng nhập), giữ nguyên tiền tố + tên route user.*
+Route::prefix('user')->name('user.')->middleware(['active'])->group(function () {
+    Route::get('/dat-hang', [KhachHangController::class, 'getDatHang'])->name('dathang');
+    Route::post('/dat-hang', [KhachHangController::class, 'postDatHang'])->name('dathang');
+    Route::get('/dat-hang-thanh-cong', [KhachHangController::class, 'getDatHangThanhCong'])->name('dathangthanhcong');
 });
 
 // Route alias hỗ trợ trang đăng nhập user
@@ -90,7 +103,7 @@ Route::get('/user/dang-nhap', [AuthController::class, 'showLogin'])->name('user.
 // ============================================================================
 // NHÓM 3: ROUTES QUẢN TRỊ (Admin) - Cần đăng nhập
 // ============================================================================
-Route::prefix('admin')->name('admin.')->middleware(['auth', 'active', 'role:admin', 'activity'])->group(function () {
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'active', 'role:admin,staff', 'activity'])->group(function () {
 
     Route::get('/', [QuanTriVienController::class, 'getHome'])->name('home');
     Route::get('/home', [QuanTriVienController::class, 'getHome'])->name('home');
@@ -111,14 +124,6 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'active', 'role:admi
     Route::post('/nhacungcap/nhap', [NhaCungCapController::class, 'postNhap'])->name('nhacungcap.nhap');
     Route::get('/nhacungcap/xuat', [NhaCungCapController::class, 'getXuat'])->name('nhacungcap.xuat');
 
-    // --- Mã giảm giá ---
-    Route::get('/voucher', [AdminVoucherController::class, 'index'])->name('voucher.danhsach');
-    Route::get('/voucher/them', [AdminVoucherController::class, 'create'])->name('voucher.them');
-    Route::post('/voucher', [AdminVoucherController::class, 'store'])->name('voucher.luu');
-    Route::get('/voucher/{voucher}/sua', [AdminVoucherController::class, 'edit'])->name('voucher.sua');
-    Route::put('/voucher/{voucher}', [AdminVoucherController::class, 'update'])->name('voucher.capnhat');
-    Route::delete('/voucher/{voucher}', [AdminVoucherController::class, 'destroy'])->name('voucher.xoa');
-
     // --- Đánh giá sản phẩm ---
     Route::get('/danh-gia', [AdminReviewController::class, 'index'])->name('danhgia.danhsach');
     Route::patch('/danh-gia/{danhGia}', [AdminReviewController::class, 'update'])->name('danhgia.capnhat');
@@ -127,19 +132,6 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'active', 'role:admi
     Route::get('/doi-tra', [AdminDoiTraController::class, 'getDanhSach'])->name('doitra.danhsach');
     Route::get('/doi-tra/{id}', [AdminDoiTraController::class, 'getChiTiet'])->name('doitra.chitiet');
     Route::patch('/doi-tra/{id}/trang-thai', [AdminDoiTraController::class, 'updateTrangThai'])->name('doitra.trangthai');
-
-    // --- Banner trang chủ ---
-    Route::get('/banner', [AdminBannerController::class, 'index'])->name('banner.danhsach');
-    Route::get('/banner/them', [AdminBannerController::class, 'create'])->name('banner.them');
-    Route::post('/banner', [AdminBannerController::class, 'store'])->name('banner.luu');
-    Route::get('/banner/{banner}/sua', [AdminBannerController::class, 'edit'])->name('banner.sua');
-    Route::put('/banner/{banner}', [AdminBannerController::class, 'update'])->name('banner.capnhat');
-    Route::delete('/banner/{banner}', [AdminBannerController::class, 'destroy'])->name('banner.xoa');
-    Route::patch('/banner/{banner}/trang-thai', [AdminBannerController::class, 'toggle'])->name('banner.trangthai');
-
-    Route::get('/lich-su', [AdminActivityLogController::class, 'index'])->name('lichsu.danhsach');
-    Route::delete('/lich-su/{activityLog}', [AdminActivityLogController::class, 'destroy'])->name('lichsu.xoa');
-    Route::delete('/lich-su', [AdminActivityLogController::class, 'clear'])->name('lichsu.xoahet');
 
     // --- LoaiSanPham ---
     Route::get('/loaisanpham', [LoaiSanPhamController::class, 'getDanhSach'])->name('loaisanpham.danhsach');
@@ -200,17 +192,43 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'active', 'role:admi
     Route::patch('/donhang/{id}/trang-thai', [DonHangController::class, 'updateStatus'])->name('donhang.trangthai');
     Route::get('/donhang/xoa/{id}', [DonHangController::class, 'getXoa'])->name('donhang.xoa');
 
-    // --- TuyenDung (Job applications) ---
-    Route::get('/tuyendung', [TuyenDungController::class, 'getDanhSach'])->name('tuyendung.danhsach');
-    Route::patch('/tuyendung/{id}', [TuyenDungController::class, 'postCapNhat'])->name('tuyendung.capnhat');
-    Route::get('/tuyendung/{id}/cv', [TuyenDungController::class, 'getCv'])->name('tuyendung.cv');
+    // --- Chỉ Admin toàn quyền: tài khoản, voucher, banner, nhật ký, tuyển dụng, thống kê ---
+    Route::middleware('role:admin')->group(function () {
+        // --- Mã giảm giá ---
+        Route::get('/voucher', [AdminVoucherController::class, 'index'])->name('voucher.danhsach');
+        Route::get('/voucher/them', [AdminVoucherController::class, 'create'])->name('voucher.them');
+        Route::post('/voucher', [AdminVoucherController::class, 'store'])->name('voucher.luu');
+        Route::get('/voucher/{voucher}/sua', [AdminVoucherController::class, 'edit'])->name('voucher.sua');
+        Route::put('/voucher/{voucher}', [AdminVoucherController::class, 'update'])->name('voucher.capnhat');
+        Route::delete('/voucher/{voucher}', [AdminVoucherController::class, 'destroy'])->name('voucher.xoa');
 
-    // --- NguoiDung (User) ---
-    Route::get('/nguoidung', [UserController::class, 'getDanhSach'])->name('nguoidung.danhsach');
-    Route::get('/nguoidung/them', [UserController::class, 'getThem'])->name('nguoidung.them');
-    Route::post('/nguoidung/them', [UserController::class, 'postThem'])->name('nguoidung.postthem');
-    Route::get('/nguoidung/sua/{id}', [UserController::class, 'getSua'])->name('nguoidung.sua');
-    Route::post('/nguoidung/sua/{id}', [UserController::class, 'postSua'])->name('nguoidung.postsua');
-    Route::get('/nguoidung/xoa/{id}', [UserController::class, 'getXoa'])->name('nguoidung.xoa');
-    Route::patch('/nguoidung/{id}/trang-thai', [UserController::class, 'postTrangThai'])->name('nguoidung.trangthai');
+        // --- Banner trang chủ ---
+        Route::get('/banner', [AdminBannerController::class, 'index'])->name('banner.danhsach');
+        Route::get('/banner/them', [AdminBannerController::class, 'create'])->name('banner.them');
+        Route::post('/banner', [AdminBannerController::class, 'store'])->name('banner.luu');
+        Route::get('/banner/{banner}/sua', [AdminBannerController::class, 'edit'])->name('banner.sua');
+        Route::put('/banner/{banner}', [AdminBannerController::class, 'update'])->name('banner.capnhat');
+        Route::delete('/banner/{banner}', [AdminBannerController::class, 'destroy'])->name('banner.xoa');
+        Route::patch('/banner/{banner}/trang-thai', [AdminBannerController::class, 'toggle'])->name('banner.trangthai');
+
+        Route::get('/lich-su', [AdminActivityLogController::class, 'index'])->name('lichsu.danhsach');
+        Route::delete('/lich-su/{activityLog}', [AdminActivityLogController::class, 'destroy'])->name('lichsu.xoa');
+        Route::delete('/lich-su', [AdminActivityLogController::class, 'clear'])->name('lichsu.xoahet');
+
+        // --- TuyenDung (Job applications) ---
+        Route::get('/tuyendung', [TuyenDungController::class, 'getDanhSach'])->name('tuyendung.danhsach');
+        Route::patch('/tuyendung/{id}', [TuyenDungController::class, 'postCapNhat'])->name('tuyendung.capnhat');
+        Route::get('/tuyendung/{id}/cv', [TuyenDungController::class, 'getCv'])->name('tuyendung.cv');
+
+        // --- NguoiDung (User) ---
+        Route::get('/nguoidung', [UserController::class, 'getDanhSach'])->name('nguoidung.danhsach');
+        Route::get('/nguoidung/them', [UserController::class, 'getThem'])->name('nguoidung.them');
+        Route::post('/nguoidung/them', [UserController::class, 'postThem'])->name('nguoidung.postthem');
+        Route::get('/nguoidung/sua/{id}', [UserController::class, 'getSua'])->name('nguoidung.sua');
+        Route::post('/nguoidung/sua/{id}', [UserController::class, 'postSua'])->name('nguoidung.postsua');
+        Route::get('/nguoidung/xoa/{id}', [UserController::class, 'getXoa'])->name('nguoidung.xoa');
+        Route::patch('/nguoidung/{id}/trang-thai', [UserController::class, 'postTrangThai'])->name('nguoidung.trangthai');
+
+        Route::get('/thong-ke', [AdminThongKeController::class, 'index'])->name('thongke');
+    });
 });

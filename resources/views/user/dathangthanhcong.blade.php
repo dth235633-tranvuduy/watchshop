@@ -49,7 +49,21 @@
         </div>
     @endif
 
-    <a href="{{ route('user.donhang') }}" class="btn btn-gold me-2"><i class="fas fa-shopping-bag me-1"></i>Xem đơn hàng</a>
+    @if($order)
+        <div class="vip-card mx-auto p-3 mb-4" style="max-width:720px;">
+            <span class="text-muted">Mã đơn hàng của bạn:</span>
+            <strong class="fs-5 ms-1">#{{ $order->id }}</strong>
+            @guest
+                <div class="small text-muted mt-1">Hãy lưu lại mã đơn và số điện thoại giao hàng (<strong>{{ $order->dienthoaigiaohang }}</strong>) để tra cứu tình trạng đơn bất cứ lúc nào.</div>
+            @endguest
+        </div>
+    @endif
+
+    @auth
+        <a href="{{ route('user.donhang') }}" class="btn btn-gold me-2"><i class="fas fa-shopping-bag me-1"></i>Xem đơn hàng</a>
+    @else
+        <a href="{{ route('frontend.tracuu.donhang') }}" class="btn btn-gold me-2"><i class="fas fa-magnifying-glass me-1"></i>Tra cứu đơn hàng</a>
+    @endauth
     <a href="{{ route('frontend.sanpham') }}" class="btn btn-outline-dark">Tiếp tục mua sắm</a>
 </div>
 @endsection

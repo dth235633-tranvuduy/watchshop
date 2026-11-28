@@ -114,7 +114,7 @@
 <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
     <div>
         <p class="section-eyebrow mb-1">Tổng quan</p>
-        <h1 class="mb-0" style="font-weight:800; font-size:2.1rem;">Dashboard quản trị</h1>
+        <h1 class="mb-0" style="font-weight:800; font-size:2.1rem;">{{ Auth::user()->role === 'admin' ? 'Dashboard quản trị' : 'Tổng quan nhân viên' }}</h1>
     </div>
     <div class="d-flex align-items-center gap-3">
         <span class="text-muted small">Xin chào, <strong style="color:var(--ws-gold);">{{ Auth::user()->name }}</strong></span>
@@ -123,6 +123,7 @@
 
 {{-- KPI cards --}}
 <div class="row g-3 mb-4">
+    @if(Auth::user()->role === 'admin')
     <div class="col-sm-6 col-xl-3">
         <div class="kpi-card featured h-100">
             <div class="d-flex justify-content-between align-items-start mb-3">
@@ -135,6 +136,20 @@
             <div class="kpi-label">Tổng doanh thu</div>
         </div>
     </div>
+    @else
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card featured h-100">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <div class="kpi-icon" style="background:rgba(201,162,39,.18); color:var(--ws-gold-light);">
+                    <i class="fas fa-receipt"></i>
+                </div>
+                <span class="kpi-badge" style="background:rgba(201,162,39,.18); color:var(--ws-gold-light);">Đơn hàng</span>
+            </div>
+            <div class="kpi-value">{{ number_format($stats['donhang']) }}</div>
+            <div class="kpi-label">Tổng số đơn hàng</div>
+        </div>
+    </div>
+    @endif
 
     <div class="col-sm-6 col-xl-3">
         <div class="kpi-card h-100">
@@ -170,6 +185,7 @@
     </div>
 </div>
 
+@if(Auth::user()->role === 'admin')
 <div class="row g-4 mb-4">
     <div class="col-lg-8">
         <div class="vip-card h-100">
@@ -212,6 +228,8 @@
         </div>
     </div>
 </div>
+
+@endif
 
 <div class="row g-4">
     <div class="col-lg-7">
@@ -259,7 +277,7 @@
     <div class="col-lg-7">
         <div class="vip-card h-100">
             <div class="card-header"><i class="fas fa-fire me-2" style="color:var(--ws-gold);"></i>Sản phẩm bán chạy</div>
-            <div class="table-responsive"><table class="table table-vip mb-0"><thead><tr><th>Sản phẩm</th><th class="text-center">Đã bán</th><th class="text-end">Doanh thu</th></tr></thead><tbody>@forelse($topProducts as $item)<tr><td>{{ $item->SanPham?->tensanpham }}</td><td class="text-center"><span class="badge bg-gold-soft">{{ $item->total_quantity }}</span></td><td class="text-end">{{ number_format($item->total_revenue, 0, ',', '.') }} đ</td></tr>@empty<tr><td colspan="3" class="text-center text-muted py-4">Chưa có dữ liệu bán hàng.</td></tr>@endforelse</tbody></table></div>
+            <div class="table-responsive"><table class="table table-vip mb-0"><thead><tr><th>Sản phẩm</th><th class="text-center">Đã bán</th>@if(Auth::user()->role === 'admin')<th class="text-end">Doanh thu</th>@endif</tr></thead><tbody>@forelse($topProducts as $item)<tr><td>{{ $item->SanPham?->tensanpham }}</td><td class="text-center"><span class="badge bg-gold-soft">{{ $item->total_quantity }}</span></td>@if(Auth::user()->role === 'admin')<td class="text-end">{{ number_format($item->total_revenue, 0, ',', '.') }} đ</td>@endif</tr>@empty<tr><td colspan="{{ Auth::user()->role === 'admin' ? 3 : 2 }}" class="text-center text-muted py-4">Chưa có dữ liệu bán hàng.</td></tr>@endforelse</tbody></table></div>
         </div>
     </div>
     <div class="col-lg-5">
@@ -272,6 +290,7 @@
 @endsection
 
 @push('scripts')
+@if(Auth::user()->role === 'admin')
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script>
     (function () {
@@ -358,4 +377,5 @@
         });
     })();
 </script>
+@endif
 @endpush

@@ -26,7 +26,7 @@ class UserController extends Controller
         $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users',
-            'role' => 'required|in:admin,user',
+            'role' => 'required|in:admin,staff,user',
             'is_active' => ['required', 'boolean'],
             'password' => 'required|string|min:6|confirmed',
         ]);
@@ -56,7 +56,7 @@ class UserController extends Controller
         $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users,email,'.$id,
-            'role' => 'required|in:admin,user',
+            'role' => 'required|in:admin,staff,user',
             'is_active' => ['required', 'boolean'],
             'doimatkhau' => ['nullable', 'boolean'],
             'current_password' => [Rule::requiredIf($request->boolean('doimatkhau')), 'nullable', 'string'],
