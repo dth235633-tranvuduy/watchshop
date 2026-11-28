@@ -176,14 +176,15 @@ class HomeController extends Controller
         $voucher = session('voucher');
         $discount = $voucher ? (float) ($voucher['discount'] ?? 0) : 0;
         $shipping = 0;
-        $vat = round(max(0, $total - $discount) * 0.10, 2);
-        $grandTotal = max(0, $total - $discount + $shipping + $vat);
+        // Giá bán đã bao gồm VAT và các phí (giá được tính từ giá nhập × 1,15
+        // khi nhập kho) nên giỏ hàng không cộng thêm thuế nữa.
+        $grandTotal = max(0, $total - $discount + $shipping);
 
         if ($cart === []) {
             return view('frontend.giohangrong');
         }
 
-        return view('frontend.giohang', compact('cart', 'total', 'discount', 'shipping', 'vat', 'grandTotal', 'voucher'));
+        return view('frontend.giohang', compact('cart', 'total', 'discount', 'shipping', 'grandTotal', 'voucher'));
     }
 
     public function getGioHang_Them(Request $request, string $tensanpham_slug)

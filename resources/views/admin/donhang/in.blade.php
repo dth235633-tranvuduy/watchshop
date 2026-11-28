@@ -35,7 +35,6 @@
 @php
     $subtotal = $donhang->DonHang_ChiTiet->sum(fn ($detail) => $detail->soluongban * $detail->dongiaban);
     $discount = (float) $donhang->tiengiam;
-    $vat = round(max(0, $subtotal - $discount) * 0.10, 2);
     $shipping = 0;
 @endphp
 <body>
@@ -108,8 +107,8 @@
                     <td class="text-end">-{{ number_format($discount, 0, ',', '.') }} đ</td>
                 </tr>
                 <tr>
-                    <td>Thuế VAT (10%)</td>
-                    <td class="text-end">{{ number_format($vat, 0, ',', '.') }} đ</td>
+                    <td>Thuế VAT</td>
+                    <td class="text-end">Đã bao gồm trong giá</td>
                 </tr>
                 <tr>
                     <td>Phí vận chuyển</td>

@@ -113,10 +113,12 @@ class KhachHangController extends Controller
 
         $discount = $voucher ? (float) ($voucher['discount'] ?? 0) : 0;
         $shipping = 0;
-        $vat = round(max(0, $subtotal - $discount) * 0.10, 2);
-        $total = max(0, $subtotal - $discount + $shipping + $vat);
+        // Giá bán đã bao gồm VAT và các phí (giá được tính từ giá nhập × 1,15
+        // khi nhập kho) nên trang thanh toán không cộng thêm thuế nữa —
+        // khách chỉ trả đúng tổng tiền hàng trừ giảm giá và phí vận chuyển.
+        $total = max(0, $subtotal - $discount + $shipping);
 
-        return view('user.dathang', compact('cart', 'subtotal', 'discount', 'shipping', 'vat', 'total', 'voucher', 'user'));
+        return view('user.dathang', compact('cart', 'subtotal', 'discount', 'shipping', 'total', 'voucher', 'user'));
     }
 
     public function postApDungVoucher(Request $request)
@@ -198,11 +200,11 @@ class KhachHangController extends Controller
                 && ! $voucher->lyDoKhongApDungCho(Auth::user());
             $voucherBiGo = $voucherData && ! $voucherHopLe;
             $discount = $voucherHopLe ? $voucher->discountFor($subtotal) : 0;
-            $vat = round(max(0, $subtotal - $discount) * 0.10, 2);
             $shipping = 0;
             $donhang->voucher_id = $voucherHopLe ? $voucher->id : null;
             $donhang->tiengiam = $discount;
-            $donhang->tongtien = max(0, $subtotal - $discount + $vat + $shipping);
+            // Giá bán đã gồm VAT và các phí — tổng tiền không cộng thêm thuế.
+            $donhang->tongtien = max(0, $subtotal - $discount + $shipping);
             $donhang->tennguoinhan = $validated['tennguoinhan'];
             $donhang->dienthoaigiaohang = $validated['dienthoaigiaohang'];
             $donhang->diachigiaohang = $validated['diachigiaohang'];

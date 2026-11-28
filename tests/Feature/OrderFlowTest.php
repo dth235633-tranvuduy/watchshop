@@ -140,15 +140,16 @@ class OrderFlowTest extends TestCase
         $this->assertDatabaseHas('donhang', [
             'user_id' => $user->id,
             'phuongthucthanhtoan' => 'bank',
-            'tongtien' => 1100000,
+            // Giá bán đã gồm VAT nên tổng tiền đúng bằng giá sản phẩm.
+            'tongtien' => 1000000,
         ]);
 
         $this->actingAs($user)
             ->get('/user/dat-hang-thanh-cong')
             ->assertOk()
-            ->assertSee('amount=1100000')
+            ->assertSee('amount=1000000')
             ->assertSee('Thanh toan don hang #')
-            ->assertSee('1.100.000 đ');
+            ->assertSee('1.000.000 đ');
     }
 
     public function test_customer_can_cancel_pending_order_with_reason_and_stock_is_restored(): void

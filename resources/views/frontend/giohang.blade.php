@@ -86,19 +86,16 @@
                     <span>Giảm giá</span>
                     <strong class="text-success">−{{ number_format($discount, 0, ',', '.') }} đ</strong>
                 </div>
-                <div class="d-flex justify-content-between mb-2">
-                    <span>Thuế VAT (10%)</span>
-                    <strong>{{ number_format($vat, 0, ',', '.') }} đ</strong>
-                </div>
                 <div class="d-flex justify-content-between mb-3">
                     <span>Phí vận chuyển</span>
                     <strong class="text-success">{{ $shipping === 0 ? 'Miễn phí' : number_format($shipping, 0, ',', '.') . ' đ' }}</strong>
                 </div>
                 <hr>
-                <div class="d-flex justify-content-between align-items-center mb-4">
-                    <strong>Tổng ước tính</strong>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <strong>Tổng thanh toán</strong>
                     <strong class="fs-5 text-gold">{{ number_format($grandTotal, 0, ',', '.') }} đ</strong>
                 </div>
+                <p class="small text-muted mb-4"><i class="fas fa-circle-check me-1 text-success"></i>Giá đã bao gồm VAT và các loại phí — bạn chỉ trả đúng số tiền này.</p>
                 <a href="{{ route('user.dathang') }}" class="btn btn-gold w-100">
                     <i class="fas fa-credit-card me-1"></i>Tiến hành thanh toán
                 </a>
