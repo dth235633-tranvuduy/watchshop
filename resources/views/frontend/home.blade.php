@@ -46,6 +46,29 @@
         .hero-slider, .hero-slider .carousel-item, .hero-slider .carousel-item img { height: 420px; }
         .hero-slider .carousel-caption h2 { font-size: 2rem; }
     }
+    /* Dải thống kê sang trọng */
+    .stats-band { background: linear-gradient(120deg, #0c0c0c 0%, #2b2413 100%); border-top: 1px solid var(--ws-gold); border-bottom: 1px solid var(--ws-gold); padding: 44px 0; }
+    .stat-item { text-align: center; color: #ddd; padding: 10px 6px; }
+    .stat-item .stat-num { font-family: 'Playfair Display', serif; font-size: 2.5rem; font-weight: 800; color: var(--ws-gold-light); line-height: 1.1; }
+    .stat-item .stat-label { text-transform: uppercase; letter-spacing: 1.6px; font-size: .78rem; margin-top: 6px; }
+    .stat-item i { color: var(--ws-gold); font-size: 1.3rem; margin-bottom: 8px; }
+    /* Bản cam kết đóng khung vàng kiểu chứng nhận */
+    .cert-plaque { position: relative; background: linear-gradient(160deg, #fffdf6, #faf3df); border: 1px solid var(--ws-gold); outline: 1px solid rgba(201,162,39,.45); outline-offset: 5px; padding: 30px 22px 24px; text-align: center; height: 100%; }
+    .cert-plaque::before, .cert-plaque::after { content: '◆'; position: absolute; color: var(--ws-gold); font-size: .8rem; }
+    .cert-plaque::before { top: 6px; left: 10px; }
+    .cert-plaque::after { bottom: 6px; right: 10px; }
+    .cert-seal { width: 74px; height: 74px; margin: 0 auto 14px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #eecf7a, #b8860b); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.7rem; box-shadow: 0 8px 18px rgba(184,134,11,.35), inset 0 0 0 3px rgba(255,255,255,.35); }
+    .cert-plaque h5 { font-family: 'Playfair Display', serif; font-weight: 800; font-size: 1.12rem; margin-bottom: 8px; }
+    .cert-plaque p { font-size: .9rem; color: #555; margin-bottom: 14px; }
+    .cert-sign { border-top: 1px solid rgba(201,162,39,.5); padding-top: 10px; font-size: .78rem; letter-spacing: 2px; text-transform: uppercase; color: #8a6d1c; font-weight: 700; }
+    /* Thẻ cảm nhận khách hàng + cẩm nang */
+    .testi-card { background: #fff; border: 1px solid var(--ws-line); border-top: 3px solid var(--ws-gold); padding: 24px; height: 100%; }
+    .testi-card .quote-icon { color: var(--ws-gold); font-size: 1.4rem; }
+    .guide-card { background: #fff; border: 1px solid var(--ws-line); height: 100%; transition: transform .25s, box-shadow .25s; }
+    .guide-card:hover { transform: translateY(-5px); box-shadow: 0 14px 30px rgba(0,0,0,.12); }
+    .guide-card img { width: 100%; height: 190px; object-fit: cover; }
+    .guide-card .gc-body { padding: 18px 20px 20px; }
+    .guide-card h5 { font-weight: 700; font-size: 1.05rem; line-height: 1.45; }
 </style>
 @endpush
 
@@ -166,6 +189,147 @@
     </div>
 </section>
 
+{{-- Dải thống kê: số liệu thật của cửa hàng --}}
+<section class="stats-band mb-5">
+    <div class="container">
+        <div class="row g-3">
+            <div class="col-6 col-lg-3">
+                <div class="stat-item">
+                    <i class="fas fa-clock"></i>
+                    <div class="stat-num"><span data-count="{{ $thongKe['san_pham'] }}">0</span>+</div>
+                    <div class="stat-label">Mẫu đồng hồ chính hãng</div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="stat-item">
+                    <i class="fas fa-gem"></i>
+                    <div class="stat-num"><span data-count="{{ $thongKe['thuong_hieu'] }}">0</span>+</div>
+                    <div class="stat-label">Thương hiệu phân phối</div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="stat-item">
+                    <i class="fas fa-bag-shopping"></i>
+                    <div class="stat-num"><span data-count="{{ $thongKe['don_hang'] }}">0</span>+</div>
+                    <div class="stat-label">Đơn hàng đã phục vụ</div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="stat-item">
+                    <i class="fas fa-star"></i>
+                    <div class="stat-num"><span data-count="{{ $thongKe['danh_gia'] }}">0</span>+</div>
+                    <div class="stat-label">Lượt đánh giá từ khách hàng</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{{-- Cam kết vàng: các bản cam kết của chính WatchShop, đóng khung kiểu chứng nhận --}}
+<section class="container mb-5">
+    <div class="text-center mb-4">
+        <h3 class="section-title mb-2">Cam Kết Vàng Của WatchShop</h3>
+        <p class="text-muted mx-auto" style="max-width: 640px;">Uy tín không đến từ lời nói — mỗi cam kết dưới đây là chính sách áp dụng thật cho mọi đơn hàng tại WatchShop, được ghi rõ trong đơn và lịch sử xử lý của bạn.</p>
+    </div>
+    <div class="row g-4">
+        <div class="col-md-6 col-xl-3">
+            <div class="cert-plaque">
+                <div class="cert-seal"><i class="fas fa-shield-halved"></i></div>
+                <h5>Chính Hãng 100%</h5>
+                <p>Mọi đồng hồ bán ra đều là hàng chính hãng, đầy đủ hộp và thẻ bảo hành. Phát hiện hàng giả, WatchShop đền <strong>20 lần</strong> giá trị đơn hàng.</p>
+                <div class="cert-sign">WatchShop · Cam kết 01</div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+            <div class="cert-plaque">
+                <div class="cert-seal"><i class="fas fa-award"></i></div>
+                <h5>Bảo Hành 5 Năm</h5>
+                <p>Bảo hành chính hãng lên đến <strong>5 năm</strong> cho mọi sản phẩm, hỗ trợ bảo dưỡng và thay pin bởi đội ngũ kỹ thuật tận tâm.</p>
+                <div class="cert-sign">WatchShop · Cam kết 02</div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+            <div class="cert-plaque">
+                <div class="cert-seal"><i class="fas fa-rotate-left"></i></div>
+                <h5>Đổi Trả 7 Ngày</h5>
+                <p>Đổi hoặc trả hàng dễ dàng trong <strong>7 ngày</strong> kể từ ngày nhận. Tiền hoàn về đúng tài khoản bạn cung cấp trong 2–5 ngày làm việc.</p>
+                <div class="cert-sign">WatchShop · Cam kết 03</div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+            <div class="cert-plaque">
+                <div class="cert-seal"><i class="fas fa-hand-holding-dollar"></i></div>
+                <h5>Giá Tốt & Hậu Mãi</h5>
+                <p>Giá niêm yết minh bạch, miễn phí vận chuyển cho đơn từ <strong>1.000.000 đ</strong> và đội ngũ tư vấn sẵn sàng hỗ trợ 24/7.</p>
+                <div class="cert-sign">WatchShop · Cam kết 04</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{{-- Cảm nhận khách hàng: lấy từ đánh giá thật đang hiển thị trên sản phẩm --}}
+@if($danhGiaNoiBat->isNotEmpty())
+<section class="container mb-5">
+    <h3 class="section-title text-center d-block">Khách Hàng Nói Về WatchShop</h3>
+    <div class="row g-4">
+        @foreach($danhGiaNoiBat as $dg)
+            <div class="col-md-6 col-lg-4">
+                <div class="testi-card">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="quote-icon"><i class="fas fa-quote-left"></i></span>
+                        <span class="text-warning">{{ str_repeat('★', $dg->sosao) }}</span>
+                    </div>
+                    <p class="mb-3">{{ \Illuminate\Support\Str::limit($dg->binhluan, 180) }}</p>
+                    <div class="small">
+                        <strong>{{ $dg->User?->name ?? 'Khách hàng' }}</strong>
+                        @if($dg->SanPham)
+                            <span class="text-muted">· đã mua {{ \Illuminate\Support\Str::limit($dg->SanPham->tensanpham, 42) }}</span>
+                        @endif
+                    </div>
+                </div>
+            </div>
+        @endforeach
+    </div>
+</section>
+@endif
+
+{{-- Cẩm nang chọn mua --}}
+<section class="container mb-5">
+    <h3 class="section-title text-center d-block">Cẩm Nang Chọn Mua</h3>
+    <div class="row g-4">
+        <div class="col-md-4">
+            <article class="guide-card">
+                <img src="https://images.unsplash.com/photo-1523170335258-f5ed11844a49?auto=format&fit=crop&w=900&q=80" alt="Chọn kích thước mặt đồng hồ chuẩn cổ tay" loading="lazy">
+                <div class="gc-body">
+                    <h5>Chọn kích thước mặt đồng hồ chuẩn cổ tay</h5>
+                    <p class="text-muted small mb-3">Cổ tay dưới 16cm hợp mặt 36–40mm, cổ tay 16–18cm hợp 40–42mm, cổ tay lớn trên 18cm cứ tự tin với 42–46mm. Mặt đồng hồ nên nằm gọn giữa cổ tay, không lấn ra hai bên xương.</p>
+                    <a href="{{ route('frontend.sanpham') }}" class="btn btn-outline-gold btn-sm">Khám phá sản phẩm <i class="fas fa-arrow-right ms-1"></i></a>
+                </div>
+            </article>
+        </div>
+        <div class="col-md-4">
+            <article class="guide-card">
+                <img src="https://images.unsplash.com/photo-1547996160-81dfa63595aa?auto=format&fit=crop&w=900&q=80" alt="So sánh máy Quartz và máy cơ Automatic" loading="lazy">
+                <div class="gc-body">
+                    <h5>Quartz hay Automatic — chọn bộ máy nào?</h5>
+                    <p class="text-muted small mb-3">Máy Quartz (pin) chính xác, mỏng nhẹ, giá dễ tiếp cận. Máy cơ Automatic chinh phục người chơi bằng chuyển động kim trôi mượt và giá trị sưu tầm — hợp với ai yêu cơ khí tinh xảo.</p>
+                    <a href="{{ route('frontend.sanpham') }}" class="btn btn-outline-gold btn-sm">Khám phá sản phẩm <i class="fas fa-arrow-right ms-1"></i></a>
+                </div>
+            </article>
+        </div>
+        <div class="col-md-4">
+            <article class="guide-card">
+                <img src="https://images.unsplash.com/photo-1434056886845-dac89ffe9b56?auto=format&fit=crop&w=900&q=80" alt="Bảo quản đồng hồ đúng cách" loading="lazy">
+                <div class="gc-body">
+                    <h5>5 thói quen bảo quản đồng hồ luôn như mới</h5>
+                    <p class="text-muted small mb-3">Tránh va đập và từ trường mạnh, không chỉnh lịch trong "khung giờ cấm" 21h–3h, vệ sinh dây định kỳ, bảo dưỡng máy cơ mỗi 3–5 năm và cất nơi khô ráo khi không đeo.</p>
+                    <a href="{{ route('frontend.sanpham') }}" class="btn btn-outline-gold btn-sm">Khám phá sản phẩm <i class="fas fa-arrow-right ms-1"></i></a>
+                </div>
+            </article>
+        </div>
+    </div>
+</section>
+
 {{-- Service commitments --}}
 <section class="container pb-4">
     <div class="row g-3">
@@ -229,6 +393,47 @@
         items.forEach(function (item) { observer.observe(item); });
     } else {
         items.forEach(function (item) { item.classList.add('in-view'); });
+    }
+})();
+
+/* Đếm số liệu thống kê chạy dần khi cuộn tới */
+(function () {
+    var counters = document.querySelectorAll('[data-count]');
+    if (counters.length === 0) {
+        return;
+    }
+    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function runCounter(el) {
+        var target = parseInt(el.getAttribute('data-count'), 10) || 0;
+        if (reduceMotion) {
+            el.textContent = target.toLocaleString('vi-VN');
+            return;
+        }
+        var start = null;
+        function step(ts) {
+            if (start === null) {
+                start = ts;
+            }
+            var progress = Math.min((ts - start) / 1400, 1);
+            el.textContent = Math.floor(target * progress).toLocaleString('vi-VN');
+            if (progress < 1) {
+                requestAnimationFrame(step);
+            }
+        }
+        requestAnimationFrame(step);
+    }
+    if ('IntersectionObserver' in window) {
+        var statObserver = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                    runCounter(entry.target);
+                    statObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.4 });
+        counters.forEach(function (el) { statObserver.observe(el); });
+    } else {
+        counters.forEach(runCounter);
     }
 })();
 </script>

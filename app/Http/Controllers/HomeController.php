@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Banner;
 use App\Models\DanhGia;
+use App\Models\DonHang;
 use App\Models\HangSanXuat;
 use App\Models\LoaiSanPham;
 use App\Models\PhongCach;
@@ -26,7 +27,25 @@ class HomeController extends Controller
         $loaisanpham = LoaiSanPham::all();
         $banners = Banner::where('trang_thai', true)->orderBy('thu_tu')->orderBy('id')->get();
 
-        return view('frontend.home', compact('sanpham', 'hangsanxuat', 'loaisanpham', 'banners'));
+        // Số liệu thật của cửa hàng cho dải thống kê ở trang chủ.
+        $thongKe = [
+            'san_pham' => SanPham::count(),
+            'thuong_hieu' => HangSanXuat::count(),
+            'don_hang' => DonHang::count(),
+            'danh_gia' => DanhGia::where('trangthai', 'hien_thi')->count(),
+        ];
+
+        // Cảm nhận khách hàng: lấy từ đánh giá thật đang hiển thị, ưu tiên 4-5 sao có nội dung.
+        $danhGiaNoiBat = DanhGia::with(['User', 'SanPham'])
+            ->where('trangthai', 'hien_thi')
+            ->where('sosao', '>=', 4)
+            ->whereNotNull('binhluan')
+            ->where('binhluan', '!=', '')
+            ->latest()
+            ->take(6)
+            ->get();
+
+        return view('frontend.home', compact('sanpham', 'hangsanxuat', 'loaisanpham', 'banners', 'thongKe', 'danhGiaNoiBat'));
     }
 
     public function getSanPham(Request $request, ?string $tenloai_slug = null)
