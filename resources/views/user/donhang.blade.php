@@ -215,15 +215,24 @@
                                                     </div>
                                                     <div class="small mt-1">
                                                         @foreach($yc->ChiTiet as $ctyc)
-                                                            <div>· {{ $ctyc->tensanpham_snapshot ?: optional($ctyc->SanPham)->tensanpham ?: 'Sản phẩm đã xóa' }} × {{ $ctyc->soluong }}</div>
+                                                            <div>{{ $ctyc->tensanpham_snapshot ?: optional($ctyc->SanPham)->tensanpham ?: 'Sản phẩm đã xóa' }} × {{ $ctyc->soluong }}</div>
                                                         @endforeach
                                                     </div>
                                                     <div class="small mt-1"><strong>Lý do:</strong> {{ $yc->lydo }}</div>
+                                                    @if($yc->loai === 'tra' && $yc->so_tai_khoan)
+                                                        <div class="small mt-1"><strong>Hoàn tiền về:</strong> {{ $yc->ngan_hang }} — STK {{ $yc->so_tai_khoan }} ({{ $yc->ten_chu_tai_khoan }}) · SĐT {{ $yc->sdt_hoan_tien }}</div>
+                                                        @if($yc->ghichu_hoan_tien)
+                                                            <div class="small mt-1"><strong>Ghi chú hoàn tiền:</strong> {{ $yc->ghichu_hoan_tien }}</div>
+                                                        @endif
+                                                    @endif
                                                     @if($yc->ghichu_admin)
                                                         <div class="small mt-1 text-muted"><strong>Phản hồi của cửa hàng:</strong> {{ $yc->ghichu_admin }}</div>
                                                     @endif
                                                     @if($yc->trangthai === 'da_duyet')
-                                                        <div class="small mt-1" style="color:var(--ws-gold);"><i class="fas fa-truck me-1"></i>Yêu cầu đã được duyệt — bạn gửi hàng về cửa hàng kèm mã đơn #{{ $dh->id }} nhé. Cửa hàng nhận được hàng sẽ hoàn tất và xử lý hoàn tiền/đổi hàng cho bạn.</div>
+                                                        <div class="small mt-1" style="color:var(--ws-gold);"><i class="fas fa-truck me-1"></i>Yêu cầu đã được duyệt — bạn gửi hàng về cửa hàng kèm mã đơn #{{ $dh->id }} nhé. @if($yc->loai === 'tra')Cửa hàng nhận được hàng sẽ chuyển tiền hoàn vào tài khoản bạn đã cung cấp, tiền về trong <strong>2–5 ngày làm việc</strong>.@else Cửa hàng nhận được hàng sẽ gửi sản phẩm đổi cho bạn.@endif</div>
+                                                    @endif
+                                                    @if($yc->trangthai === 'hoan_tat' && $yc->loai === 'tra')
+                                                        <div class="small mt-1 text-success"><i class="fas fa-check-circle me-1"></i>Đã hoàn tất — tiền hoàn đang được chuyển về STK {{ $yc->so_tai_khoan }} ({{ $yc->ngan_hang }}), dự kiến về trong 2–5 ngày làm việc.</div>
                                                     @endif
                                                 </div>
                                             @endforeach
@@ -405,7 +414,33 @@
                         <textarea id="lydoDoiTra{{ $dh->id }}" name="lydo" rows="3"
                                   class="form-control" maxlength="1000" required
                                   placeholder="Ví dụ: sản phẩm lỗi, sai kích thước, muốn đổi mẫu khác..."></textarea>
-                        <p class="small text-muted mt-2 mb-0">Chính sách của cửa hàng: đổi/trả trong vòng 7 ngày kể từ ngày giao hàng. Sau khi cửa hàng duyệt, bạn gửi hàng về kèm mã đơn; cửa hàng nhận được hàng sẽ hoàn tiền hoặc gửi sản phẩm đổi cho bạn.</p>
+                        <div class="refund-fields border rounded p-3 mt-3" style="background:#fdfaf2;">
+                            <p class="fw-semibold mb-1"><i class="fas fa-money-bill-wave me-1" style="color:var(--ws-gold);"></i>Thông tin nhận tiền hoàn</p>
+                            <p class="small text-muted">Chỉ cần khi trả hàng. Nếu yêu cầu được duyệt và cửa hàng đã nhận lại hàng, tiền sẽ được chuyển vào đúng tài khoản này trong <strong>2–5 ngày làm việc</strong>.</p>
+                            <div class="row g-2">
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-semibold">Số điện thoại liên hệ <span class="text-danger">*</span></label>
+                                    <input type="text" name="sdt_hoan_tien" class="form-control" maxlength="20" data-required-if-tra required placeholder="Ví dụ: 0901234567">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-semibold">Ngân hàng <span class="text-danger">*</span></label>
+                                    <input type="text" name="ngan_hang" class="form-control" maxlength="100" data-required-if-tra required placeholder="Ví dụ: Vietcombank">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-semibold">Số tài khoản <span class="text-danger">*</span></label>
+                                    <input type="text" name="so_tai_khoan" class="form-control" maxlength="30" data-required-if-tra required placeholder="Nhập số tài khoản nhận tiền hoàn">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-semibold">Tên chủ tài khoản <span class="text-danger">*</span></label>
+                                    <input type="text" name="ten_chu_tai_khoan" class="form-control" maxlength="100" data-required-if-tra required placeholder="Viết hoa, không dấu như trên thẻ">
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label small fw-semibold">Ghi chú cho cửa hàng</label>
+                                    <textarea name="ghichu_hoan_tien" rows="2" class="form-control" maxlength="1000" placeholder="Ghi chú thêm về việc hoàn tiền (không bắt buộc)..."></textarea>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="small text-muted mt-2 mb-0">Chính sách của cửa hàng: đổi/trả trong vòng 7 ngày kể từ ngày giao hàng. Sau khi cửa hàng duyệt, bạn gửi hàng về kèm mã đơn; cửa hàng nhận được hàng sẽ hoàn tiền (vào tài khoản bạn đã cung cấp, trong 2–5 ngày làm việc) hoặc gửi sản phẩm đổi cho bạn.</p>
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Để sau</button>
@@ -416,6 +451,23 @@
         </div>
     @endif
 @endforeach
+
+<script>
+    document.querySelectorAll('input[name="loai"]').forEach(function (radio) {
+        radio.addEventListener('change', function () {
+            var modal = radio.closest('.modal');
+            var block = modal ? modal.querySelector('.refund-fields') : null;
+            if (! block) {
+                return;
+            }
+            var isTra = modal.querySelector('input[name="loai"]:checked').value === 'tra';
+            block.style.display = isTra ? '' : 'none';
+            block.querySelectorAll('[data-required-if-tra]').forEach(function (input) {
+                input.required = isTra;
+            });
+        });
+    });
+</script>
 
 <style>
     .star-rating .star-label { font-size: 30px; line-height: 1; color: #ddd6c4; cursor: pointer; transition: color .15s; }

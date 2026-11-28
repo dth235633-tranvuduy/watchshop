@@ -62,7 +62,7 @@
                         <td>{{ $yc->loai === 'doi' ? 'Đổi hàng' : 'Trả hàng' }}</td>
                         <td style="min-width:200px">
                             @foreach($yc->ChiTiet as $ct)
-                                <div>· {{ $ct->tensanpham_snapshot ?: $ct->SanPham?->tensanpham ?: 'Sản phẩm đã xóa' }} × {{ $ct->soluong }}</div>
+                                <div>{{ $ct->tensanpham_snapshot ?: $ct->SanPham?->tensanpham ?: 'Sản phẩm đã xóa' }} × {{ $ct->soluong }}</div>
                             @endforeach
                         </td>
                         <td class="text-end fw-semibold">{{ number_format($yc->tongTien(), 0, ',', '.') }} đ</td>

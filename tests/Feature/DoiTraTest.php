@@ -63,6 +63,11 @@ class DoiTraTest extends TestCase
             'loai' => 'tra',
             'lydo' => 'Sản phẩm bị lỗi mặt kính',
             'soluong' => [$order->DonHang_ChiTiet->first()->id => $quantity],
+            'sdt_hoan_tien' => '0901234567',
+            'ngan_hang' => 'Vietcombank',
+            'so_tai_khoan' => '0123456789',
+            'ten_chu_tai_khoan' => 'TRAN VU DUY',
+            'ghichu_hoan_tien' => 'Hoàn vào buổi sáng giúp em',
         ]);
         $response->assertSessionHas('success');
 
@@ -103,6 +108,10 @@ class DoiTraTest extends TestCase
                 'loai' => 'tra',
                 'lydo' => 'Muốn trả',
                 'soluong' => [$order->DonHang_ChiTiet->first()->id => 1],
+                'sdt_hoan_tien' => '0901234567',
+                'ngan_hang' => 'Vietcombank',
+                'so_tai_khoan' => '0123456789',
+                'ten_chu_tai_khoan' => 'TRAN VU DUY',
             ])
             ->assertSessionHas('error');
 
@@ -121,6 +130,10 @@ class DoiTraTest extends TestCase
                 'loai' => 'tra',
                 'lydo' => 'Muốn trả',
                 'soluong' => [$order->DonHang_ChiTiet->first()->id => 1],
+                'sdt_hoan_tien' => '0901234567',
+                'ngan_hang' => 'Vietcombank',
+                'so_tai_khoan' => '0123456789',
+                'ten_chu_tai_khoan' => 'TRAN VU DUY',
             ])
             ->assertSessionHas('error');
 
@@ -216,6 +229,67 @@ class DoiTraTest extends TestCase
             ])
             ->assertSessionHas('success');
         $this->assertSame('tu_choi', $yeuCau->refresh()->trangthai);
+    }
+
+    public function test_return_request_requires_refund_bank_info(): void
+    {
+        $user = User::factory()->create(['is_active' => true]);
+        $product = $this->createProduct();
+        $order = $this->createOrder($user, $product, 'Đã giao');
+
+        $this->actingAs($user)
+            ->post(route('user.donhang.doitra', $order->id), [
+                'loai' => 'tra',
+                'lydo' => 'Sản phẩm bị lỗi',
+                'soluong' => [$order->DonHang_ChiTiet->first()->id => 1],
+            ])
+            ->assertSessionHasErrors(['sdt_hoan_tien', 'ngan_hang', 'so_tai_khoan', 'ten_chu_tai_khoan']);
+
+        $this->assertDatabaseCount('yeucaudoitra', 0);
+    }
+
+    public function test_exchange_request_does_not_require_refund_bank_info(): void
+    {
+        $user = User::factory()->create(['is_active' => true]);
+        $product = $this->createProduct();
+        $order = $this->createOrder($user, $product, 'Đã giao');
+
+        $this->actingAs($user)
+            ->post(route('user.donhang.doitra', $order->id), [
+                'loai' => 'doi',
+                'lydo' => 'Muốn đổi mẫu khác',
+                'soluong' => [$order->DonHang_ChiTiet->first()->id => 1],
+            ])
+            ->assertSessionHas('success');
+
+        $yeuCau = YeuCauDoiTra::firstOrFail();
+        $this->assertSame('doi', $yeuCau->loai);
+        $this->assertNull($yeuCau->so_tai_khoan);
+    }
+
+    public function test_refund_info_is_stored_and_shown_to_admin_and_customer(): void
+    {
+        $user = User::factory()->create(['is_active' => true]);
+        $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
+        $product = $this->createProduct();
+        $order = $this->createOrder($user, $product, 'Đã giao');
+        $yeuCau = $this->createRequest($user, $order);
+
+        $this->assertSame('0123456789', $yeuCau->so_tai_khoan);
+        $this->assertSame('Vietcombank', $yeuCau->ngan_hang);
+
+        $this->actingAs($admin)
+            ->get(route('admin.doitra.chitiet', $yeuCau->id))
+            ->assertOk()
+            ->assertSee('0123456789')
+            ->assertSee('TRAN VU DUY')
+            ->assertSee('2–5 ngày làm việc');
+
+        $this->actingAs($user)
+            ->get(route('user.donhang'))
+            ->assertOk()
+            ->assertSee('Hoàn tiền về')
+            ->assertSee('0123456789');
     }
 
     public function test_admin_pages_are_visible_to_admin_only(): void

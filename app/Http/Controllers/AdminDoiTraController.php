@@ -87,7 +87,7 @@ class AdminDoiTraController extends Controller
                 $moTa = match ($trangThaiMoi) {
                     'da_duyet' => 'Cửa hàng đã duyệt yêu cầu đổi/trả #'.$yeuCau->id.', chờ khách gửi lại hàng.',
                     'tu_choi' => 'Cửa hàng từ chối yêu cầu đổi/trả #'.$yeuCau->id.'. Lý do: '.trim((string) ($validated['ghichu_admin'] ?? '')),
-                    'hoan_tat' => 'Hoàn tất yêu cầu đổi/trả #'.$yeuCau->id.': đã nhận lại hàng và hoàn tồn kho.',
+                    'hoan_tat' => 'Hoàn tất yêu cầu đổi/trả #'.$yeuCau->id.': đã nhận lại hàng và hoàn tồn kho.'.($yeuCau->loai === 'tra' ? ' Tiền hoàn sẽ về tài khoản khách đã cung cấp trong 2–5 ngày làm việc.' : ''),
                     default => 'Cập nhật yêu cầu đổi/trả #'.$yeuCau->id.'.',
                 };
                 $yeuCau->DonHang?->ghiLichSu(Auth::id(), $moTa);

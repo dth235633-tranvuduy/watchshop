@@ -350,6 +350,17 @@ class KhachHangController extends Controller
             'lydo' => ['required', 'string', 'max:1000'],
             'soluong' => ['required', 'array'],
             'soluong.*' => ['nullable', 'integer', 'min:0'],
+            // Trả hàng hoàn tiền bắt buộc có thông tin nhận tiền; đổi hàng thì không cần.
+            'sdt_hoan_tien' => ['required_if:loai,tra', 'nullable', 'string', 'max:20'],
+            'ngan_hang' => ['required_if:loai,tra', 'nullable', 'string', 'max:100'],
+            'so_tai_khoan' => ['required_if:loai,tra', 'nullable', 'string', 'max:30'],
+            'ten_chu_tai_khoan' => ['required_if:loai,tra', 'nullable', 'string', 'max:100'],
+            'ghichu_hoan_tien' => ['nullable', 'string', 'max:1000'],
+        ], [
+            'sdt_hoan_tien.required_if' => 'Vui lòng nhập số điện thoại liên hệ để cửa hàng hoàn tiền.',
+            'ngan_hang.required_if' => 'Vui lòng nhập tên ngân hàng nhận tiền hoàn.',
+            'so_tai_khoan.required_if' => 'Vui lòng nhập số tài khoản nhận tiền hoàn.',
+            'ten_chu_tai_khoan.required_if' => 'Vui lòng nhập tên chủ tài khoản nhận tiền hoàn.',
         ]);
 
         try {
@@ -384,11 +395,17 @@ class KhachHangController extends Controller
                     abort(422, 'Vui lòng chọn ít nhất một sản phẩm để đổi/trả.');
                 }
 
+                $laTraHang = $validated['loai'] === 'tra';
                 $yeuCau = YeuCauDoiTra::create([
                     'donhang_id' => $order->id,
                     'user_id' => Auth::id(),
                     'loai' => $validated['loai'],
                     'lydo' => trim($validated['lydo']),
+                    'sdt_hoan_tien' => $laTraHang ? trim((string) $validated['sdt_hoan_tien']) : null,
+                    'ngan_hang' => $laTraHang ? trim((string) $validated['ngan_hang']) : null,
+                    'so_tai_khoan' => $laTraHang ? trim((string) $validated['so_tai_khoan']) : null,
+                    'ten_chu_tai_khoan' => $laTraHang ? trim((string) $validated['ten_chu_tai_khoan']) : null,
+                    'ghichu_hoan_tien' => $laTraHang && ! blank($validated['ghichu_hoan_tien'] ?? null) ? trim($validated['ghichu_hoan_tien']) : null,
                     'trangthai' => 'cho_duyet',
                 ]);
 

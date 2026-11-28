@@ -6,9 +6,9 @@
 <div class="mb-4">
     <p class="text-muted small text-uppercase fw-bold mb-1">Chăm sóc khách hàng</p>
     <h1 class="mb-0">Yêu cầu đổi/trả #{{ $yeuCau->id }}</h1>
-    <p class="text-muted small mt-2 mb-0">
-        <a href="{{ route('admin.doitra.danhsach') }}"><i class="fas fa-arrow-left me-1"></i>Quay lại danh sách</a>
-    </p>
+    <div class="mt-3">
+        <a href="{{ route('admin.doitra.danhsach') }}" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-1"></i>Quay lại danh sách</a>
+    </div>
 </div>
 
 @if(session('success'))
@@ -38,12 +38,22 @@
             <h5 class="fw-bold mb-3">Thông tin yêu cầu</h5>
             <table class="table table-sm mb-0">
                 <tr><th style="width:180px;">Khách hàng</th><td>{{ $yeuCau->User?->name }} ({{ $yeuCau->User?->email }})</td></tr>
-                <tr><th>Đơn hàng</th><td><a href="{{ route('admin.donhang.sua', $yeuCau->donhang_id) }}">#{{ $yeuCau->donhang_id }}</a> — {{ $donHang?->TinhTrang?->tinhtrang }} · {{ $donHang?->da_thanh_toan ? 'Đã thanh toán' : 'Chưa thanh toán' }}</td></tr>
+                <tr><th>Đơn hàng</th><td><a href="{{ route('admin.donhang.sua', $yeuCau->donhang_id) }}">#{{ $yeuCau->donhang_id }}</a> <span class="badge bg-success ms-1">{{ $donHang?->TinhTrang?->tinhtrang }}</span> <span class="ms-1">{{ $donHang?->da_thanh_toan ? 'Đã thanh toán' : 'Chưa thanh toán' }}</span></td></tr>
                 <tr><th>Người nhận / SĐT</th><td>{{ $donHang?->tennguoinhan }} · {{ $donHang?->dienthoaigiaohang }}</td></tr>
                 <tr><th>Loại yêu cầu</th><td>{{ $yeuCau->tenLoai() }}</td></tr>
                 <tr><th>Trạng thái</th><td><span class="badge bg-{{ $badgeDoiTra }}">{{ $yeuCau->tenTrangThai() }}</span></td></tr>
                 <tr><th>Ngày gửi</th><td>{{ $yeuCau->created_at?->format('H:i · d/m/Y') }}</td></tr>
                 <tr><th>Lý do của khách</th><td>{{ $yeuCau->lydo }}</td></tr>
+                @if($yeuCau->loai === 'tra')
+                    <tr><th>SĐT hoàn tiền</th><td>{{ $yeuCau->sdt_hoan_tien ?: 'Chưa cung cấp' }}</td></tr>
+                    <tr><th>Ngân hàng</th><td>{{ $yeuCau->ngan_hang ?: 'Chưa cung cấp' }}</td></tr>
+                    <tr><th>Số tài khoản</th><td><strong>{{ $yeuCau->so_tai_khoan ?: 'Chưa cung cấp' }}</strong></td></tr>
+                    <tr><th>Chủ tài khoản</th><td>{{ $yeuCau->ten_chu_tai_khoan ?: 'Chưa cung cấp' }}</td></tr>
+                    @if($yeuCau->ghichu_hoan_tien)
+                        <tr><th>Ghi chú hoàn tiền</th><td>{{ $yeuCau->ghichu_hoan_tien }}</td></tr>
+                    @endif
+                    <tr><th>Thời gian hoàn tiền</th><td>Chuyển khoản vào tài khoản trên trong <strong>2–5 ngày làm việc</strong> sau khi hoàn tất yêu cầu.</td></tr>
+                @endif
                 @if($yeuCau->ghichu_admin)
                     <tr><th>Ghi chú cho khách</th><td>{{ $yeuCau->ghichu_admin }}</td></tr>
                 @endif
@@ -112,7 +122,7 @@
                     @method('PATCH')
                     <input type="hidden" name="trangthai" value="hoan_tat">
                     <label class="form-label fw-semibold">Ghi chú cho khách (không bắt buộc)</label>
-                    <textarea name="ghichu_admin" rows="2" class="form-control mb-2" maxlength="1000" placeholder="Ví dụ: cửa hàng đã nhận hàng, tiền hoàn sẽ về tài khoản trong 3-5 ngày."></textarea>
+                    <textarea name="ghichu_admin" rows="2" class="form-control mb-2" maxlength="1000" placeholder="{{ $yeuCau->loai === 'tra' ? 'Ví dụ: cửa hàng đã nhận hàng, tiền hoàn sẽ về tài khoản của bạn trong 2–5 ngày làm việc.' : 'Ví dụ: cửa hàng đã nhận hàng và đang gửi sản phẩm đổi cho bạn.' }}"></textarea>
                     <button type="submit" class="btn btn-gold w-100"><i class="fas fa-flag-checkered me-1"></i>Hoàn tất — đã nhận hàng</button>
                 </form>
                 <form method="POST" action="{{ route('admin.doitra.trangthai', $yeuCau->id) }}">
