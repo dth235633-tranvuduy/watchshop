@@ -43,6 +43,13 @@
                             : 'Thanh toán khi nhận hàng (COD)';
                         $coTheHuy = in_array($statusName, ['Chờ xác nhận', 'Đã xác nhận'], true) && ! $dh->da_thanh_toan;
                         $cacYeuCauDoiTra = $dh->danhSachDoiTra();
+                        $yeuCauDoiTraMoiNhat = $cacYeuCauDoiTra->firstWhere(fn ($yc) => $yc->trangthai !== 'da_huy');
+                        $badgeYeuCauMoiNhat = $yeuCauDoiTraMoiNhat ? match ($yeuCauDoiTraMoiNhat->trangthai) {
+                            'da_duyet' => 'info',
+                            'tu_choi' => 'danger',
+                            'hoan_tat' => 'success',
+                            default => 'warning',
+                        } : null;
                         $conHanDoiTra = $statusName === 'Đã giao' && $dh->conHanDoiTra();
                         $soLuongConLaiDoiTra = [];
                         foreach ($dh->DonHang_ChiTiet as $ctDem) {
@@ -66,6 +73,9 @@
                                 @elseif($dh->phuongthucthanhtoan === 'bank' && $statusName !== 'Đã hủy')
                                     <span class="small fw-semibold text-warning"><i class="fas fa-clock me-1"></i>Chưa thanh toán</span>
                                 @endif
+                                @if($yeuCauDoiTraMoiNhat)
+                                    <span class="badge bg-{{ $badgeYeuCauMoiNhat }}"><i class="fas fa-rotate-left me-1"></i>{{ $yeuCauDoiTraMoiNhat->loai === 'doi' ? 'Đổi hàng' : 'Trả hàng' }}: {{ $yeuCauDoiTraMoiNhat->tenTrangThai() }}</span>
+                                @endif
                             </div>
                         </td>
                         <td class="text-center">
@@ -88,6 +98,8 @@
                                 @if(! $coTheHuy && ! ($conHanDoiTra && $conSanPhamDoiTra))
                                     @if($statusName === 'Đã hủy')
                                         <span class="small text-danger fw-semibold">Đã hủy</span>
+                                    @elseif($yeuCauDoiTraMoiNhat && in_array($yeuCauDoiTraMoiNhat->trangthai, ['cho_duyet', 'da_duyet'], true))
+                                        <span class="small fw-semibold" style="color:var(--ws-gold);"><i class="fas fa-rotate-left me-1"></i>Đang xử lý đổi/trả</span>
                                     @else
                                         <span class="text-muted">—</span>
                                     @endif

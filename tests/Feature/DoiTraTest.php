@@ -174,6 +174,58 @@ class DoiTraTest extends TestCase
         $this->assertSame('da_huy', $yeuCau->refresh()->trangthai);
     }
 
+    public function test_request_status_is_visible_in_the_order_list(): void
+    {
+        $user = User::factory()->create(['is_active' => true]);
+        $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
+        $product = $this->createProduct();
+        $order = $this->createOrder($user, $product, 'Đã giao');
+        $yeuCau = $this->createRequest($user, $order, 2);
+
+        $this->actingAs($user)
+            ->get(route('user.donhang'))
+            ->assertOk()
+            ->assertSee('Trả hàng: Chờ duyệt')
+            ->assertSee('Đang xử lý đổi/trả');
+
+        $this->actingAs($admin)
+            ->patch(route('admin.doitra.trangthai', $yeuCau->id), ['trangthai' => 'da_duyet'])
+            ->assertSessionHas('success');
+
+        $this->actingAs($user)
+            ->get(route('user.donhang'))
+            ->assertOk()
+            ->assertSee('Trả hàng: Đã duyệt — chờ nhận hàng');
+    }
+
+    public function test_customer_can_request_again_after_cancelling_a_request(): void
+    {
+        $user = User::factory()->create(['is_active' => true]);
+        $product = $this->createProduct();
+        $order = $this->createOrder($user, $product, 'Đã giao', 1);
+        $yeuCau = $this->createRequest($user, $order, 1);
+
+        // Đã yêu cầu hết số lượng nên nút Đổi / Trả tạm ẩn.
+        $this->actingAs($user)
+            ->get(route('user.donhang'))
+            ->assertOk()
+            ->assertDontSee('id="doiTra'.$order->id.'"', false);
+
+        $this->actingAs($user)
+            ->patch(route('user.donhang.doitra.huy', [$order->id, $yeuCau->id]))
+            ->assertSessionHas('success');
+
+        // Hủy xong thì số lượng được trả lại: gửi yêu cầu mới được ngay.
+        $this->actingAs($user)
+            ->get(route('user.donhang'))
+            ->assertOk()
+            ->assertSee('id="doiTra'.$order->id.'"', false);
+
+        $this->createRequest($user, $order, 1);
+        $this->assertDatabaseCount('yeucaudoitra', 2);
+        $this->assertSame('cho_duyet', YeuCauDoiTra::latest('id')->first()->trangthai);
+    }
+
     public function test_admin_approval_then_completion_restores_stock_once(): void
     {
         $user = User::factory()->create(['is_active' => true]);
