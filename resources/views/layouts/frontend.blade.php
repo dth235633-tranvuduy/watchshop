@@ -22,7 +22,7 @@
             --ws-line: #e6e2d8;
             --ws-cream: #faf8f3;
         }
-        body { font-family: 'Inter', system-ui, sans-serif; background: var(--ws-cream); color: var(--ws-ink); padding-top: 145px; font-size: 16px; line-height: 1.65; }
+        body { font-family: 'Inter', system-ui, sans-serif; background: var(--ws-cream); color: var(--ws-ink); font-size: 16px; line-height: 1.65; }
         h1, h2, h3, h4, h5, h6, .font-display { font-family: 'Inter', system-ui, sans-serif; }
         h1 { font-size: 2.25rem; font-weight: 800; line-height: 1.25; }
         h2 { font-size: 1.8rem; font-weight: 800; line-height: 1.3; }
@@ -224,8 +224,6 @@
         .offcanvas-header { background: var(--ws-black); color: #fff; }
 
         @media (max-width: 991px) {
-            body { padding-top: 111px; }
-            .ws-header { top: 0 !important; }
             .ws-nav .mega-dropdown {
                 width: 100%;
                 max-height: 55vh;
@@ -237,12 +235,6 @@
             }
         }
     </style>
-    @if(auth()->check() && auth()->user()->role === 'admin')
-    <style>
-        /* Có thêm thanh quản trị 36px trên cùng (chỉ desktop, giống topbar) */
-        @media (min-width: 992px) { body { padding-top: 181px; } }
-    </style>
-    @endif
 </head>
 <body>
     @php
@@ -259,7 +251,7 @@
 
     <!-- Thanh quản trị: chỉ hiện khi đăng nhập bằng tài khoản admin -->
     @if($isAdminUser)
-    <div class="admin-strip fixed-top d-none d-lg-flex align-items-center" style="top: 0;">
+    <div class="admin-strip d-none d-lg-flex align-items-center">
         <div class="container d-flex justify-content-between align-items-center">
             <span><i class="fas fa-user-shield me-2"></i>Bạn đang đăng nhập với quyền <strong>Quản trị viên</strong></span>
             <nav class="d-flex align-items-center gap-1">
@@ -274,7 +266,7 @@
     @endif
 
     <!-- Top bar -->
-    <div class="ws-topbar fixed-top d-none d-lg-block" style="top: {{ $isAdminUser ? 36 : 0 }}px; height: 34px;">
+    <div class="ws-topbar d-none d-lg-block" style="height: 34px;">
         <div class="container d-flex justify-content-between align-items-center">
             <div>
                 <i class="fas fa-headset me-1"></i> Hotline: <a href="tel:0909123456"><strong>0909 123 456</strong></a>
@@ -292,7 +284,7 @@
     </div>
 
     <!-- Header -->
-    <header class="ws-header fixed-top shadow-sm" style="top: {{ $isAdminUser ? 70 : 34 }}px;">
+    <header class="ws-header shadow-sm">
         <div class="container py-3">
             <div class="row align-items-center g-2">
                 <div class="col-lg-2 col-7">

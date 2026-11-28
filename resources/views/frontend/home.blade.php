@@ -4,8 +4,8 @@
 
 @push('styles')
 <style>
-    .hero-slider, .hero-slider .carousel-item { height: 540px; }
-    .hero-slider .carousel-item img { height: 540px; object-fit: cover; filter: brightness(.62); }
+    .hero-slider, .hero-slider .carousel-item { height: 480px; }
+    .hero-slider .carousel-item img { height: 480px; object-fit: cover; filter: brightness(.62); }
     .hero-slider .carousel-caption { bottom: 0; top: 0; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; text-align: left; padding-left: 8%; }
     .hero-slider .carousel-caption .eyebrow { color: var(--ws-gold-light); text-transform: uppercase; letter-spacing: 3px; font-size: .8rem; font-weight: 600; margin-bottom: 10px; }
     .hero-slider .carousel-caption h2 { font-family: 'Playfair Display', serif; font-size: 3rem; font-weight: 800; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,.5); }
@@ -18,16 +18,16 @@
     .product-actions { opacity: 0; transform: translateY(6px); transition: opacity .2s, transform .2s; }
     .product-card:hover .product-actions { opacity: 1; transform: translateY(0); }
     /* Dải cam kết: chữ gõ, huy hiệu xoay, chữ chạy ngang */
-    .trust-band-head { background: linear-gradient(120deg, #0c0c0c 0%, #2b2413 100%); clip-path: polygon(0 0, 100% 0, 100% 82%, 0 100%); padding: 54px 0 96px; text-align: center; }
+    .trust-band-head { background: linear-gradient(120deg, #0c0c0c 0%, #2b2413 100%); clip-path: polygon(0 0, 100% 0, 100% 82%, 0 100%); padding: 42px 0 80px; text-align: center; }
     .trust-eyebrow { color: var(--ws-gold-light); letter-spacing: 4px; font-size: .78rem; font-weight: 700; text-transform: uppercase; }
     .trust-type { color: #fff; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; font-size: clamp(1.25rem, 3.4vw, 2.3rem); margin: 12px 0 0; min-height: 1.4em; }
     .type-cursor { color: var(--ws-gold); font-weight: 300; animation: trust-blink 1s steps(1) infinite; }
     @keyframes trust-blink { 50% { opacity: 0; } }
-    .trust-items { margin-top: -64px; position: relative; z-index: 2; }
+    .trust-items { margin-top: -50px; position: relative; z-index: 2; }
     .trust-item { text-align: center; padding: 0 12px; opacity: 0; transform: translateY(28px); transition: opacity .7s ease, transform .7s ease; }
     .trust-item.in-view { opacity: 1; transform: none; }
-    .trust-medal { position: relative; width: 128px; height: 128px; margin: 0 auto 18px; border-radius: 50%; background: #101010; color: var(--ws-gold); display: flex; align-items: center; justify-content: center; font-size: 2.6rem; box-shadow: 0 14px 30px rgba(0,0,0,.25); }
-    .trust-medal.gold { background: linear-gradient(140deg, #eecf7a, #b8860b); color: #191204; font-family: 'Playfair Display', serif; font-weight: 800; font-size: 2.1rem; }
+    .trust-medal { position: relative; width: 104px; height: 104px; margin: 0 auto 14px; border-radius: 50%; background: #101010; color: var(--ws-gold); display: flex; align-items: center; justify-content: center; font-size: 2.1rem; box-shadow: 0 14px 30px rgba(0,0,0,.25); }
+    .trust-medal.gold { background: linear-gradient(140deg, #eecf7a, #b8860b); color: #191204; font-family: 'Playfair Display', serif; font-weight: 800; font-size: 1.7rem; }
     .trust-ring { position: absolute; inset: -9px; border-radius: 50%; background: conic-gradient(from 0deg, transparent 0 42%, var(--ws-gold) 50%, transparent 58% 100%); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px)); mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px)); animation: trust-spin 12s linear infinite; }
     @keyframes trust-spin { to { transform: rotate(360deg); } }
     .trust-item h4 { font-weight: 800; text-transform: uppercase; font-size: 1.05rem; margin-bottom: 2px; }
