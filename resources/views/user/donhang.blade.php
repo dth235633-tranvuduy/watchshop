@@ -70,6 +70,8 @@
                                 <span class="small text-muted">{{ $paymentMethodName }}</span>
                                 @if($dh->da_thanh_toan)
                                     <span class="small fw-semibold text-success"><i class="fas fa-check-circle me-1"></i>Đã thanh toán</span>
+                                @elseif($dh->cho_xac_nhan_thanh_toan && $statusName !== 'Đã hủy')
+                                    <span class="small fw-semibold" style="color:var(--ws-gold);"><i class="fas fa-hourglass-half me-1"></i>Chờ xác nhận thanh toán</span>
                                 @elseif($dh->phuongthucthanhtoan === 'bank' && $statusName !== 'Đã hủy')
                                     <span class="small fw-semibold text-warning"><i class="fas fa-clock me-1"></i>Chưa thanh toán</span>
                                 @endif
@@ -117,6 +119,12 @@
                                         <p class="mb-3 small text-danger"><strong>Lý do hủy:</strong> {{ $dh->lydo_huy }}</p>
                                     @endif
                                     @if($dh->phuongthucthanhtoan === 'bank' && ! $dh->da_thanh_toan && $statusName !== 'Đã hủy')
+                                        @if($dh->cho_xac_nhan_thanh_toan)
+                                            <div class="border rounded bg-white p-3 mb-3">
+                                                <strong><i class="fas fa-hourglass-half me-1" style="color:var(--ws-gold);"></i>Đã báo chuyển khoản — chờ shop xác nhận</strong>
+                                                <div class="small text-muted mt-1">Shop đang đối soát giao dịch của bạn. Khi nhận được tiền, trạng thái sẽ chuyển thành <strong>Đã thanh toán</strong>; nếu chưa nhận được, shop sẽ mở lại để bạn kiểm tra và chuyển khoản lại.</div>
+                                            </div>
+                                        @else
                                         @php
                                             $bank = config('payment.bank');
                                             $bankAmount = (int) round((float) $dh->tongtien);
@@ -143,9 +151,16 @@
                                                     @endif
                                                     <div class="small">Số tiền: <strong class="text-gold">{{ number_format($bankAmount, 0, ',', '.') }} đ</strong></div>
                                                     <div class="small">Nội dung: {{ $bankTransferInfo }}</div>
+                                                    <form method="POST" action="{{ route('user.donhang.thanhtoan', $dh->id) }}" class="mt-2"
+                                                          onsubmit="return confirm('Bạn đã hoàn tất chuyển khoản cho đơn này? Shop sẽ đối soát và xác nhận.');">
+                                                        @csrf
+                                                        <button type="submit" class="btn btn-gold btn-sm"><i class="fas fa-paper-plane me-1"></i>Tôi đã chuyển khoản</button>
+                                                        <span class="small text-muted ms-1">Bấm sau khi đã chuyển tiền để shop xác nhận nhanh hơn.</span>
+                                                    </form>
                                                 </div>
                                             </div>
                                         </div>
+                                        @endif
                                     @endif
                                     <div class="table-responsive">
                                         <table class="table table-sm table-bordered bg-white mb-0">

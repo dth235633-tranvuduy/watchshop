@@ -52,10 +52,46 @@
                 </div>
                 <div class="col-md-6">
                     <p class="mb-1"><strong>Ngày đặt:</strong> {{ $donhang->created_at?->format('d/m/Y H:i') }}</p>
-                    <p class="mb-1"><strong>Thanh toán:</strong> {{ $donhang->phuongthucthanhtoan === 'bank' ? 'Chuyển khoản' : 'COD' }} — {{ $donhang->da_thanh_toan ? 'Đã thanh toán' : 'Chưa thanh toán' }}</p>
+                    <p class="mb-1"><strong>Thanh toán:</strong> {{ $donhang->phuongthucthanhtoan === 'bank' ? 'Chuyển khoản' : 'COD' }} — {{ $donhang->nhanThanhToan() }}</p>
                     <p class="mb-1"><strong>Tổng tiền:</strong> <span class="text-gold fw-bold">{{ number_format((float) $donhang->tongtien, 0, ',', '.') }} đ</span></p>
                 </div>
             </div>
+
+            @if($donhang->phuongthucthanhtoan === 'bank' && ! $donhang->da_thanh_toan && $donhang->TinhTrang?->tinhtrang !== 'Đã hủy')
+                @if($donhang->cho_xac_nhan_thanh_toan)
+                    <div class="alert alert-info small">
+                        <i class="fas fa-hourglass-half me-1"></i>Khách hàng đã báo chuyển khoản cho đơn này — shop đang đối soát và sẽ xác nhận thanh toán ngay khi nhận được tiền.
+                    </div>
+                @else
+                    @php
+                        $bank = config('payment.bank');
+                        $bankAmount = (int) round((float) $donhang->tongtien);
+                        $bankTransferInfo = 'Thanh toan don hang #' . $donhang->id;
+                        $bankQrUrl = $bank['account_no']
+                            ? 'https://img.vietqr.io/image/' . urlencode($bank['bank_id']) . '-' . urlencode($bank['account_no']) . '-' . urlencode($bank['template']) . '.png?'
+                                . 'amount=' . $bankAmount
+                                . '&addInfo=' . urlencode($bankTransferInfo)
+                                . '&accountName=' . urlencode($bank['account_name'])
+                            : null;
+                    @endphp
+                    @if($bankQrUrl)
+                        <div class="border rounded p-3 mb-4">
+                            <div class="row align-items-center g-3">
+                                <div class="col-sm-4 text-center">
+                                    <img src="{{ $bankQrUrl }}" alt="Mã QR VietQR đơn hàng #{{ $donhang->id }}" class="img-fluid rounded border" style="max-width:180px;">
+                                </div>
+                                <div class="col-sm-8 small">
+                                    <strong>Thanh toán chuyển khoản đơn #{{ $donhang->id }}</strong>
+                                    <div class="mt-1">Ngân hàng: {{ $bank['bank_id'] }} · STK: {{ $bank['account_no'] }}</div>
+                                    <div>Số tiền: <strong class="text-gold">{{ number_format($bankAmount, 0, ',', '.') }} đ</strong></div>
+                                    <div>Nội dung: {{ $bankTransferInfo }}</div>
+                                    <div class="text-muted mt-1">Chuyển khoản xong, gọi hotline <strong>0909 123 456</strong> để shop xác nhận nhanh, hoặc đăng nhập tài khoản và bấm "Tôi đã chuyển khoản" trong chi tiết đơn.</div>
+                                </div>
+                            </div>
+                        </div>
+                    @endif
+                @endif
+            @endif
 
             <div class="table-responsive mb-4">
                 <table class="table table-sm align-middle mb-0">

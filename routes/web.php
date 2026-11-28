@@ -200,6 +200,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'active', 'role:admi
     Route::get('/donhang/sua/{id}', [DonHangController::class, 'getSua'])->name('donhang.sua');
     Route::post('/donhang/sua/{id}', [DonHangController::class, 'postSua'])->name('donhang.postsua');
     Route::patch('/donhang/{id}/trang-thai', [DonHangController::class, 'updateStatus'])->name('donhang.trangthai');
+    Route::post('/donhang/{id}/xac-nhan-thanh-toan', [DonHangController::class, 'postXacNhanThanhToan'])->name('donhang.xacnhanthanhtoan');
     Route::get('/donhang/xoa/{id}', [DonHangController::class, 'getXoa'])->name('donhang.xoa');
 
     // --- Chỉ Admin toàn quyền: tài khoản, voucher, banner, nhật ký, tuyển dụng, thống kê ---

@@ -161,7 +161,7 @@ class DonHangLichSuTest extends TestCase
             ->assertSee('Đã giao');
     }
 
-    public function test_bank_payment_marks_order_paid_without_changing_delivery_status(): void
+    public function test_bank_payment_report_waits_for_shop_confirmation_without_changing_delivery_status(): void
     {
         $user = User::factory()->create(['is_active' => true]);
         $product = $this->createProduct();
@@ -173,11 +173,14 @@ class DonHangLichSuTest extends TestCase
             ->assertSessionHas('success');
 
         $order->refresh();
-        $this->assertTrue($order->da_thanh_toan);
+        // Khách báo đã chuyển khoản mới chỉ là chờ shop đối soát — đơn chưa
+        // được tính là đã thanh toán và trạng thái giao hàng không đổi.
+        $this->assertFalse($order->da_thanh_toan);
+        $this->assertTrue($order->cho_xac_nhan_thanh_toan);
         $this->assertSame('Chờ xác nhận', $order->TinhTrang->tinhtrang);
         $this->assertDatabaseHas('donhang_lichsu', [
             'donhang_id' => $order->id,
-            'ten_trang_thai' => 'Đã thanh toán',
+            'ten_trang_thai' => 'Chờ xác nhận thanh toán',
             'user_id' => $user->id,
         ]);
     }

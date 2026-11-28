@@ -293,8 +293,20 @@ class KhachHangController extends Controller
         return view('user.dathangthanhcong', compact('order'));
     }
 
+    /**
+     * Khách bấm "Tôi đã chuyển khoản" cho đơn thanh toán qua ngân hàng.
+     *
+     * Đây mới chỉ là lời báo của khách: đơn chuyển sang trạng thái chờ xác
+     * nhận (cho_xac_nhan_thanh_toan) chứ CHƯA tính là đã thanh toán. Chỉ khi
+     * admin đối soát và xác nhận đã nhận tiền (DonHangController::postXacNhanThanhToan)
+     * thì da_thanh_toan mới bật và lượt dùng voucher mới được cộng.
+     */
     public function postThanhToan(int $id)
     {
+        if (! DonHang::coCotChoXacNhanThanhToan()) {
+            return back()->with('error', 'Tính năng xác nhận thanh toán chưa sẵn sàng. Vui lòng thử lại sau.');
+        }
+
         try {
             DB::transaction(function () use ($id): void {
                 $order = DonHang::where('user_id', Auth::id())
@@ -306,23 +318,16 @@ class KhachHangController extends Controller
                     abort(422, 'Đơn hàng đã hủy không thể thanh toán.');
                 }
 
-                if ($order->da_thanh_toan) {
+                if ($order->phuongthucthanhtoan !== 'bank') {
+                    abort(422, 'Đơn thanh toán khi nhận hàng (COD) không cần báo chuyển khoản.');
+                }
+
+                if ($order->da_thanh_toan || $order->cho_xac_nhan_thanh_toan) {
                     return;
                 }
 
-                if ($order->voucher_id) {
-                    $voucher = Voucher::lockForUpdate()->find($order->voucher_id);
-                    $subtotal = $order->DonHang_ChiTiet()->sum(DB::raw('soluongban * dongiaban'));
-
-                    if (! $voucher || ! $voucher->isUsable((float) $subtotal)) {
-                        abort(422, 'Mã giảm giá của đơn hàng không còn đủ điều kiện thanh toán.');
-                    }
-
-                    $voucher->increment('daludung');
-                }
-
-                $order->update(['da_thanh_toan' => true]);
-                $order->ghiLichSu(Auth::id(), 'Khách hàng đã thanh toán đơn hàng.', 'Đã thanh toán');
+                $order->update(['cho_xac_nhan_thanh_toan' => true]);
+                $order->ghiLichSu(Auth::id(), 'Khách hàng báo đã chuyển khoản, chờ shop đối soát.', 'Chờ xác nhận thanh toán');
             });
         } catch (Throwable $exception) {
             if ($exception instanceof HttpExceptionInterface) {
@@ -331,10 +336,10 @@ class KhachHangController extends Controller
 
             report($exception);
 
-            return back()->with('error', 'Thanh toán không thành công. Vui lòng thử lại.');
+            return back()->with('error', 'Không ghi nhận được. Vui lòng thử lại.');
         }
 
-        return back()->with('success', 'Thanh toán thành công.');
+        return back()->with('success', 'Đã ghi nhận! Shop sẽ đối soát giao dịch và xác nhận thanh toán cho bạn.');
     }
 
     public function postHuyDon(Request $request, int $id)

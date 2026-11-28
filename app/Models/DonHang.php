@@ -21,7 +21,7 @@ class DonHang extends Model
 
     protected $table = 'donhang';
 
-    protected $fillable = ['user_id', 'voucher_id', 'tinhtrang_id', 'da_thanh_toan', 'tennguoinhan', 'dienthoaigiaohang', 'diachigiaohang', 'ghichu', 'lydo_huy', 'phuongthucthanhtoan', 'tiengiam', 'tongtien'];
+    protected $fillable = ['user_id', 'voucher_id', 'tinhtrang_id', 'da_thanh_toan', 'cho_xac_nhan_thanh_toan', 'tennguoinhan', 'dienthoaigiaohang', 'diachigiaohang', 'ghichu', 'lydo_huy', 'phuongthucthanhtoan', 'tiengiam', 'tongtien'];
 
     protected function casts(): array
     {
@@ -29,6 +29,7 @@ class DonHang extends Model
             'created_at' => 'datetime',
             'updated_at' => 'datetime',
             'da_thanh_toan' => 'boolean',
+            'cho_xac_nhan_thanh_toan' => 'boolean',
             'tiengiam' => 'decimal:2',
             'tongtien' => 'decimal:2',
         ];
@@ -68,6 +69,32 @@ class DonHang extends Model
     public static function coBangLichSu(): bool
     {
         return Schema::hasTable('donhang_lichsu');
+    }
+
+    /**
+     * Cột chờ xác nhận thanh toán chỉ tồn tại sau khi chạy migration tương ứng.
+     * Kiểm tra này giúp web không lỗi khi code mới được deploy trước migration.
+     */
+    public static function coCotChoXacNhanThanhToan(): bool
+    {
+        return Schema::hasColumn('donhang', 'cho_xac_nhan_thanh_toan');
+    }
+
+    /**
+     * Nhãn trạng thái thanh toán gộp 3 nấc để hiển thị thống nhất mọi nơi:
+     * đã thanh toán / chờ shop xác nhận (khách đã báo chuyển khoản) / chưa thanh toán.
+     */
+    public function nhanThanhToan(): string
+    {
+        if ($this->da_thanh_toan) {
+            return 'Đã thanh toán';
+        }
+
+        if ($this->cho_xac_nhan_thanh_toan) {
+            return 'Chờ xác nhận thanh toán';
+        }
+
+        return 'Chưa thanh toán';
     }
 
     /**

@@ -46,6 +46,10 @@
                     <p class="mb-0"><strong>Nội dung:</strong> {{ $transferInfo }}</p>
                 </div>
             </div>
+            <p class="small text-muted border-top mt-3 pt-3 mb-0">
+                Sau khi chuyển khoản xong, hãy vào <strong>Đơn hàng của tôi</strong>, mở chi tiết đơn và bấm <strong>"Tôi đã chuyển khoản"</strong> — shop đối soát nhận được tiền sẽ xác nhận thanh toán cho bạn.
+                @guest Nếu bạn đặt hàng không cần tài khoản, hãy giữ lại mã đơn bên dưới và gọi hotline <strong>0909 123 456</strong> để shop xác nhận nhanh hơn. @endguest
+            </p>
         </div>
     @endif
 

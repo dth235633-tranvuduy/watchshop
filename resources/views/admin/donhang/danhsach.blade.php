@@ -100,8 +100,8 @@
                                 <span class="badge bg-{{ $badgeClass }}">
                                     {{ optional($value->TinhTrang)->tinhtrang }}
                                 </span>
-                                <div class="small mt-1 {{ $value->da_thanh_toan ? 'text-success fw-semibold' : 'text-muted' }}">
-                                    {{ $value->da_thanh_toan ? 'Đã thanh toán' : 'Chưa thanh toán' }}
+                                <div class="small mt-1 {{ $value->da_thanh_toan ? 'text-success fw-semibold' : ($value->cho_xac_nhan_thanh_toan ? 'text-warning fw-semibold' : 'text-muted') }}">
+                                    {{ $value->nhanThanhToan() }}
                                 </div>
                             </td>
                             <td class="text-center" style="width: 100px;">

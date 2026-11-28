@@ -1,0 +1,218 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\DonHang;
+use App\Models\HangSanXuat;
+use App\Models\LoaiSanPham;
+use App\Models\SanPham;
+use App\Models\TinhTrang;
+use App\Models\User;
+use App\Models\Voucher;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+/**
+ * Luồng xác nhận thanh toán chuyển khoản 2 phía: khách báo đã chuyển khoản,
+ * admin đối soát rồi xác nhận (hoặc báo chưa nhận được tiền).
+ */
+class BankPaymentConfirmationTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function createProduct(): SanPham
+    {
+        $category = LoaiSanPham::create(['tenloai' => 'Đồng hồ nam', 'tenloai_slug' => 'dong-ho-nam']);
+        $brand = HangSanXuat::create(['tenhang' => 'Watch Brand', 'tenhang_slug' => 'watch-brand']);
+
+        return SanPham::create([
+            'loaisanpham_id' => $category->id,
+            'hangsanxuat_id' => $brand->id,
+            'tensanpham' => 'Bank Confirmation Watch',
+            'tensanpham_slug' => 'bank-confirmation-watch',
+            'soluong' => 5,
+            'dongia' => 1000000,
+        ]);
+    }
+
+    private function placeBankOrder(User $user, SanPham $product, ?Voucher $voucher = null): DonHang
+    {
+        $session = ['cart' => [
+            $product->id => [
+                'product_id' => $product->id,
+                'name' => $product->tensanpham,
+                'price' => 1000000,
+                'qty' => 1,
+            ],
+        ]];
+
+        if ($voucher) {
+            $session['voucher'] = [
+                'id' => $voucher->id,
+                'code' => $voucher->code,
+                'discount' => 100000,
+            ];
+        }
+
+        $this->actingAs($user)
+            ->withSession($session)
+            ->post('/user/dat-hang', [
+                'tennguoinhan' => 'Test Customer',
+                'dienthoaigiaohang' => '0900000000',
+                'diachigiaohang' => 'Test address',
+                'phuongthucthanhtoan' => 'bank',
+            ])
+            ->assertRedirect(route('user.dathangthanhcong'));
+
+        return DonHang::latest('id')->firstOrFail();
+    }
+
+    public function test_admin_confirms_reported_transfer_and_order_becomes_paid(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
+        $user = User::factory()->create(['is_active' => true]);
+        $order = $this->placeBankOrder($user, $this->createProduct());
+        $order->update(['cho_xac_nhan_thanh_toan' => true]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.donhang.xacnhanthanhtoan', $order->id), ['hanh_dong' => 'xac_nhan'])
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $order->refresh();
+        $this->assertTrue($order->da_thanh_toan);
+        $this->assertFalse($order->cho_xac_nhan_thanh_toan);
+        $this->assertDatabaseHas('donhang_lichsu', [
+            'donhang_id' => $order->id,
+            'ten_trang_thai' => 'Đã thanh toán',
+            'user_id' => $admin->id,
+        ]);
+    }
+
+    public function test_admin_confirmation_increments_voucher_usage(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
+        $user = User::factory()->create(['is_active' => true]);
+        $voucher = Voucher::create([
+            'code' => 'BANK10',
+            'loai_giam' => 'giatri',
+            'giatrigiam' => 100000,
+            'dieukien_toithieu' => 0,
+            'trangthai' => true,
+            'doi_tuong' => 'tat_ca',
+        ]);
+        $order = $this->placeBankOrder($user, $this->createProduct(), $voucher);
+        $this->assertSame(0, $voucher->refresh()->daludung);
+
+        // Khách báo chuyển khoản: lượt dùng voucher vẫn chưa được cộng.
+        $this->actingAs($user)->post(route('user.donhang.thanhtoan', $order->id));
+        $this->assertSame(0, $voucher->refresh()->daludung);
+
+        // Chỉ khi admin xác nhận đã nhận tiền thì lượt dùng mới được cộng.
+        $this->actingAs($admin)
+            ->post(route('admin.donhang.xacnhanthanhtoan', $order->id), ['hanh_dong' => 'xac_nhan'])
+            ->assertSessionHas('success');
+        $this->assertSame(1, $voucher->refresh()->daludung);
+    }
+
+    public function test_admin_rejects_report_and_customer_can_report_again(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
+        $user = User::factory()->create(['is_active' => true]);
+        $order = $this->placeBankOrder($user, $this->createProduct());
+        $order->update(['cho_xac_nhan_thanh_toan' => true]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.donhang.xacnhanthanhtoan', $order->id), ['hanh_dong' => 'tu_choi'])
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $order->refresh();
+        $this->assertFalse($order->da_thanh_toan);
+        $this->assertFalse($order->cho_xac_nhan_thanh_toan);
+
+        $this->actingAs($user)
+            ->post(route('user.donhang.thanhtoan', $order->id))
+            ->assertSessionHas('success');
+        $this->assertTrue($order->refresh()->cho_xac_nhan_thanh_toan);
+    }
+
+    public function test_customer_cannot_report_transfer_for_cod_order(): void
+    {
+        $user = User::factory()->create(['is_active' => true]);
+        $product = $this->createProduct();
+
+        $this->actingAs($user)
+            ->withSession(['cart' => [
+                $product->id => [
+                    'product_id' => $product->id,
+                    'name' => $product->tensanpham,
+                    'price' => 1000000,
+                    'qty' => 1,
+                ],
+            ]])
+            ->post('/user/dat-hang', [
+                'tennguoinhan' => 'Test Customer',
+                'dienthoaigiaohang' => '0900000000',
+                'diachigiaohang' => 'Test address',
+                'phuongthucthanhtoan' => 'cod',
+            ])
+            ->assertRedirect(route('user.dathangthanhcong'));
+        $order = DonHang::latest('id')->firstOrFail();
+
+        $this->actingAs($user)
+            ->post(route('user.donhang.thanhtoan', $order->id))
+            ->assertSessionHas('error');
+        $this->assertFalse($order->refresh()->cho_xac_nhan_thanh_toan);
+    }
+
+    public function test_admin_cannot_confirm_payment_for_cancelled_order(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
+        $user = User::factory()->create(['is_active' => true]);
+        $order = $this->placeBankOrder($user, $this->createProduct());
+        $cancelled = TinhTrang::firstOrCreate(['tinhtrang' => 'Đã hủy']);
+        $order->update(['tinhtrang_id' => $cancelled->id, 'cho_xac_nhan_thanh_toan' => true]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.donhang.xacnhanthanhtoan', $order->id), ['hanh_dong' => 'xac_nhan'])
+            ->assertSessionHas('error');
+        $this->assertFalse($order->refresh()->da_thanh_toan);
+    }
+
+    public function test_guest_lookup_shows_vietqr_for_unpaid_bank_order(): void
+    {
+        config([
+            'payment.bank.bank_id' => 'MB',
+            'payment.bank.account_no' => '123456789',
+            'payment.bank.account_name' => 'WATCH SHOP',
+            'payment.bank.template' => 'compact2',
+        ]);
+
+        $product = $this->createProduct();
+
+        $this->withSession(['cart' => [
+            $product->id => [
+                'product_id' => $product->id,
+                'name' => $product->tensanpham,
+                'price' => 1000000,
+                'qty' => 1,
+            ],
+        ]])->post('/user/dat-hang', [
+            'tennguoinhan' => 'Guest Customer',
+            'dienthoaigiaohang' => '0909123456',
+            'diachigiaohang' => 'Guest address',
+            'phuongthucthanhtoan' => 'bank',
+        ])->assertRedirect(route('user.dathangthanhcong'));
+        $order = DonHang::latest('id')->firstOrFail();
+
+        $this->post('/tra-cuu-don-hang', [
+            'ma_don' => $order->id,
+            'dienthoai' => '0909123456',
+        ])
+            ->assertOk()
+            ->assertSee('img.vietqr.io')
+            ->assertSee('Thanh toan don hang #'.$order->id)
+            ->assertSee('Chưa thanh toán');
+    }
+}

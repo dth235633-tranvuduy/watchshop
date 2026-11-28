@@ -5,8 +5,10 @@ namespace App\Http\Controllers;
 use App\Models\DonHang;
 use App\Models\DonHang_ChiTiet;
 use App\Models\TinhTrang;
+use App\Models\Voucher;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Style\Color;
@@ -88,6 +90,67 @@ class DonHangController extends Controller
         }
 
         return back()->with('success', 'Đã cập nhật tình trạng đơn hàng.');
+    }
+
+    /**
+     * Admin đối soát thanh toán chuyển khoản của khách.
+     *
+     * hanh_dong = xac_nhan: đã nhận được tiền → bật da_thanh_toan, tắt cờ chờ
+     * xác nhận, cộng lượt dùng voucher (tiền đã về nên không hủy ngang vì
+     * voucher hết điều kiện) và ghi mốc "Đã thanh toán" vào lịch sử.
+     * hanh_dong = tu_choi: chưa nhận được tiền → tắt cờ chờ xác nhận để khách
+     * kiểm tra và báo lại; đơn vẫn ở trạng thái chưa thanh toán.
+     */
+    public function postXacNhanThanhToan(Request $request, int $id)
+    {
+        $validated = $request->validate([
+            'hanh_dong' => ['required', 'in:xac_nhan,tu_choi'],
+        ]);
+
+        if (! DonHang::coCotChoXacNhanThanhToan()) {
+            return back()->with('error', 'Chưa thể xác nhận thanh toán: hãy chạy php artisan migrate để thêm cột chờ xác nhận thanh toán.');
+        }
+
+        $donhang = DonHang::with('TinhTrang')->findOrFail($id);
+
+        if ($donhang->phuongthucthanhtoan !== 'bank') {
+            return back()->with('error', 'Chỉ đơn chuyển khoản ngân hàng mới cần xác nhận thanh toán.');
+        }
+
+        if ($donhang->TinhTrang?->tinhtrang === 'Đã hủy') {
+            return back()->with('error', 'Đơn hàng đã hủy không thể xác nhận thanh toán.');
+        }
+
+        if ($validated['hanh_dong'] === 'tu_choi') {
+            if (! $donhang->cho_xac_nhan_thanh_toan) {
+                return back()->with('error', 'Khách hàng chưa báo chuyển khoản cho đơn này.');
+            }
+
+            $donhang->update(['cho_xac_nhan_thanh_toan' => false]);
+            $donhang->ghiLichSu(Auth::id(), 'Shop chưa nhận được tiền — khách vui lòng kiểm tra lại giao dịch.', 'Chưa thanh toán');
+
+            return back()->with('success', 'Đã ghi nhận chưa nhận được tiền. Đơn quay về trạng thái chưa thanh toán.');
+        }
+
+        if ($donhang->da_thanh_toan) {
+            return back()->with('success', 'Đơn hàng này đã được xác nhận thanh toán trước đó.');
+        }
+
+        DB::transaction(function () use ($id): void {
+            $donhang = DonHang::lockForUpdate()->findOrFail($id);
+            $donhang->update([
+                'da_thanh_toan' => true,
+                'cho_xac_nhan_thanh_toan' => false,
+            ]);
+
+            if ($donhang->voucher_id) {
+                Voucher::lockForUpdate()->find($donhang->voucher_id)?->increment('daludung');
+            }
+
+            $donhang->ghiLichSu(Auth::id(), 'Shop đã xác nhận nhận được tiền chuyển khoản.', 'Đã thanh toán');
+        });
+
+        return back()->with('success', 'Đã xác nhận thanh toán cho đơn hàng.');
     }
 
     private function ensureDefaultStatuses(): void

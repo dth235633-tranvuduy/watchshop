@@ -72,7 +72,23 @@
                         <button type="submit" class="btn btn-primary w-100"><i class="fas fa-sync-alt me-1"></i>Cập nhật trạng thái</button>
                     </div>
                 </form>
-                <p class="small mt-2 mb-1">Thanh toán: <strong class="{{ $donhang->da_thanh_toan ? 'text-success' : 'text-warning' }}">{{ $donhang->da_thanh_toan ? 'Đã thanh toán' : 'Chưa thanh toán' }}</strong> · Phương thức: {{ $donhang->phuongthucthanhtoan === 'bank' ? 'Chuyển khoản ngân hàng' : 'Thanh toán khi nhận hàng (COD)' }}</p>
+                <p class="small mt-2 mb-1">Thanh toán: <strong class="{{ $donhang->da_thanh_toan ? 'text-success' : ($donhang->cho_xac_nhan_thanh_toan ? 'text-warning' : 'text-danger') }}">{{ $donhang->nhanThanhToan() }}</strong> · Phương thức: {{ $donhang->phuongthucthanhtoan === 'bank' ? 'Chuyển khoản ngân hàng' : 'Thanh toán khi nhận hàng (COD)' }}</p>
+                @if($donhang->phuongthucthanhtoan === 'bank' && ! $donhang->da_thanh_toan && optional($donhang->TinhTrang)->tinhtrang !== 'Đã hủy')
+                    <form method="POST" action="{{ route('admin.donhang.xacnhanthanhtoan', ['id' => $donhang->id]) }}" class="d-flex flex-wrap align-items-center gap-2 mt-2">
+                        @csrf
+                        <button type="submit" name="hanh_dong" value="xac_nhan" class="btn btn-success btn-sm"
+                                onclick="return confirm('Xác nhận shop đã nhận được tiền chuyển khoản của đơn này?');">
+                            <i class="fas fa-money-check-dollar me-1"></i>Xác nhận đã nhận tiền
+                        </button>
+                        @if($donhang->cho_xac_nhan_thanh_toan)
+                            <button type="submit" name="hanh_dong" value="tu_choi" class="btn btn-outline-danger btn-sm"
+                                    onclick="return confirm('Shop chưa nhận được tiền? Đơn sẽ quay về trạng thái chưa thanh toán để khách kiểm tra lại.');">
+                                <i class="fas fa-xmark me-1"></i>Chưa nhận được tiền
+                            </button>
+                        @endif
+                        <span class="small text-muted">Đối soát app ngân hàng (nội dung "Thanh toan don hang #{{ $donhang->id }}") trước khi xác nhận.</span>
+                    </form>
+                @endif
                 <p class="small text-muted mb-0">Mỗi lần đổi trạng thái, hệ thống sẽ ghi lại một mốc vào lịch sử bên dưới và khách hàng sẽ thấy mốc đó trong trang đơn hàng của họ.</p>
             </div>
         </div>
