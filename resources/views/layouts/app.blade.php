@@ -74,7 +74,8 @@
             color: var(--ws-gold); font-size: 1rem;
         }
         .ws-admin-brand .brand-icon i { font-size: 1rem; }
-        .ws-admin-brand span { color: var(--ws-gold); font-weight: 700; font-size: .85rem; letter-spacing: .12em; text-transform: uppercase; margin-left: 2px; }
+        .ws-admin-brand .brand-text { display: flex; flex-direction: column; line-height: 1.1; color: #fff; font-size: inherit; font-weight: 800; letter-spacing: .3px; text-transform: none; }
+        .ws-admin-brand .brand-role { color: var(--ws-gold); font-weight: 700; font-size: .62rem; letter-spacing: .18em; text-transform: uppercase; margin-top: 3px; }
 
         .ws-admin-nav .nav-link {
             color: #cfcfcf !important;
@@ -360,7 +361,7 @@
         <div class="container-xxl">
             <a class="ws-admin-brand" href="{{ route('admin.home') }}">
                 <span class="brand-icon"><i class="fas fa-clock"></i></span>
-                WatchShop <span>{{ auth()->user()?->role === 'admin' ? 'Admin' : 'Nhân viên' }}</span>
+                <span class="brand-text">WatchShop<span class="brand-role">{{ auth()->user()?->role === 'admin' ? 'Admin' : 'Nhân viên' }}</span></span>
             </a>
             <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#adminNavbar" aria-label="Menu">
                 <span class="navbar-toggler-icon" style="filter: invert(1);"></span>
