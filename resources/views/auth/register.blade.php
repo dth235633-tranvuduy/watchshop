@@ -90,7 +90,13 @@
         </div>
     </div>
 
-    <button type="submit" class="btn btn-auth btn-lg rounded-pill shadow-sm w-100 mb-4">Tạo tài khoản</button>
+    <button type="submit" class="btn btn-auth btn-lg rounded-pill shadow-sm w-100 mb-3">Tạo tài khoản</button>
+
+    <div class="auth-divider mb-3">hoặc đăng ký với</div>
+
+    <a href="{{ route('google.login') }}" class="btn btn-lg btn-outline-secondary rounded-pill w-100 mb-4">
+        <i class="fab fa-google me-2" style="color:#ea4335;"></i>Google
+    </a>
 
     <p class="text-center small text-muted mb-0">
         Đã có tài khoản?

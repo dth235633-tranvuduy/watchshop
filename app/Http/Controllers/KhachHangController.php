@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\DatHangThanhCongEmail;
 use App\Models\DanhGia;
 use App\Models\DonHang;
 use App\Models\DonHang_ChiTiet;
@@ -14,6 +15,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Throwable;
 
@@ -236,6 +238,16 @@ class KhachHangController extends Controller
             session()->forget('cart');
             session()->forget('voucher');
             session()->flash('latest_order_id', $donhang->id);
+
+            // Gởi email xác nhận đặt hàng cho khách có tài khoản (khách
+            // vãng lai không có email). Lỗi gởi mail không làm hỏng đơn.
+            if (Auth::check() && Auth::user()->email) {
+                try {
+                    Mail::to(Auth::user()->email)->send(new DatHangThanhCongEmail($donhang->load('DonHang_ChiTiet')));
+                } catch (Throwable $mailException) {
+                    report($mailException);
+                }
+            }
 
             $redirect = redirect()->route('user.dathangthanhcong');
 

@@ -81,6 +81,9 @@ WatchShop mô phỏng quy trình bán đồng hồ trực tuyến:
   - Tăng, giảm hoặc xóa sản phẩm.
   - Kiểm tra số lượng tồn kho khi cập nhật.
 - Đăng ký (bắt buộc số điện thoại, không trùng giữa các tài khoản), đăng nhập bằng **email hoặc số điện thoại** trong cùng một ô nhập, và đăng xuất.
+- **Đăng nhập bằng Google** (Laravel Socialite, OAuth): tự tạo tài khoản ở lần đầu, tự gắn `google_id` cho tài khoản có sẵn trùng email; tài khoản bị khóa không đăng nhập được.
+- **Quên mật khẩu qua email**: liên kết khôi phục gởi bằng Gmail SMTP (mật khẩu ứng dụng), nội dung email đã Việt hóa, liên kết hết hạn sau 60 phút.
+- **Email xác nhận đặt hàng**: khách có tài khoản nhận email kèm bảng chi tiết đơn hàng ngay khi đặt hàng thành công (khách vãng lai không có email nên không gởi).
 - Cập nhật thông tin cá nhân.
 - Đổi mật khẩu.
 - Đặt hàng với thông tin người nhận, số điện thoại, địa chỉ và ghi chú.
@@ -165,6 +168,8 @@ Trên Command Prompt:
 copy .env.example .env
 php artisan key:generate
 ```
+
+> **Cấu hình email và Google (tùy chọn):** để dùng "Quên mật khẩu", email xác nhận đơn hàng và "Đăng nhập bằng Google", điền vào `.env` các khóa `MAIL_USERNAME`/`MAIL_PASSWORD` (mật khẩu ứng dụng của Gmail, không phải mật khẩu đăng nhập Gmail) và `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET`/`GOOGLE_REDIRECT` (lấy từ Google Cloud Console; `GOOGLE_REDIRECT` phải trùng tuyệt đối với "Authorized redirect URI" đã khai báo, ví dụ `http://127.0.0.1:8080/watchshop/login/google/callback`). Đặt `APP_URL` đúng địa chỉ chạy web để liên kết trong email không bị sai.
 
 ### 4. Chuẩn bị cơ sở dữ liệu
 
@@ -345,7 +350,7 @@ Các lệnh tải dữ liệu bên ngoài cần kết nối mạng. Hãy kiểm 
 
 ## Kiểm thử và định dạng mã nguồn
 
-Bộ kiểm thử tự động hiện có **97 test** (PHPUnit, chạy trên SQLite in-memory), bao phủ luồng đặt hàng của khách có tài khoản và khách vãng lai, đăng nhập bằng số điện thoại, phân quyền nhân viên/admin, voucher theo đối tượng, đổi/trả, nhập kho và thông báo hàng về.
+Bộ kiểm thử tự động hiện có **102 test** (PHPUnit, chạy trên SQLite in-memory), bao phủ luồng đặt hàng của khách có tài khoản và khách vãng lai, đăng nhập bằng số điện thoại và bằng Google, khôi phục mật khẩu qua email, email xác nhận đơn hàng, phân quyền nhân viên/admin, voucher theo đối tượng, đổi/trả, nhập kho và thông báo hàng về.
 
 Chạy toàn bộ test:
 

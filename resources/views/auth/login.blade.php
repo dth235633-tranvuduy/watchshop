@@ -16,6 +16,10 @@
     <div class="alert alert-success small py-2">{{ session('status') }}</div>
 @endif
 
+@if(session('warning'))
+    <div class="alert alert-danger small py-2">{{ session('warning') }}</div>
+@endif
+
 <form method="POST" action="{{ route('login.submit') }}" novalidate>
     @csrf
 
@@ -49,10 +53,16 @@
             <input id="remember" name="remember" type="checkbox" value="1" class="form-check-input" {{ old('remember') ? 'checked' : '' }}>
             <label for="remember" class="form-check-label small">Ghi nhớ đăng nhập</label>
         </div>
-        <span class="small text-muted">Quên mật khẩu? Liên hệ hotline 0909 123 456 để được cấp lại.</span>
+        <a href="{{ route('password.request') }}" class="small text-decoration-none" style="color:var(--ws-gold);">Quên mật khẩu?</a>
     </div>
 
-    <button type="submit" class="btn btn-auth btn-lg rounded-pill shadow-sm w-100 mb-4">Đăng nhập</button>
+    <button type="submit" class="btn btn-auth btn-lg rounded-pill shadow-sm w-100 mb-3">Đăng nhập</button>
+
+    <div class="auth-divider mb-3">hoặc đăng nhập với</div>
+
+    <a href="{{ route('google.login') }}" class="btn btn-lg btn-outline-secondary rounded-pill w-100 mb-4">
+        <i class="fab fa-google me-2" style="color:#ea4335;"></i>Google
+    </a>
 
     <p class="text-center small text-muted mb-0">
         Chưa có tài khoản?

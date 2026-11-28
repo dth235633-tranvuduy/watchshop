@@ -4,9 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
 use App\Models\User;
+use Exception;
+use GuzzleHttp\Client;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Str;
+use Laravel\Socialite\Facades\Socialite;
 
 class AuthController extends Controller
 {
@@ -95,6 +100,109 @@ class AuthController extends Controller
         ActivityLog::record($user, 'register', 'Tạo tài khoản mới', 'register.submit', $request->method(), $request->fullUrl(), $request->ip(), $request->userAgent());
 
         return redirect()->route('user.home');
+    }
+
+    // Chuyển tới màn hình Đăng nhập bằng Google
+    public function getGoogleLogin()
+    {
+        return Socialite::driver('google')->redirect();
+    }
+
+    // Xử lý phản hồi sau khi đăng nhập thành công ở Google
+    public function getGoogleCallback(Request $request)
+    {
+        try {
+            $googleUser = Socialite::driver('google')
+                ->setHttpClient(new Client(['verify' => false]))
+                ->stateless()
+                ->user();
+        } catch (Exception $e) {
+            return redirect()->route('login')->with('warning', 'Lỗi xác thực Google. Xin vui lòng thử lại!');
+        }
+
+        // Ưu tiên khớp theo google_id, sau đó mới tới email
+        $user = User::where('google_id', $googleUser->id)->first()
+            ?? User::where('email', $googleUser->email)->first();
+
+        if ($user) {
+            // Gắn google_id cho tài khoản có sẵn để lần sau khớp trực tiếp
+            if (! $user->google_id) {
+                $user->update(['google_id' => $googleUser->id]);
+            }
+        } else {
+            // Chưa có tài khoản thì tạo mới (mật khẩu ngẫu nhiên — khách
+            // đăng nhập bằng Google là chính, hoặc đặt lại qua email)
+            $user = User::create([
+                'name' => $googleUser->name,
+                'email' => $googleUser->email,
+                'google_id' => $googleUser->id,
+                'password' => Hash::make(Str::random(24)),
+                'role' => 'user',
+                'is_active' => true,
+            ]);
+        }
+
+        if (! $user->is_active) {
+            return redirect()->route('login')->with('warning', 'Tài khoản của bạn đang bị vô hiệu hóa.');
+        }
+
+        Auth::login($user, true);
+        $request->session()->regenerate();
+
+        ActivityLog::record($user, 'login_google', 'Đăng nhập bằng Google', 'google.callback', $request->method(), $request->fullUrl(), $request->ip(), $request->userAgent());
+
+        $homeRoute = in_array($user->role, ['admin', 'staff'], true) ? 'admin.home' : 'user.home';
+
+        return redirect()->intended(route($homeRoute));
+    }
+
+    public function showForgotPassword()
+    {
+        return view('auth.forgot-password');
+    }
+
+    public function postForgotPassword(Request $request)
+    {
+        $request->validate([
+            'email' => ['required', 'email'],
+        ]);
+
+        $status = Password::sendResetLink($request->only('email'));
+
+        return $status === Password::RESET_LINK_SENT
+            ? back()->with('status', 'Đã gởi liên kết khôi phục mật khẩu vào email của bạn. Vui lòng kiểm tra hộp thư (kể cả mục Spam).')
+            : back()->withInput($request->only('email'))->withErrors(['email' => __($status)]);
+    }
+
+    public function showResetPassword(Request $request, string $token)
+    {
+        return view('auth.reset-password', [
+            'token' => $token,
+            'email' => $request->query('email'),
+        ]);
+    }
+
+    public function postResetPassword(Request $request)
+    {
+        $request->validate([
+            'token' => ['required'],
+            'email' => ['required', 'email'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ]);
+
+        $status = Password::reset(
+            $request->only('email', 'password', 'password_confirmation', 'token'),
+            function (User $user, string $password) {
+                $user->forceFill([
+                    'password' => Hash::make($password),
+                    'remember_token' => Str::random(60),
+                ])->save();
+            }
+        );
+
+        return $status === Password::PASSWORD_RESET
+            ? redirect()->route('login')->with('status', 'Đặt lại mật khẩu thành công. Vui lòng đăng nhập bằng mật khẩu mới.')
+            : back()->withInput($request->only('email'))->withErrors(['email' => __($status)]);
     }
 
     public function logout(Request $request)
