@@ -43,7 +43,7 @@
         .ws-topbar .divider { color: #4a4a4a; margin: 0 10px; }
 
         /* Header */
-        .ws-header { background: #fff; border-bottom: 1px solid var(--ws-line); }
+        .ws-header { background: #fff; border-bottom: 1px solid var(--ws-line); position: relative; z-index: 1040; }
         .ws-brand { font-family: 'Inter', system-ui, sans-serif; font-weight: 800; font-size: 1.7rem; color: var(--ws-black); text-decoration: none; letter-spacing: .2px; }
         .ws-brand i { color: var(--ws-gold); }
         .ws-brand span { color: var(--ws-gold); }
@@ -64,7 +64,7 @@
         .account-toggle { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; color: var(--ws-black); padding: 4px 6px; border-radius: 40px; transition: background .2s; }
         .account-toggle:hover { background: var(--ws-cream); color: var(--ws-black); }
         .account-toggle::after { margin-left: 2px; color: var(--ws-muted); }
-        .user-menu { min-width: 272px; padding: 0 0 8px; overflow: hidden; }
+        .user-menu { min-width: 272px; padding: 0 0 8px; overflow: hidden; background: #fff; z-index: 1080; box-shadow: 0 18px 40px rgba(0,0,0,.18); }
         .user-menu-head { background: var(--ws-black); color: #fff; padding: 14px 16px; margin-bottom: 8px; }
         .user-menu .dropdown-item { padding: 8px 16px; font-size: .92rem; }
         .user-menu .dropdown-item i { width: 18px; color: var(--ws-gold); }

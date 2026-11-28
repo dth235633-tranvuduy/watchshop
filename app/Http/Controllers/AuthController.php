@@ -38,7 +38,7 @@ class AuthController extends Controller
 
         ActivityLog::record(Auth::user(), 'login', 'Đăng nhập thành công', 'login.submit', $request->method(), $request->fullUrl(), $request->ip(), $request->userAgent());
 
-        $homeRoute = Auth::user()->role === 'admin' ? 'admin.home' : 'user.home';
+        $homeRoute = in_array(Auth::user()->role, ['admin', 'staff'], true) ? 'admin.home' : 'user.home';
 
         return redirect()->intended(route($homeRoute));
     }

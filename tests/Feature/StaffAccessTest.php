@@ -80,6 +80,23 @@ class StaffAccessTest extends TestCase
         ]);
     }
 
+    public function test_staff_is_redirected_to_work_area_after_login(): void
+    {
+        $staff = User::factory()->create([
+            'role' => 'staff',
+            'email' => 'nv@watchshop.local',
+            'password' => 'password',
+            'is_active' => true,
+        ]);
+
+        $this->post('/login', [
+            'email' => $staff->email,
+            'password' => 'password',
+        ])->assertRedirect(route('admin.home'));
+
+        $this->assertAuthenticatedAs($staff);
+    }
+
     public function test_staff_sees_staff_strip_on_storefront(): void
     {
         $staff = $this->nhanVien();
