@@ -117,6 +117,10 @@ class AuthController extends Controller
                 ->stateless()
                 ->user();
         } catch (Exception $e) {
+            // Ghi lại lỗi thật vào storage/logs/laravel.log để tra cứu,
+            // người dùng chỉ thấy thông báo chung.
+            report($e);
+
             return redirect()->route('login')->with('warning', 'Lỗi xác thực Google. Xin vui lòng thử lại!');
         }
 
