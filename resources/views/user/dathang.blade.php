@@ -28,7 +28,6 @@
     .pay-option-input:checked + .pay-option-body .pay-option-check { opacity: 1; transform: scale(1); }
 
     .bank-panel { border: 1.5px dashed rgba(201,162,39,.55); background: rgba(201,162,39,.06); border-radius: 14px; }
-    .bank-qr { background: #fff; border-radius: 12px; padding: 10px; display: inline-block; box-shadow: 0 4px 14px rgba(0,0,0,.08); }
 
     .sum-thumb { width: 56px; height: 56px; object-fit: cover; border-radius: 10px; flex: none; }
     .sum-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.3; }
@@ -125,7 +124,7 @@
                                 <span class="pay-option-icon"><i class="fas fa-building-columns"></i></span>
                                 <span>
                                     <strong class="d-block">Chuyển khoản ngân hàng</strong>
-                                    <small class="text-muted">Quét mã VietQR — nhanh, không cần nhập số tài khoản</small>
+                                    <small class="text-muted">Mã QR kèm mã đơn sẽ hiện ngay sau khi đặt hàng</small>
                                 </span>
                                 <span class="pay-option-check"><i class="fas fa-circle-check"></i></span>
                             </span>
@@ -133,46 +132,16 @@
                     </div>
                     @error('phuongthucthanhtoan')<div class="text-danger small mb-3">{{ $message }}</div>@enderror
 
-                    @php
-                        $bank = config('payment.bank');
-                        $bankQrUrl = $bank['account_no']
-                            ? 'https://img.vietqr.io/image/' . urlencode($bank['bank_id']) . '-' . urlencode($bank['account_no']) . '-' . urlencode($bank['template']) . '.png?'
-                                . 'amount=' . (int) round($total)
-                                . '&addInfo=' . urlencode('Thanh toan don hang')
-                                . '&accountName=' . urlencode($bank['account_name'])
-                            : null;
-                    @endphp
+                    {{-- Không hiện QR tại đây: đơn chưa được tạo nên chưa có mã đơn
+                         để gắn vào nội dung chuyển khoản. QR chính thức (kèm mã đơn)
+                         hiện ở trang đặt hàng thành công và trong chi tiết đơn. --}}
                     <div id="bank-payment-panel" class="bank-panel p-3 p-sm-4 mb-4 d-none">
-                        <div class="row align-items-center g-3">
-                            <div class="col-sm-5 text-center">
-                                @if($bankQrUrl)
-                                    <span class="bank-qr">
-                                        <img src="{{ $bankQrUrl }}" alt="Mã QR thanh toán VietQR" class="img-fluid" style="max-width:210px;">
-                                    </span>
-                                    <div class="small text-muted mt-2">Mở app ngân hàng và quét mã</div>
-                                @else
-                                    <div class="alert alert-warning mb-0">Chưa cấu hình tài khoản ngân hàng.</div>
-                                @endif
-                            </div>
-                            <div class="col-sm-7">
-                                <h6 class="fw-bold mb-3">Thông tin chuyển khoản</h6>
-                                @if($bank['account_no'])
-                                    <p class="mb-1"><strong>Ngân hàng:</strong> {{ $bank['bank_id'] }}</p>
-                                    <p class="mb-1 d-flex align-items-center flex-wrap gap-2">
-                                        <span><strong>Số tài khoản:</strong> {{ $bank['account_no'] }}</span>
-                                        <button type="button" class="btn btn-sm btn-outline-gold btn-copy py-0" data-copy="{{ $bank['account_no'] }}">
-                                            <i class="fas fa-copy me-1"></i>Sao chép
-                                        </button>
-                                    </p>
-                                    @if($bank['account_name'])
-                                        <p class="mb-1"><strong>Chủ tài khoản:</strong> {{ $bank['account_name'] }}</p>
-                                    @endif
-                                @endif
-                                <p class="mb-1"><strong>Số tiền:</strong>
-                                    <span class="text-gold fs-5 fw-bold">{{ number_format($total, 0, ',', '.') }} đ</span>
-                                </p>
-                                <p class="mb-0"><strong>Nội dung:</strong> Thanh toán đơn hàng</p>
-                                <small class="text-muted">Đơn chỉ được xác nhận sau khi shop nhận được chuyển khoản.</small>
+                        <div class="d-flex gap-3 align-items-start">
+                            <span class="pay-option-icon"><i class="fas fa-qrcode"></i></span>
+                            <div>
+                                <strong class="d-block mb-1">Chuyển khoản sau khi đặt hàng</strong>
+                                <p class="small text-muted mb-1">Ngay khi bạn bấm <strong>Đặt hàng</strong>, hệ thống sẽ hiển thị mã QR VietQR kèm <strong>mã đơn hàng</strong> trong nội dung chuyển khoản để shop đối soát chính xác — bạn không cần nhập tay số tài khoản.</p>
+                                <p class="mb-0 small">Số tiền cần chuyển: <strong class="text-gold">{{ number_format($total, 0, ',', '.') }} đ</strong></p>
                             </div>
                         </div>
                     </div>
@@ -268,27 +237,6 @@ document.addEventListener('DOMContentLoaded', function () {
         input.addEventListener('change', toggleBankPanel);
     });
     toggleBankPanel();
-
-    document.querySelectorAll('.btn-copy').forEach(function (button) {
-        button.addEventListener('click', function () {
-            const original = button.innerHTML;
-            function done() {
-                button.innerHTML = '<i class="fas fa-check me-1"></i>Đã chép';
-                setTimeout(function () { button.innerHTML = original; }, 1600);
-            }
-            if (navigator.clipboard && window.isSecureContext) {
-                navigator.clipboard.writeText(button.dataset.copy).then(done).catch(done);
-            } else {
-                const area = document.createElement('textarea');
-                area.value = button.dataset.copy;
-                document.body.appendChild(area);
-                area.select();
-                document.execCommand('copy');
-                area.remove();
-                done();
-            }
-        });
-    });
 });
 </script>
 @endpush
