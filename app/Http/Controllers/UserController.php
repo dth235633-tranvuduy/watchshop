@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\NguoiDungExport;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
+use Maatwebsite\Excel\Facades\Excel;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class UserController extends Controller
 {
@@ -129,5 +132,10 @@ class UserController extends Controller
             'success',
             $user->is_active ? 'Đã kích hoạt tài khoản.' : 'Đã vô hiệu hóa tài khoản.',
         );
+    }
+
+    public function getXuat(): BinaryFileResponse
+    {
+        return Excel::download(new NguoiDungExport, 'danh-sach-tai-khoan.xlsx');
     }
 }

@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\LichSuExport;
 use App\Models\ActivityLog;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Maatwebsite\Excel\Facades\Excel;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class AdminActivityLogController extends Controller
 {
@@ -44,5 +47,10 @@ class AdminActivityLogController extends Controller
         ActivityLog::query()->delete();
 
         return back()->with('success', 'Đã xóa toàn bộ lịch sử hoạt động.');
+    }
+
+    public function getXuat(): BinaryFileResponse
+    {
+        return Excel::download(new LichSuExport, 'lich-su-hoat-dong.xlsx');
     }
 }

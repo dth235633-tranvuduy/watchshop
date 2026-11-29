@@ -120,7 +120,10 @@ class StockReceiptPriceTest extends TestCase
                 ->post(route('admin.sanpham.postnhap'), [
                     'file' => new UploadedFile($path, 'san-pham.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', null, true),
                 ])
-                ->assertRedirect(route('admin.sanpham.nhap'));
+                ->assertRedirect(route('admin.sanpham.nhap.xemtruoc'));
+
+            $this->post(route('admin.sanpham.nhap.xacnhan'), ['rows' => session('nhap_excel_sanpham')])
+                ->assertRedirect(route('admin.sanpham.danhsach'));
         } finally {
             @unlink($path);
         }

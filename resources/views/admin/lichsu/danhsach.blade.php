@@ -9,11 +9,14 @@
         <h1 class="mb-0">Lịch sử hoạt động</h1>
         <p class="text-muted mb-0 mt-2">Theo dõi các thao tác đã được thực hiện trên website.</p>
     </div>
-    <form method="POST" action="{{ route('admin.lichsu.xoahet') }}" onsubmit="return confirm('Xóa toàn bộ lịch sử hoạt động?')">
-        @csrf
-        @method('DELETE')
-        <button class="btn btn-soft-danger" type="submit"><i class="fas fa-trash me-2"></i>Xóa toàn bộ</button>
-    </form>
+    <div class="d-flex gap-2">
+        <a href="{{ route('admin.lichsu.xuat') }}" class="btn btn-outline-gold"><i class="fas fa-file-export me-2"></i>Xuất Excel</a>
+        <form method="POST" action="{{ route('admin.lichsu.xoahet') }}" onsubmit="return confirm('Xóa toàn bộ lịch sử hoạt động?')">
+            @csrf
+            @method('DELETE')
+            <button class="btn btn-soft-danger" type="submit"><i class="fas fa-trash me-2"></i>Xóa toàn bộ</button>
+        </form>
+    </div>
 </div>
 
 <div class="vip-card mb-4">

@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\DanhGiaExport;
 use App\Models\DanhGia;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Maatwebsite\Excel\Facades\Excel;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class AdminReviewController extends Controller
 {
@@ -27,5 +30,10 @@ class AdminReviewController extends Controller
         ]);
 
         return back()->with('success', 'Đã cập nhật đánh giá.');
+    }
+
+    public function getXuat(): BinaryFileResponse
+    {
+        return Excel::download(new DanhGiaExport, 'danh-sach-danh-gia.xlsx');
     }
 }

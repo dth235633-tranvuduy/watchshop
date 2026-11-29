@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\VoucherExport;
 use App\Models\Voucher;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Maatwebsite\Excel\Facades\Excel;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class AdminVoucherController extends Controller
 {
@@ -68,5 +71,10 @@ class AdminVoucherController extends Controller
         }
 
         return $data;
+    }
+
+    public function getXuat(): BinaryFileResponse
+    {
+        return Excel::download(new VoucherExport, 'danh-sach-ma-giam-gia.xlsx');
     }
 }

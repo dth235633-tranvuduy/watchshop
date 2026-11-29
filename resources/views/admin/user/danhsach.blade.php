@@ -7,9 +7,14 @@
         <h2 class="mb-0">
             <i class="fas fa-users me-2" style="color:var(--ws-gold);"></i>Danh sách Tài Khoản
         </h2>
-        <a href="{{ route('admin.nguoidung.them') }}" class="btn btn-gold px-4 py-2">
-            <i class="fas fa-plus me-1"></i>Thêm mới
-        </a>
+        <div class="d-flex gap-2">
+            <a href="{{ route('admin.nguoidung.xuat') }}" class="btn btn-outline-gold px-4 py-2">
+                <i class="fas fa-file-export me-1"></i>Xuất Excel
+            </a>
+            <a href="{{ route('admin.nguoidung.them') }}" class="btn btn-gold px-4 py-2">
+                <i class="fas fa-plus me-1"></i>Thêm mới
+            </a>
+        </div>
     </div>
 
     <div class="card vip-card overflow-hidden">

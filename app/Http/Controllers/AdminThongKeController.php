@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\ThongKeExport;
 use App\Models\DonHang_ChiTiet;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
+use Maatwebsite\Excel\Facades\Excel;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class AdminThongKeController extends Controller
 {
@@ -77,5 +80,17 @@ class AdminThongKeController extends Controller
             'theoNgay' => $theoNgay,
             'topSanPham' => $topSanPham,
         ]);
+    }
+
+    public function getXuat(Request $request): BinaryFileResponse
+    {
+        $tuNgay = $request->date('tu_ngay') ?? now()->startOfMonth();
+        $denNgay = $request->date('den_ngay') ?? now();
+
+        if ($denNgay->lessThan($tuNgay)) {
+            [$tuNgay, $denNgay] = [$denNgay, $tuNgay];
+        }
+
+        return Excel::download(new ThongKeExport($tuNgay, $denNgay), 'thong-ke-doanh-thu.xlsx');
     }
 }

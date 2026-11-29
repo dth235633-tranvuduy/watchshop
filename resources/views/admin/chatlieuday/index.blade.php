@@ -5,6 +5,37 @@
 @section('content')
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h2><i class="fas fa-link me-2" style="color:var(--ws-gold);"></i>Chất liệu dây</h2>
+    <div class="d-flex gap-2">
+        <button type="button" class="btn btn-outline-gold px-4 py-2" data-bs-toggle="modal" data-bs-target="#importChatLieuModal">
+            <i class="fas fa-file-import me-1"></i>Nhập file Excel
+        </button>
+        <a href="{{ route('admin.chatlieuday.xuat') }}" class="btn btn-outline-gold px-4 py-2">
+            <i class="fas fa-file-export me-1"></i>Xuất Excel
+        </a>
+    </div>
+</div>
+
+<div class="modal fade" id="importChatLieuModal" tabindex="-1" aria-labelledby="importChatLieuModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ route('admin.chatlieuday.nhap') }}" enctype="multipart/form-data">
+                @csrf
+                <div class="modal-header">
+                    <h5 class="modal-title" id="importChatLieuModalLabel">Nhập chất liệu dây từ Excel</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <label for="chatLieuExcelFile" class="form-label fw-semibold">Chọn file XLSX hoặc XLS</label>
+                    <input id="chatLieuExcelFile" name="file" type="file" accept=".xlsx,.xls" class="form-control" required>
+                    <div class="form-text">Cột bắt buộc: <strong>Tên chất liệu dây</strong>. Có thể dùng tên cột <strong>tenchatlieu</strong>, <strong>Tên chất liệu dây</strong> hoặc <strong>Material</strong>. Sau khi tải lên, bạn sẽ được xem trước và chỉnh sửa dữ liệu trước khi nhập.</div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-gold"><i class="fas fa-eye me-1"></i>Tải lên &amp; Xem trước</button>
+                </div>
+            </form>
+        </div>
+    </div>
 </div>
 
 <div class="card shadow-sm mb-4">

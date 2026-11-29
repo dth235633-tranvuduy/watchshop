@@ -126,6 +126,7 @@ Khu vực quản trị nằm tại `/admin` và yêu cầu tài khoản có `rol
 - Thống kê doanh thu theo khoảng ngày, top sản phẩm bán chạy tại `/admin/thong-ke`.
 - Quản lý người dùng và vai trò (tạo tài khoản nhân viên, khóa/mở tài khoản).
 - Xem hồ sơ ứng tuyển, cập nhật trạng thái và tải CV.
+- **Nhập/xuất Excel ở mọi module quản trị:** các danh mục (sản phẩm, loại máy, thương hiệu, nhà cung cấp, chất liệu dây, phong cách) và phiếu nhập kho đều nhập được từ file Excel — sau khi tải file lên, hệ thống hiện **toàn bộ dữ liệu để xem trước và chỉnh sửa trực tiếp** (sửa từng ô, xóa dòng), chỉ khi bấm **Xác nhận nhập** dữ liệu mới được lưu. Mọi danh sách đều xuất được ra Excel: sản phẩm, danh mục, phiếu nhập, đơn hàng, tài khoản, voucher, đánh giá, đổi/trả, đơn ứng tuyển, tình trạng, nhật ký hoạt động và thống kê doanh thu theo khoảng ngày đang lọc.
 
 ## Yêu cầu hệ thống
 
@@ -351,7 +352,7 @@ Các lệnh tải dữ liệu bên ngoài cần kết nối mạng. Hãy kiểm 
 
 ## Kiểm thử và định dạng mã nguồn
 
-Bộ kiểm thử tự động hiện có **118 test** (PHPUnit, chạy trên SQLite in-memory), bao phủ luồng đặt hàng của khách có tài khoản và khách vãng lai, xác nhận thanh toán chuyển khoản 2 phía (khách báo chuyển khoản — admin đối soát), đăng nhập bằng số điện thoại và bằng Google, khôi phục mật khẩu qua email, email xác nhận đơn hàng, phân quyền nhân viên/admin, voucher theo đối tượng, đổi/trả, nhập kho, thông báo hàng về qua email, sắp xếp sản phẩm theo giá và trang liên hệ.
+Bộ kiểm thử tự động hiện có **126 test** (PHPUnit, chạy trên SQLite in-memory), bao phủ luồng đặt hàng của khách có tài khoản và khách vãng lai, xác nhận thanh toán chuyển khoản 2 phía (khách báo chuyển khoản — admin đối soát), đăng nhập bằng số điện thoại và bằng Google, khôi phục mật khẩu qua email, email xác nhận đơn hàng, phân quyền nhân viên/admin, voucher theo đối tượng, đổi/trả, nhập kho, nhập Excel qua bước xem trước/chỉnh sửa và xuất Excel ở mọi module quản trị, thông báo hàng về qua email, sắp xếp sản phẩm theo giá và trang liên hệ.
 
 Chạy toàn bộ test:
 

@@ -3,9 +3,12 @@
 @section('title', 'Đánh giá sản phẩm - Watch Shop Admin')
 
 @section('content')
-<div class="mb-4">
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-4">
+    <div>
     <p class="text-muted small text-uppercase fw-bold mb-1">Chăm sóc khách hàng</p>
     <h1 class="mb-0">Đánh giá sản phẩm</h1>
+    </div>
+    <a href="{{ route('admin.danhgia.xuat') }}" class="btn btn-outline-gold px-4 py-2"><i class="fas fa-file-export me-1"></i>Xuất Excel</a>
     <p class="text-muted small mt-2 mb-0">Đánh giá của khách hiển thị ngay trên trang sản phẩm, không cần duyệt. Khi cần, bạn chỉ việc bấm Ẩn/Hiện — thay đổi áp dụng ngay, không cần lưu.</p>
 </div>
 

@@ -4,9 +4,14 @@
     <div class="container mt-4">
         <div class="d-flex justify-content-between align-items-center mb-4">
             <h2><i class="fas fa-list me-2"></i>Danh sách Tình Trạng</h2>
-            <a href="{{ route('admin.tinhtrang.them') }}" class="btn btn-warning">
-                <i class="fas fa-plus me-1"></i>Thêm mới
-            </a>
+            <div class="d-flex gap-2">
+                <a href="{{ route('admin.tinhtrang.xuat') }}" class="btn btn-outline-warning">
+                    <i class="fas fa-file-export me-1"></i>Xuất Excel
+                </a>
+                <a href="{{ route('admin.tinhtrang.them') }}" class="btn btn-warning">
+                    <i class="fas fa-plus me-1"></i>Thêm mới
+                </a>
+            </div>
         </div>
 
         <table class="table table-bordered table-hover bg-white shadow">

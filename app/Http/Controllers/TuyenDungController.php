@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\TuyenDungExport;
 use App\Models\DonUngTuyen;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Maatwebsite\Excel\Facades\Excel;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class TuyenDungController extends Controller
@@ -46,5 +49,10 @@ class TuyenDungController extends Controller
         abort_unless(Storage::disk('private')->exists($donUngTuyen->cv_path), 404);
 
         return Storage::disk('private')->response($donUngTuyen->cv_path);
+    }
+
+    public function getXuat(): BinaryFileResponse
+    {
+        return Excel::download(new TuyenDungExport, 'danh-sach-don-ung-tuyen.xlsx');
     }
 }

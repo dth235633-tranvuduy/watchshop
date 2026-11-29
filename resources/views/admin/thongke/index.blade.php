@@ -19,6 +19,7 @@
                 <input id="den_ngay" name="den_ngay" type="date" class="form-control" value="{{ $denNgay->format('Y-m-d') }}">
             </div>
             <button class="btn btn-gold" type="submit"><i class="fas fa-filter me-1"></i>Lọc</button>
+            <a class="btn btn-outline-gold" href="{{ route('admin.thongke.xuat', ['tu_ngay' => $tuNgay->format('Y-m-d'), 'den_ngay' => $denNgay->format('Y-m-d')]) }}"><i class="fas fa-file-export me-1"></i>Xuất Excel</a>
         </form>
     </div>
 

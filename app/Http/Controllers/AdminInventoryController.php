@@ -156,11 +156,28 @@ class AdminInventoryController extends Controller
             return redirect()->route('admin.kho.danhsach')->with('error', 'Không có dữ liệu nhập để xác nhận.');
         }
 
-        $items = array_map(fn ($item) => [
-            'sanpham_id' => $item['sanpham_id'],
-            'soluong' => $item['soluong'],
-            'dongianhap' => $item['dongianhap'],
-        ], $data['items']);
+        // Số lượng và đơn giá lấy từ form xem trước (admin có thể đã sửa tay
+        // hoặc xóa bớt dòng); sản phẩm phải thuộc đúng danh sách đã đọc từ file.
+        $sanPhamHopLe = collect($data['items'])->pluck('sanpham_id')->all();
+        $items = [];
+
+        foreach ((array) $request->input('items', []) as $item) {
+            $sanphamId = (int) ($item['sanpham_id'] ?? 0);
+            $soLuong = (int) ($item['soluong'] ?? 0);
+            $donGiaNhap = (float) ($item['dongianhap'] ?? 0);
+
+            if (in_array($sanphamId, $sanPhamHopLe, true) && $soLuong >= 1 && $donGiaNhap >= 0) {
+                $items[] = [
+                    'sanpham_id' => $sanphamId,
+                    'soluong' => $soLuong,
+                    'dongianhap' => $donGiaNhap,
+                ];
+            }
+        }
+
+        if (empty($items)) {
+            return back()->with('error', 'Không còn dòng hàng hợp lệ nào để nhập. Vui lòng kiểm tra lại số lượng và đơn giá.');
+        }
 
         try {
             $this->stockReceipts->receive(

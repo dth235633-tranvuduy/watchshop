@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\TinhTrangExport;
 use App\Models\TinhTrang;
 use Illuminate\Http\Request;
+use Maatwebsite\Excel\Facades\Excel;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class TinhTrangController extends Controller
 {
@@ -59,5 +62,10 @@ class TinhTrangController extends Controller
         $tinhtrang->delete();
 
         return redirect()->route('admin.tinhtrang.danhsach')->with('success', 'Xóa tình trạng thành công.');
+    }
+
+    public function getXuat(): BinaryFileResponse
+    {
+        return Excel::download(new TinhTrangExport, 'danh-sach-tinh-trang.xlsx');
     }
 }

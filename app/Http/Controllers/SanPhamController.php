@@ -237,25 +237,89 @@ class SanPhamController extends Controller
             'file.max' => 'File không được vượt quá 20MB.',
         ]);
 
+        $import = new SanPhamImport(app(StockReceiptService::class));
+
         try {
-            $import = new SanPhamImport(app(StockReceiptService::class));
             Excel::import($import, $request->file('file'));
         } catch (\Throwable $exception) {
             return back()->with('error', 'Không đọc được file: '.$exception->getMessage());
         }
 
-        if ($import->imported === 0 && $import->skipped === 0) {
-            return back()->with('error', 'File không có dòng dữ liệu nào để nhập.');
+        if (empty($import->rows)) {
+            return back()->with('error', 'File không có dòng dữ liệu nào.');
         }
 
-        $message = "Đã nhập {$import->imported} sản phẩm.";
-        if ($import->skipped > 0) {
-            $message .= " Bỏ qua {$import->skipped} dòng trùng tên hoặc thiếu loại/hãng.";
+        session(['nhap_excel_sanpham' => $import->rows]);
+
+        return redirect()->route('admin.sanpham.nhap.xemtruoc');
+    }
+
+    public function getNhapXemTruoc()
+    {
+        $rows = session('nhap_excel_sanpham');
+
+        if (empty($rows)) {
+            return redirect()->route('admin.sanpham.danhsach')
+                ->with('error', 'Không có dữ liệu nhập để xem trước. Vui lòng chọn file lại.');
         }
 
-        return redirect()
-            ->route('admin.sanpham.nhap')
-            ->with('success', $message);
+        return view('admin.excel.xem-truoc', [
+            'tieuDe' => 'Xem trước nhập Sản phẩm',
+            'cot' => [
+                ['key' => 'tensanpham', 'label' => 'Tên sản phẩm', 'width' => '220px'],
+                ['key' => 'loaisanpham', 'label' => 'Loại máy'],
+                ['key' => 'hangsanxuat', 'label' => 'Thương hiệu'],
+                ['key' => 'dongia', 'label' => 'Đơn giá (đ)', 'type' => 'number'],
+                ['key' => 'soluong', 'label' => 'Số lượng', 'type' => 'number'],
+                ['key' => 'giamgia', 'label' => 'Giảm giá (%)', 'type' => 'number'],
+                ['key' => 'danhgia', 'label' => 'Đánh giá (sao)', 'type' => 'number'],
+                ['key' => 'chatlieuday', 'label' => 'Chất liệu dây'],
+                ['key' => 'matkinh', 'label' => 'Mặt kính'],
+                ['key' => 'dochieunuoc', 'label' => 'Độ chịu nước'],
+                ['key' => 'motasanpham', 'label' => 'Mô tả', 'width' => '220px'],
+            ],
+            'rows' => $rows,
+            'routeXacNhan' => route('admin.sanpham.nhap.xacnhan'),
+            'routeHuy' => route('admin.sanpham.nhap.huy'),
+            'routeQuayLai' => route('admin.sanpham.danhsach'),
+        ]);
+    }
+
+    public function postNhapXacNhan(Request $request): RedirectResponse
+    {
+        if (empty(session('nhap_excel_sanpham'))) {
+            return redirect()->route('admin.sanpham.danhsach')
+                ->with('error', 'Không có dữ liệu nhập để xác nhận. Vui lòng chọn file lại.');
+        }
+
+        $import = new SanPhamImport(app(StockReceiptService::class));
+        $daNhap = 0;
+        $boQua = 0;
+
+        foreach ((array) $request->input('rows', []) as $dong) {
+            if (is_array($dong) && $import->luu($dong)) {
+                $daNhap++;
+            } else {
+                $boQua++;
+            }
+        }
+
+        session()->forget('nhap_excel_sanpham');
+
+        $message = "Đã nhập {$daNhap} sản phẩm.";
+        if ($boQua > 0) {
+            $message .= " Bỏ qua {$boQua} dòng trùng tên hoặc thiếu dữ liệu.";
+        }
+
+        return redirect()->route('admin.sanpham.danhsach')
+            ->with($daNhap > 0 ? 'success' : 'error', $message);
+    }
+
+    public function getNhapHuy(): RedirectResponse
+    {
+        session()->forget('nhap_excel_sanpham');
+
+        return redirect()->route('admin.sanpham.danhsach')->with('success', 'Đã hủy nhập Excel.');
     }
 
     public function getXuat(): BinaryFileResponse

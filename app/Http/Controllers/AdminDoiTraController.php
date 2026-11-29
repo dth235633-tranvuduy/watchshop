@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\DoiTraExport;
 use App\Models\SanPham;
 use App\Models\YeuCauDoiTra;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Maatwebsite\Excel\Facades\Excel;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Throwable;
 
@@ -103,5 +106,10 @@ class AdminDoiTraController extends Controller
         }
 
         return back()->with('success', 'Đã cập nhật yêu cầu đổi/trả.');
+    }
+
+    public function getXuat(): BinaryFileResponse
+    {
+        return Excel::download(new DoiTraExport, 'danh-sach-yeu-cau-doi-tra.xlsx');
     }
 }

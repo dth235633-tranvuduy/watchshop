@@ -91,19 +91,80 @@ class HangSanXuatController extends Controller
             'file.max' => 'File không được vượt quá 20MB.',
         ]);
 
+        $import = new HangSanXuatImport;
+
         try {
-            $import = new HangSanXuatImport;
             Excel::import($import, $request->file('file'));
         } catch (\Throwable $exception) {
             return back()->with('error', 'Không đọc được file: '.$exception->getMessage());
         }
 
-        $message = "Đã nhập {$import->imported} thương hiệu.";
-        if ($import->skipped > 0) {
-            $message .= " Bỏ qua {$import->skipped} dòng trùng tên.";
+        if (empty($import->rows)) {
+            return back()->with('error', 'File không có dòng dữ liệu nào.');
         }
 
-        return back()->with('success', $message);
+        session(['nhap_excel_hangsanxuat' => $import->rows]);
+
+        return redirect()->route('admin.hangsanxuat.nhap.xemtruoc');
+    }
+
+    public function getNhapXemTruoc()
+    {
+        $rows = session('nhap_excel_hangsanxuat');
+
+        if (empty($rows)) {
+            return redirect()->route('admin.hangsanxuat.danhsach')
+                ->with('error', 'Không có dữ liệu nhập để xem trước. Vui lòng chọn file lại.');
+        }
+
+        return view('admin.excel.xem-truoc', [
+            'tieuDe' => 'Xem trước nhập Thương hiệu',
+            'cot' => [
+                ['key' => 'tenhang', 'label' => 'Tên thương hiệu', 'width' => '280px'],
+                ['key' => 'hinhanh', 'label' => 'Đường dẫn hình ảnh'],
+            ],
+            'rows' => $rows,
+            'routeXacNhan' => route('admin.hangsanxuat.nhap.xacnhan'),
+            'routeHuy' => route('admin.hangsanxuat.nhap.huy'),
+            'routeQuayLai' => route('admin.hangsanxuat.danhsach'),
+        ]);
+    }
+
+    public function postNhapXacNhan(Request $request)
+    {
+        if (empty(session('nhap_excel_hangsanxuat'))) {
+            return redirect()->route('admin.hangsanxuat.danhsach')
+                ->with('error', 'Không có dữ liệu nhập để xác nhận. Vui lòng chọn file lại.');
+        }
+
+        $import = new HangSanXuatImport;
+        $daNhap = 0;
+        $boQua = 0;
+
+        foreach ((array) $request->input('rows', []) as $dong) {
+            if (is_array($dong) && $import->luu($dong)) {
+                $daNhap++;
+            } else {
+                $boQua++;
+            }
+        }
+
+        session()->forget('nhap_excel_hangsanxuat');
+
+        $message = "Đã nhập {$daNhap} thương hiệu.";
+        if ($boQua > 0) {
+            $message .= " Bỏ qua {$boQua} dòng trùng tên hoặc thiếu dữ liệu.";
+        }
+
+        return redirect()->route('admin.hangsanxuat.danhsach')
+            ->with($daNhap > 0 ? 'success' : 'error', $message);
+    }
+
+    public function getNhapHuy()
+    {
+        session()->forget('nhap_excel_hangsanxuat');
+
+        return redirect()->route('admin.hangsanxuat.danhsach')->with('success', 'Đã hủy nhập Excel.');
     }
 
     public function getXuat(): BinaryFileResponse

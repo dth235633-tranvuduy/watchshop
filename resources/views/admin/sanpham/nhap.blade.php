@@ -16,17 +16,6 @@
     </div>
 </div>
 
-@if(session('import_errors') && count(session('import_errors')) > 0)
-    <div class="alert alert-warning rounded-3">
-        <p class="fw-semibold mb-2"><i class="fas fa-triangle-exclamation me-1"></i>Các dòng không nhập được:</p>
-        <ul class="mb-0 small">
-            @foreach(session('import_errors') as $error)
-                <li>{{ $error }}</li>
-            @endforeach
-        </ul>
-    </div>
-@endif
-
 <div class="row g-4">
     <div class="col-lg-7">
         <div class="vip-card h-100">
@@ -49,7 +38,7 @@
                     @enderror
 
                     <button type="submit" class="btn btn-gold w-100">
-                        <i class="fas fa-file-import me-1"></i>Bắt đầu nhập
+                        <i class="fas fa-eye me-1"></i>Tải lên &amp; Xem trước dữ liệu
                     </button>
                 </form>
             </div>
@@ -64,7 +53,8 @@
                     <li class="mb-1">Tải <a href="{{ route('admin.sanpham.mau') }}">file mẫu</a> để có đúng tên cột.</li>
                     <li class="mb-1">Dòng đầu tiên là tiêu đề, dữ liệu bắt đầu từ dòng thứ hai.</li>
                     <li class="mb-1">Cột <strong>Tên sản phẩm</strong> là bắt buộc.</li>
-                    <li class="mb-1">Cột <strong>Loại máy</strong> và <strong>Thương hiệu</strong> phải khớp tên đã có trong hệ thống.</li>
+                    <li class="mb-1">Cột <strong>Loại máy</strong> và <strong>Thương hiệu</strong> ghi bằng tên — chưa có trong hệ thống thì hệ thống sẽ tự tạo mới khi bạn xác nhận nhập.</li>
+                    <li class="mb-1">Sau khi tải lên, bạn sẽ thấy <strong>toàn bộ dữ liệu trong file</strong> ở màn hình xem trước: sửa trực tiếp từng ô, xóa dòng không cần, rồi mới bấm <strong>Xác nhận nhập</strong> để lưu vào web.</li>
                     <li class="mb-1">Sản phẩm trùng tên sẽ được bỏ qua, không ghi đè.</li>
                     <li>Hình ảnh để trống, có thể cập nhật sau khi sửa sản phẩm.</li>
                 </ol>
