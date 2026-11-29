@@ -215,4 +215,98 @@ class BankPaymentConfirmationTest extends TestCase
             ->assertSee('Thanh toan don hang #'.$order->id)
             ->assertSee('Chưa thanh toán');
     }
+
+    private function cauHinhNganHang(): void
+    {
+        config([
+            'payment.bank.bank_id' => 'MB',
+            'payment.bank.account_no' => '0867797713',
+            'payment.bank.account_name' => 'TRAN VU DUY',
+            'payment.bank.template' => 'compact2',
+        ]);
+    }
+
+    public function test_payment_screen_shows_countdown_qr_and_report_button_for_member(): void
+    {
+        $this->cauHinhNganHang();
+
+        $user = User::factory()->create(['is_active' => true]);
+        $order = $this->placeBankOrder($user, $this->createProduct());
+
+        $this->actingAs($user)
+            ->get(route('user.dathangthanhcong'))
+            ->assertOk()
+            ->assertSee('pay-countdown')
+            ->assertSee('img.vietqr.io')
+            ->assertSee('pay-report-form')
+            ->assertSee('Thanh toán sau');
+
+        // Báo đã chuyển khoản ngay tại màn hình thanh toán, quay lại thì
+        // màn hình chuyển sang trạng thái chờ shop xác nhận.
+        $this->actingAs($user)
+            ->post(route('user.donhang.thanhtoan', $order->id))
+            ->assertRedirect();
+
+        $this->actingAs($user)
+            ->get(route('user.dathangthanhcong'))
+            ->assertOk()
+            ->assertSee('Chờ xác nhận thanh toán')
+            ->assertDontSee('pay-report-form');
+    }
+
+    public function test_payment_screen_for_guest_shows_qr_without_report_button(): void
+    {
+        $this->cauHinhNganHang();
+
+        $product = $this->createProduct();
+
+        $this->withSession(['cart' => [
+            $product->id => [
+                'product_id' => $product->id,
+                'name' => $product->tensanpham,
+                'price' => 1000000,
+                'qty' => 1,
+            ],
+        ]])->post('/user/dat-hang', [
+            'tennguoinhan' => 'Guest Customer',
+            'dienthoaigiaohang' => '0909123456',
+            'diachigiaohang' => 'Guest address',
+            'phuongthucthanhtoan' => 'bank',
+        ])->assertRedirect(route('user.dathangthanhcong'));
+
+        $this->get(route('user.dathangthanhcong'))
+            ->assertOk()
+            ->assertSee('pay-countdown')
+            ->assertSee('img.vietqr.io')
+            ->assertDontSee('pay-report-form');
+    }
+
+    public function test_cod_success_page_has_no_payment_countdown(): void
+    {
+        $user = User::factory()->create(['is_active' => true]);
+        $product = $this->createProduct();
+
+        $this->actingAs($user)
+            ->withSession(['cart' => [
+                $product->id => [
+                    'product_id' => $product->id,
+                    'name' => $product->tensanpham,
+                    'price' => 1000000,
+                    'qty' => 1,
+                ],
+            ]])
+            ->post('/user/dat-hang', [
+                'tennguoinhan' => 'COD Customer',
+                'dienthoaigiaohang' => '0900000000',
+                'diachigiaohang' => 'COD address',
+                'phuongthucthanhtoan' => 'cod',
+            ])
+            ->assertRedirect(route('user.dathangthanhcong'));
+
+        $this->actingAs($user)
+            ->get(route('user.dathangthanhcong'))
+            ->assertOk()
+            ->assertSee('Đặt hàng thành công')
+            ->assertDontSee('pay-countdown');
+    }
 }

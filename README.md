@@ -88,7 +88,7 @@ WatchShop mô phỏng quy trình bán đồng hồ trực tuyến:
 - Đổi mật khẩu.
 - Đặt hàng với thông tin người nhận, số điện thoại, địa chỉ và ghi chú.
 - Xem lịch sử đơn hàng, timeline trạng thái và thanh tiến trình giao hàng.
-- Hủy đơn (khi chưa giao và chưa thanh toán). Đơn chuyển khoản: quét mã VietQR (ở trang đặt hàng thành công, email xác nhận và trang tra cứu), bấm "Tôi đã chuyển khoản" để báo shop; đơn chỉ thành "Đã thanh toán" khi admin đối soát và xác nhận đã nhận tiền (admin cũng có thể báo chưa nhận được tiền để khách chuyển lại).
+- Hủy đơn (khi chưa giao và chưa thanh toán). Đơn chuyển khoản: ngay sau khi đặt hàng, khách được chuyển tới màn hình thanh toán kiểu cổng thanh toán — mã VietQR kèm mã đơn và số tiền, nút sao chép số tài khoản/nội dung chuyển khoản, đồng hồ đếm ngược 15 phút — quét mã rồi bấm "Tôi đã chuyển khoản" ngay tại đó để báo shop (mã QR cũng có trong email xác nhận và trang tra cứu); đơn chỉ thành "Đã thanh toán" khi admin đối soát và xác nhận đã nhận tiền (admin cũng có thể báo chưa nhận được tiền để khách chuyển lại).
 - Yêu cầu đổi/trả trong 7 ngày sau khi giao hàng; hoàn tiền về tài khoản ngân hàng đã cung cấp trong 2–5 ngày làm việc.
 - Đánh giá sản phẩm đã mua, hiển thị ngay trên trang sản phẩm.
 - Dùng mã giảm giá (voucher) theo đối tượng được admin quy định; mỗi tài khoản chỉ dùng mỗi mã 1 lần.
@@ -351,7 +351,7 @@ Các lệnh tải dữ liệu bên ngoài cần kết nối mạng. Hãy kiểm 
 
 ## Kiểm thử và định dạng mã nguồn
 
-Bộ kiểm thử tự động hiện có **115 test** (PHPUnit, chạy trên SQLite in-memory), bao phủ luồng đặt hàng của khách có tài khoản và khách vãng lai, xác nhận thanh toán chuyển khoản 2 phía (khách báo chuyển khoản — admin đối soát), đăng nhập bằng số điện thoại và bằng Google, khôi phục mật khẩu qua email, email xác nhận đơn hàng, phân quyền nhân viên/admin, voucher theo đối tượng, đổi/trả, nhập kho, thông báo hàng về qua email, sắp xếp sản phẩm theo giá và trang liên hệ.
+Bộ kiểm thử tự động hiện có **118 test** (PHPUnit, chạy trên SQLite in-memory), bao phủ luồng đặt hàng của khách có tài khoản và khách vãng lai, xác nhận thanh toán chuyển khoản 2 phía (khách báo chuyển khoản — admin đối soát), đăng nhập bằng số điện thoại và bằng Google, khôi phục mật khẩu qua email, email xác nhận đơn hàng, phân quyền nhân viên/admin, voucher theo đối tượng, đổi/trả, nhập kho, thông báo hàng về qua email, sắp xếp sản phẩm theo giá và trang liên hệ.
 
 Chạy toàn bộ test:
 

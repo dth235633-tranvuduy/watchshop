@@ -140,7 +140,7 @@
                             <span class="pay-option-icon"><i class="fas fa-qrcode"></i></span>
                             <div>
                                 <strong class="d-block mb-1">Chuyển khoản sau khi đặt hàng</strong>
-                                <p class="small text-muted mb-1">Ngay khi bạn bấm <strong>Đặt hàng</strong>, hệ thống sẽ hiển thị mã QR VietQR kèm <strong>mã đơn hàng</strong> trong nội dung chuyển khoản để shop đối soát chính xác — bạn không cần nhập tay số tài khoản.</p>
+                                <p class="small text-muted mb-1">Ngay khi bạn bấm <strong>Đặt hàng</strong>, bạn sẽ được chuyển tới <strong>màn hình thanh toán</strong> có mã QR VietQR kèm <strong>mã đơn hàng</strong> trong nội dung chuyển khoản và đồng hồ đếm ngược 15 phút để shop đối soát chính xác — bạn không cần nhập tay số tài khoản.</p>
                                 <p class="mb-0 small">Số tiền cần chuyển: <strong class="text-gold">{{ number_format($total, 0, ',', '.') }} đ</strong></p>
                             </div>
                         </div>
