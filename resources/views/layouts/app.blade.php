@@ -7,6 +7,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+    <link rel="apple-touch-icon" href="{{ asset('favicon.svg') }}">
+    <meta name="theme-color" content="#0d0d0d">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
@@ -67,14 +70,10 @@
             gap: 10px;
             white-space: nowrap;
         }
-        .ws-admin-brand .brand-icon {
-            width: 38px; height: 38px; border-radius: 50%;
-            background: rgba(201,162,39,.15);
-            display: flex; align-items: center; justify-content: center;
-            color: var(--ws-gold); font-size: 1rem;
-        }
-        .ws-admin-brand .brand-icon i { font-size: 1rem; }
-        .ws-admin-brand .brand-text { display: flex; flex-direction: column; line-height: 1.1; color: #fff; font-size: inherit; font-weight: 800; letter-spacing: .3px; text-transform: none; }
+        .ws-admin-brand .ws-logo-mark { width: 40px; height: 40px; flex: none; }
+        .ws-admin-brand .brand-text { display: flex; flex-direction: column; line-height: 1.1; }
+        .ws-admin-brand .brand-name { font-family: 'Playfair Display', Georgia, serif; color: #fff; font-size: 1.18rem; font-weight: 800; letter-spacing: .12em; white-space: nowrap; }
+        .ws-admin-brand .brand-name span { color: var(--ws-gold); }
         .ws-admin-brand .brand-role { color: var(--ws-gold); font-weight: 700; font-size: .62rem; letter-spacing: .18em; text-transform: uppercase; margin-top: 3px; }
 
         .ws-admin-nav .nav-link {
@@ -222,7 +221,7 @@
                 font-size: 1.25rem;
             }
 
-            .ws-admin-brand .brand-icon { width: 36px; height: 36px; }
+            .ws-admin-brand .ws-logo-mark { width: 36px; height: 36px; }
 
             .ws-admin-nav .navbar-collapse {
                 display: flex !important;
@@ -360,8 +359,37 @@
     <nav class="navbar navbar-expand-lg ws-admin-nav fixed-top">
         <div class="container-xxl">
             <a class="ws-admin-brand" href="{{ route('admin.home') }}">
-                <span class="brand-icon"><i class="fas fa-clock"></i></span>
-                <span class="brand-text">WatchShop<span class="brand-role">{{ auth()->user()?->role === 'admin' ? 'Admin' : 'Nhân viên' }}</span></span>
+                <svg class="ws-logo-mark" viewBox="0 0 64 64" role="img" aria-label="Logo WatchShop" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="wsGoldA" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0" stop-color="#f0d97a"/>
+                            <stop offset=".5" stop-color="#c9a227"/>
+                            <stop offset="1" stop-color="#8f6f14"/>
+                        </linearGradient>
+                    </defs>
+                    <circle cx="32" cy="32" r="24.5" fill="#111111"/>
+                    <circle cx="32" cy="32" r="28.5" fill="none" stroke="url(#wsGoldA)" stroke-width="3.5"/>
+                    <g stroke="#e3c766" stroke-linecap="round">
+                        <line x1="32" y1="8" x2="32" y2="12.5" stroke-width="2.6"/>
+                        <line x1="44" y1="11.2" x2="42.3" y2="14.3" stroke-width="1.8"/>
+                        <line x1="52.8" y1="20" x2="49.8" y2="21.8" stroke-width="1.8"/>
+                        <line x1="56" y1="32" x2="51.5" y2="32" stroke-width="2.6"/>
+                        <line x1="52.8" y1="44" x2="49.8" y2="42.3" stroke-width="1.8"/>
+                        <line x1="44" y1="52.8" x2="42.3" y2="49.8" stroke-width="1.8"/>
+                        <line x1="32" y1="56" x2="32" y2="51.5" stroke-width="2.6"/>
+                        <line x1="20" y1="52.8" x2="21.8" y2="49.8" stroke-width="1.8"/>
+                        <line x1="11.2" y1="44" x2="14.3" y2="42.3" stroke-width="1.8"/>
+                        <line x1="8" y1="32" x2="12.5" y2="32" stroke-width="2.6"/>
+                        <line x1="11.2" y1="20" x2="14.3" y2="21.8" stroke-width="1.8"/>
+                        <line x1="20" y1="11.2" x2="21.8" y2="14.3" stroke-width="1.8"/>
+                    </g>
+                    <g stroke="#e3c766" stroke-linecap="round">
+                        <line x1="32" y1="32" x2="20.7" y2="25.5" stroke-width="3.4"/>
+                        <line x1="32" y1="32" x2="47.6" y2="23" stroke-width="2.6"/>
+                    </g>
+                    <circle cx="32" cy="32" r="2.6" fill="#e3c766"/>
+                </svg>
+                <span class="brand-text"><span class="brand-name">WATCH<span>SHOP</span></span><span class="brand-role">{{ auth()->user()?->role === 'admin' ? 'Admin' : 'Nhân viên' }}</span></span>
             </a>
             <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#adminNavbar" aria-label="Menu">
                 <span class="navbar-toggler-icon" style="filter: invert(1);"></span>

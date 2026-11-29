@@ -59,6 +59,18 @@ class StaffAccessTest extends TestCase
             ->assertSee('Thống kê doanh thu');
     }
 
+    public function test_admin_area_uses_new_logo_and_favicon(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.home'))
+            ->assertOk()
+            ->assertSee('ws-logo-mark')
+            ->assertSee('favicon.svg')
+            ->assertSee('WATCH');
+    }
+
     public function test_admin_can_create_staff_account(): void
     {
         $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);

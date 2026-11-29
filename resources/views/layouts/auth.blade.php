@@ -30,8 +30,8 @@
         .btn { font-size: 1rem; font-weight: 700; }
 
         .auth-form-pane { width: 100%; max-width: 340px; margin: 0 auto; }
-        .auth-brand { font-family: 'Inter', system-ui, sans-serif; font-weight: 800; font-size: 1.6rem; color: var(--ws-black); text-decoration: none; letter-spacing: .2px; }
-        .auth-brand i, .auth-brand span { color: var(--ws-gold); }
+        .auth-brand { display: inline-flex; align-items: center; gap: .55rem; font-family: 'Playfair Display', Georgia, serif; font-weight: 800; font-size: 1.28rem; color: var(--ws-black); text-decoration: none; letter-spacing: .12em; }
+        .auth-brand span { color: var(--ws-gold); }
 
         .auth-control.form-control, .auth-control.form-select {
             border-radius: 50rem;
@@ -134,7 +134,7 @@
         <div class="auth-left d-flex flex-column flex-grow-0 flex-shrink-0 bg-body">
             <div class="d-flex flex-column h-100 w-100">
                 <div class="d-flex justify-content-between align-items-center p-4">
-                    <a class="auth-brand" href="{{ route('frontend.home') }}"><i class="fas fa-clock me-1"></i>Watch<span>Shop</span></a>
+                    <a class="auth-brand" href="{{ route('frontend.home') }}"><svg viewBox="0 0 64 64" style="width:34px;height:34px;flex:none;" role="img" aria-label="Logo WatchShop" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="wsGoldAu" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0d97a"/><stop offset=".5" stop-color="#c9a227"/><stop offset="1" stop-color="#8f6f14"/></linearGradient></defs><circle cx="32" cy="32" r="24.5" fill="#111111"/><circle cx="32" cy="32" r="28.5" fill="none" stroke="url(#wsGoldAu)" stroke-width="3.5"/><g stroke="#e3c766" stroke-linecap="round"><line x1="32" y1="8" x2="32" y2="12.5" stroke-width="2.6"/><line x1="44" y1="11.2" x2="42.3" y2="14.3" stroke-width="1.8"/><line x1="52.8" y1="20" x2="49.8" y2="21.8" stroke-width="1.8"/><line x1="56" y1="32" x2="51.5" y2="32" stroke-width="2.6"/><line x1="52.8" y1="44" x2="49.8" y2="42.3" stroke-width="1.8"/><line x1="44" y1="52.8" x2="42.3" y2="49.8" stroke-width="1.8"/><line x1="32" y1="56" x2="32" y2="51.5" stroke-width="2.6"/><line x1="20" y1="52.8" x2="21.8" y2="49.8" stroke-width="1.8"/><line x1="11.2" y1="44" x2="14.3" y2="42.3" stroke-width="1.8"/><line x1="8" y1="32" x2="12.5" y2="32" stroke-width="2.6"/><line x1="11.2" y1="20" x2="14.3" y2="21.8" stroke-width="1.8"/><line x1="20" y1="11.2" x2="21.8" y2="14.3" stroke-width="1.8"/></g><g stroke="#e3c766" stroke-linecap="round"><line x1="32" y1="32" x2="20.7" y2="25.5" stroke-width="3.4"/><line x1="32" y1="32" x2="47.6" y2="23" stroke-width="2.6"/></g><circle cx="32" cy="32" r="2.6" fill="#e3c766"/></svg>WATCH<span>SHOP</span></a>
                     <button type="button" class="theme-toggle" id="themeToggle" aria-label="Chuyển chế độ sáng/tối">
                         <i class="fas fa-moon"></i>
                     </button>
@@ -155,7 +155,7 @@
         {{-- RIGHT: cover pane --}}
         <div class="auth-cover auth-right d-none d-lg-flex flex-grow-1 align-items-center p-5">
             <div class="cover-content">
-                <i class="fas fa-clock cover-clock mb-4 d-block"></i>
+                <svg class="mb-4 d-block" viewBox="0 0 64 64" style="width:110px;height:110px;" role="img" aria-label="Logo WatchShop" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="wsGoldCov" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0d97a"/><stop offset=".5" stop-color="#c9a227"/><stop offset="1" stop-color="#8f6f14"/></linearGradient></defs><circle cx="32" cy="32" r="24.5" fill="#111111"/><circle cx="32" cy="32" r="28.5" fill="none" stroke="url(#wsGoldCov)" stroke-width="3.5"/><g stroke="#e3c766" stroke-linecap="round"><line x1="32" y1="8" x2="32" y2="12.5" stroke-width="2.6"/><line x1="44" y1="11.2" x2="42.3" y2="14.3" stroke-width="1.8"/><line x1="52.8" y1="20" x2="49.8" y2="21.8" stroke-width="1.8"/><line x1="56" y1="32" x2="51.5" y2="32" stroke-width="2.6"/><line x1="52.8" y1="44" x2="49.8" y2="42.3" stroke-width="1.8"/><line x1="44" y1="52.8" x2="42.3" y2="49.8" stroke-width="1.8"/><line x1="32" y1="56" x2="32" y2="51.5" stroke-width="2.6"/><line x1="20" y1="52.8" x2="21.8" y2="49.8" stroke-width="1.8"/><line x1="11.2" y1="44" x2="14.3" y2="42.3" stroke-width="1.8"/><line x1="8" y1="32" x2="12.5" y2="32" stroke-width="2.6"/><line x1="11.2" y1="20" x2="14.3" y2="21.8" stroke-width="1.8"/><line x1="20" y1="11.2" x2="21.8" y2="14.3" stroke-width="1.8"/></g><g stroke="#e3c766" stroke-linecap="round"><line x1="32" y1="32" x2="20.7" y2="25.5" stroke-width="3.4"/><line x1="32" y1="32" x2="47.6" y2="23" stroke-width="2.6"/></g><circle cx="32" cy="32" r="2.6" fill="#e3c766"/></svg>
                 <div class="cover-eyebrow mb-3">@yield('cover-eyebrow', 'Đẳng cấp & Tinh tế')</div>
                 <h1 class="mb-3">@yield('cover-title', 'Mỗi khoảnh khắc, một kiệt tác')</h1>
                 <p class="lead mb-0" style="color:#d8d0bd;max-width:420px;">@yield('cover-text', 'Khám phá bộ sưu tập đồng hồ chính hãng từ những thương hiệu danh giá nhất thế giới.')</p>
