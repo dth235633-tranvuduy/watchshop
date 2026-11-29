@@ -48,8 +48,8 @@
                         <td class="text-center">{{ $value->soluong }}</td>
                         <td class="text-end">{{ number_format($value->dongia, 0, ',', '.') }} đ</td>
                         <td class="text-center">
-                            <a href="{{ route('admin.sanpham.sua', ['id' => $value->id]) }}" class="btn btn-sm btn-primary">
-                                <i class="fas fa-edit"></i> Sửa
+                            <a href="{{ route('admin.sanpham.sua', ['id' => $value->id]) }}" class="btn btn-sm btn-outline-gold px-3">
+                                <i class="fas fa-pen"></i>
                             </a>
                         </td>
                         <td class="text-center">
