@@ -2,12 +2,15 @@
 
 namespace App\Services;
 
+use App\Mail\HangVeEmail;
 use App\Models\DangKyHangVe;
 use App\Models\NhaCungCap;
 use App\Models\PhieuNhap;
 use App\Models\SanPham;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use RuntimeException;
+use Throwable;
 
 class StockReceiptService
 {
@@ -34,7 +37,9 @@ class StockReceiptService
         ?string $note = null,
         bool $capNhatGiaBan = true,
     ): PhieuNhap {
-        return DB::transaction(function () use ($supplierId, $items, $receivedAt, $note, $capNhatGiaBan): PhieuNhap {
+        $thongBaoHangVe = [];
+
+        $receipt = DB::transaction(function () use ($supplierId, $items, $receivedAt, $note, $capNhatGiaBan, &$thongBaoHangVe): PhieuNhap {
             $receipt = PhieuNhap::create([
                 'nhacungcap_id' => $supplierId,
                 'user_id' => auth()->id(),
@@ -58,6 +63,18 @@ class StockReceiptService
                 $product->increment('soluong', $item['soluong']);
 
                 if ($hetHangTruocKhiNhap && (int) $item['soluong'] > 0) {
+                    if (DangKyHangVe::coBang()) {
+                        $lienHesChoHang = DangKyHangVe::query()
+                            ->where('sanpham_id', $product->id)
+                            ->where('da_co_hang', false)
+                            ->pluck('lien_he')
+                            ->all();
+
+                        if ($lienHesChoHang !== []) {
+                            $thongBaoHangVe[] = ['sanpham_id' => $product->id, 'lien_hes' => $lienHesChoHang];
+                        }
+                    }
+
                     DangKyHangVe::danhDauCoHang($product->id);
                 }
 
@@ -79,6 +96,41 @@ class StockReceiptService
 
             return $receipt;
         });
+
+        $this->guiEmailThongBaoHangVe($thongBaoHangVe);
+
+        return $receipt;
+    }
+
+    /**
+     * Gửi email cho khách đã đăng ký chờ hàng bằng email khi sản phẩm được
+     * nhập lại từ trạng thái hết hàng. Khách để lại số điện thoại thì shop
+     * liên hệ thủ công theo danh sách ở trang Kho. Lỗi gởi mail không được
+     * làm hỏng phiếu nhập.
+     *
+     * @param  array<int, array{sanpham_id: int, lien_hes: array<int, string>}>  $thongBaoHangVe
+     */
+    private function guiEmailThongBaoHangVe(array $thongBaoHangVe): void
+    {
+        foreach ($thongBaoHangVe as $thongBao) {
+            $product = SanPham::with('LoaiSanPham')->find($thongBao['sanpham_id']);
+
+            if (! $product) {
+                continue;
+            }
+
+            foreach (array_unique($thongBao['lien_hes']) as $lienHe) {
+                if (! filter_var($lienHe, FILTER_VALIDATE_EMAIL)) {
+                    continue;
+                }
+
+                try {
+                    Mail::to($lienHe)->send(new HangVeEmail($product));
+                } catch (Throwable $e) {
+                    report($e);
+                }
+            }
+        }
     }
 
     public function defaultExcelSupplier(): NhaCungCap

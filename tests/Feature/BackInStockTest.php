@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Mail\HangVeEmail;
 use App\Models\HangSanXuat;
 use App\Models\LoaiSanPham;
 use App\Models\NhaCungCap;
@@ -9,6 +10,7 @@ use App\Models\SanPham;
 use App\Models\User;
 use App\Services\StockReceiptService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 class BackInStockTest extends TestCase
@@ -78,5 +80,30 @@ class BackInStockTest extends TestCase
             'da_co_hang' => true,
         ]);
         $this->assertSame(2, $product->fresh()->soluong);
+    }
+
+    public function test_restock_sends_email_only_to_email_subscribers(): void
+    {
+        Mail::fake();
+
+        $product = $this->taoSanPham(0);
+
+        $this->post(route('frontend.hangve.dangky', $product->id), [
+            'lien_he' => 'khach@example.com',
+        ]);
+        $this->post(route('frontend.hangve.dangky', $product->id), [
+            'lien_he' => '0909123456',
+        ]);
+
+        $supplier = NhaCungCap::create(['tennhacungcap' => 'NCC Test', 'trangthai' => true]);
+
+        $this->actingAs(User::factory()->create(['role' => 'staff', 'is_active' => true]));
+
+        app(StockReceiptService::class)->receive($supplier->id, [
+            ['sanpham_id' => $product->id, 'soluong' => 2, 'dongianhap' => 4000000],
+        ]);
+
+        Mail::assertSent(HangVeEmail::class, fn ($mail) => $mail->hasTo('khach@example.com'));
+        Mail::assertSentCount(1);
     }
 }

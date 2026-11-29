@@ -526,7 +526,7 @@
                         <span class="pay-method">Tiền mặt</span><span class="pay-method">Visa</span><span class="pay-method">MoMo</span><span class="pay-method">ZaloPay</span><span class="pay-method">ATM</span>
                     </div>
                     <div class="mt-3">
-                        <a href="#" class="me-3"><i class="fab fa-facebook-f"></i></a>
+                        @if(config('contact.facebook'))<a href="{{ config('contact.facebook') }}" target="_blank" rel="noopener" class="me-3"><i class="fab fa-facebook-f"></i></a>@endif
                         <a href="#" class="me-3"><i class="fab fa-instagram"></i></a>
                         <a href="#"><i class="fab fa-tiktok"></i></a>
                     </div>

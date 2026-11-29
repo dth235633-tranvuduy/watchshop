@@ -92,10 +92,21 @@ class HomeController extends Controller
             $query->where('phongcach', $phongcach);
         }
 
-        $sanpham = $query->orderByRaw("CASE WHEN hinhanh IS NULL OR hinhanh = '' THEN 1 ELSE 0 END")
-            ->latest()
-            ->paginate(12)
-            ->withQueryString();
+        $sapXep = (string) $request->query('sapxep', 'moi_nhat');
+        if (! in_array($sapXep, ['moi_nhat', 'gia_thap', 'gia_cao'], true)) {
+            $sapXep = 'moi_nhat';
+        }
+
+        if ($sapXep === 'gia_thap') {
+            $query->orderBy('dongia')->latest();
+        } elseif ($sapXep === 'gia_cao') {
+            $query->orderByDesc('dongia')->latest();
+        } else {
+            $query->orderByRaw("CASE WHEN hinhanh IS NULL OR hinhanh = '' THEN 1 ELSE 0 END")
+                ->latest();
+        }
+
+        $sanpham = $query->paginate(12)->withQueryString();
         $loaisanpham = LoaiSanPham::all();
         $hangsanxuat = HangSanXuat::all();
         $phongcachList = PhongCach::orderBy('tenphongcach')->get();
@@ -112,6 +123,7 @@ class HomeController extends Controller
             'priceMax' => $priceMax,
             'chatlieudayFilter' => $chatlieuday,
             'phongcachFilter' => $phongcach,
+            'sapXep' => $sapXep,
         ]);
     }
 

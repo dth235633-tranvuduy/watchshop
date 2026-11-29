@@ -152,7 +152,7 @@
                     <button class="btn btn-outline-gold" type="submit">Đăng ký</button>
                 </div>
                 @error('lien_he')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
-                <div class="form-text">Shop sẽ liên hệ ngay khi sản phẩm được nhập về.</div>
+                <div class="form-text">Để lại email, hệ thống sẽ tự gửi thông báo ngay khi hàng về; để lại số điện thoại, shop sẽ liên hệ trực tiếp.</div>
             </form>
         @endif
 

@@ -74,7 +74,7 @@ WatchShop mô phỏng quy trình bán đồng hồ trực tuyến:
 - Trang chủ giới thiệu sản phẩm mới và thương hiệu.
 - Danh sách sản phẩm có phân trang.
 - Tìm kiếm theo tên và mô tả sản phẩm.
-- Lọc theo loại sản phẩm, thương hiệu và khoảng giá.
+- Lọc theo loại sản phẩm, thương hiệu và khoảng giá; sắp xếp theo mới nhất hoặc giá tăng/giảm dần.
 - Xem thông tin chi tiết, giá, giảm giá, đánh giá và thông số sản phẩm.
 - Giỏ hàng lưu trong session:
   - Thêm sản phẩm.
@@ -98,8 +98,9 @@ WatchShop mô phỏng quy trình bán đồng hồ trực tuyến:
 - Xem và mua hàng như khách thông thường, đặt hàng ngay tại `/user/dat-hang` mà không cần đăng nhập.
 - Tra cứu tình trạng đơn hàng bằng mã đơn + số điện thoại giao hàng tại `/tra-cuu-don-hang`.
 - Tra cứu thời hạn bảo hành 5 năm bằng số điện thoại mua hàng tại `/tra-cuu-bao-hanh`.
-- Đăng ký nhận thông báo khi sản phẩm hết hàng được nhập lại (ngay tại trang chi tiết sản phẩm).
+- Đăng ký nhận thông báo khi sản phẩm hết hàng được nhập lại (ngay tại trang chi tiết sản phẩm); nếu đăng ký bằng email, hệ thống tự gởi email ngay khi phiếu nhập làm sản phẩm có hàng trở lại.
 - Xem trang chính sách giao hàng, đổi trả và bảo hành tại `/chinh-sach`.
+- Trang liên hệ `/lien-he` hiển thị kênh Zalo, Facebook và Gmail của chủ shop (cấu hình qua `CONTACT_*` trong `.env`).
 
 ### Dành cho nhân viên
 
@@ -350,7 +351,7 @@ Các lệnh tải dữ liệu bên ngoài cần kết nối mạng. Hãy kiểm 
 
 ## Kiểm thử và định dạng mã nguồn
 
-Bộ kiểm thử tự động hiện có **108 test** (PHPUnit, chạy trên SQLite in-memory), bao phủ luồng đặt hàng của khách có tài khoản và khách vãng lai, xác nhận thanh toán chuyển khoản 2 phía (khách báo chuyển khoản — admin đối soát), đăng nhập bằng số điện thoại và bằng Google, khôi phục mật khẩu qua email, email xác nhận đơn hàng, phân quyền nhân viên/admin, voucher theo đối tượng, đổi/trả, nhập kho và thông báo hàng về.
+Bộ kiểm thử tự động hiện có **114 test** (PHPUnit, chạy trên SQLite in-memory), bao phủ luồng đặt hàng của khách có tài khoản và khách vãng lai, xác nhận thanh toán chuyển khoản 2 phía (khách báo chuyển khoản — admin đối soát), đăng nhập bằng số điện thoại và bằng Google, khôi phục mật khẩu qua email, email xác nhận đơn hàng, phân quyền nhân viên/admin, voucher theo đối tượng, đổi/trả, nhập kho, thông báo hàng về qua email, sắp xếp sản phẩm theo giá và trang liên hệ.
 
 Chạy toàn bộ test:
 

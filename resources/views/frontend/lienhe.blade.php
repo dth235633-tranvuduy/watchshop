@@ -3,6 +3,14 @@
 @section('title', 'Liên Hệ - Watch Shop')
 
 @section('content')
+    @php
+        $contactEmail = config('contact.email');
+        $contactHotline = config('contact.hotline');
+        $zaloSo = trim((string) config('contact.zalo'));
+        $zaloDigits = preg_replace('/\D+/', '', $zaloSo);
+        $zaloLink = $zaloDigits !== '' ? 'https://zalo.me/'.$zaloDigits : null;
+        $facebookLink = trim((string) config('contact.facebook')) ?: null;
+    @endphp
     <div class="container py-4">
         <div class="d-flex justify-content-between align-items-center mb-4">
             <h2><i class="fas fa-envelope me-2"></i>Liên Hệ</h2>
@@ -15,50 +23,59 @@
                 <div class="card shadow-sm h-100">
                     <div class="card-body">
                         <h5 class="card-title"><i class="fas fa-info-circle me-2 text-info"></i>Thông tin liên hệ</h5>
-                        <ul class="list-unstyled mb-4">
+                        <ul class="list-unstyled mb-0">
                             <li class="mb-3"><i class="fas fa-map-marker-alt me-2 text-info"></i> <strong>Địa chỉ:</strong> 123 Đường Đồng Hồ, Quận 1, TP. Hồ Chí Minh</li>
-                            <li class="mb-3"><i class="fas fa-phone me-2 text-info"></i> <strong>Hotline:</strong> 0909.123.456</li>
-                            <li class="mb-3"><i class="fas fa-envelope me-2 text-info"></i> <strong>Email:</strong> support@watchshop.com</li>
-                            <li class="mb-3"><i class="fas fa-clock me-2 text-info"></i> <strong>Giờ làm việc:</strong> 8:00 - 21:00 (Thứ 2 - Chủ Nhật)</li>
+                            <li class="mb-3"><i class="fas fa-phone me-2 text-info"></i> <strong>Hotline:</strong> {{ $contactHotline }}</li>
+                            <li class="mb-3"><i class="fas fa-envelope me-2 text-info"></i> <strong>Email:</strong> <a href="mailto:{{ $contactEmail }}">{{ $contactEmail }}</a></li>
+                            <li><i class="fas fa-clock me-2 text-info"></i> <strong>Giờ làm việc:</strong> 8:00 - 21:00 (Thứ 2 - Chủ Nhật)</li>
                         </ul>
-                        <div class="d-flex gap-2">
-                            <a href="#" class="btn btn-outline-info btn-sm"><i class="fab fa-facebook-f"></i></a>
-                            <a href="#" class="btn btn-outline-info btn-sm"><i class="fab fa-instagram"></i></a>
-                            <a href="#" class="btn btn-outline-info btn-sm"><i class="fab fa-tiktok"></i></a>
-                        </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Form liên hệ -->
+            <!-- Kênh liên hệ của chủ shop -->
             <div class="col-lg-8">
                 <div class="card shadow-sm h-100">
                     <div class="card-body">
-                        <h5 class="card-title mb-4">Gửi tin nhắn cho chúng tôi</h5>
-                        <form method="POST" action="#">
-                            @csrf
-                            <div class="row g-3">
-                                <div class="col-md-6">
-                                    <label class="form-label">Họ và tên</label>
-                                    <input type="text" name="hoten" class="form-control" placeholder="Nhập họ và tên" required>
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label">Email</label>
-                                    <input type="email" name="email" class="form-control" placeholder="Nhập email" required>
-                                </div>
-                                <div class="col-12">
-                                    <label class="form-label">Tiêu đề</label>
-                                    <input type="text" name="tieude" class="form-control" placeholder="Nhập tiêu đề tin nhắn" required>
-                                </div>
-                                <div class="col-12">
-                                    <label class="form-label">Nội dung tin nhắn</label>
-                                    <textarea name="noidung" class="form-control" rows="5" placeholder="Nhập nội dung..." required></textarea>
-                                </div>
-                                <div class="col-12">
-                                    <button type="submit" class="btn btn-warning px-4"><i class="fas fa-paper-plane me-1"></i>Gửi tin nhắn</button>
+                        <h5 class="card-title mb-2">Liên hệ nhanh với chủ shop</h5>
+                        <p class="text-muted mb-4">Chọn kênh tiện nhất cho bạn — shop phản hồi trong giờ làm việc 8:00 - 21:00 hằng ngày.</p>
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <div class="border rounded p-3 h-100 text-center">
+                                    <div class="fs-2 mb-2" style="color:#0068ff;"><i class="fas fa-comments"></i></div>
+                                    <h6 class="fw-bold">Chat Zalo</h6>
+                                    @if($zaloLink)
+                                        <p class="small text-muted mb-3">{{ $zaloSo }}</p>
+                                        <a href="{{ $zaloLink }}" target="_blank" rel="noopener" class="btn btn-sm text-white" style="background:#0068ff;">Nhắn Zalo ngay</a>
+                                    @else
+                                        <p class="small text-muted mb-3">Đang cập nhật số Zalo</p>
+                                        <button type="button" class="btn btn-sm btn-outline-secondary" disabled>Chưa khả dụng</button>
+                                    @endif
                                 </div>
                             </div>
-                        </form>
+                            <div class="col-md-4">
+                                <div class="border rounded p-3 h-100 text-center">
+                                    <div class="fs-2 mb-2" style="color:#1877f2;"><i class="fab fa-facebook-f"></i></div>
+                                    <h6 class="fw-bold">Facebook</h6>
+                                    @if($facebookLink)
+                                        <p class="small text-muted mb-3">Trang Facebook của shop</p>
+                                        <a href="{{ $facebookLink }}" target="_blank" rel="noopener" class="btn btn-sm text-white" style="background:#1877f2;">Mở Facebook</a>
+                                    @else
+                                        <p class="small text-muted mb-3">Đang cập nhật trang Facebook</p>
+                                        <button type="button" class="btn btn-sm btn-outline-secondary" disabled>Chưa khả dụng</button>
+                                    @endif
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="border rounded p-3 h-100 text-center">
+                                    <div class="fs-2 mb-2" style="color:#d93025;"><i class="fas fa-envelope"></i></div>
+                                    <h6 class="fw-bold">Gmail</h6>
+                                    <p class="small text-muted mb-3" style="word-break:break-all;">{{ $contactEmail }}</p>
+                                    <a href="mailto:{{ $contactEmail }}" class="btn btn-sm text-white" style="background:#d93025;">Gửi email</a>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="small text-muted mt-4 mb-0">Ngoài giờ làm việc, bạn cứ để lại tin nhắn Zalo hoặc email — shop sẽ trả lời ngay khi mở cửa. Cần kiểm tra đơn đã đặt, dùng trang <a href="{{ route('frontend.tracuu.donhang') }}">Tra cứu đơn hàng</a>.</p>
                     </div>
                 </div>
             </div>

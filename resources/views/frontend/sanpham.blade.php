@@ -54,11 +54,19 @@
             <div class="col-md-2">
                 <button class="btn btn-gold btn-sm w-100" type="submit"><i class="fas fa-filter me-1"></i>Lọc</button>
             </div>
-            <div class="col-12">
+            <div class="col-md-9">
                 <div class="input-group input-group-sm">
                     <input type="search" name="search" value="{{ $search }}" class="form-control" placeholder="Tìm theo tên hoặc mô tả sản phẩm...">
                     <button class="btn btn-outline-gold" type="submit"><i class="fas fa-search"></i></button>
                 </div>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">Sắp xếp</label>
+                <select class="form-select form-select-sm" name="sapxep" onchange="this.form.submit()">
+                    <option value="moi_nhat" @selected(($sapXep ?? 'moi_nhat') === 'moi_nhat')>Mới nhất</option>
+                    <option value="gia_thap" @selected(($sapXep ?? '') === 'gia_thap')>Giá: thấp đến cao</option>
+                    <option value="gia_cao" @selected(($sapXep ?? '') === 'gia_cao')>Giá: cao đến thấp</option>
+                </select>
             </div>
         </form>
     </div>
