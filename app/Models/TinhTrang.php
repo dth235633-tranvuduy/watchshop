@@ -11,6 +11,9 @@ class TinhTrang extends Model
 
     protected $fillable = ['tinhtrang'];
 
+    /**
+     * Quan hệ: tình trạng có nhiều đơn hàng.
+     */
     public function DonHang(): HasMany
     {
         return $this->hasMany(DonHang::class, 'tinhtrang_id');

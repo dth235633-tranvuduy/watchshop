@@ -14,6 +14,9 @@ class SanPhamExport implements FromQuery, ShouldAutoSize, WithHeadings
     /** @var array<int, string>|null Nhà cung cấp của phiếu nhập gần nhất, theo id sản phẩm. */
     private ?array $nhaCungCapTheoSanPham = null;
 
+    /**
+     * Tiêu đề các cột của file Excel sản phẩm.
+     */
     public function headings(): array
     {
         return [
@@ -33,11 +36,17 @@ class SanPhamExport implements FromQuery, ShouldAutoSize, WithHeadings
         ];
     }
 
+    /**
+     * Truy vấn dữ liệu sản phẩm để xuất ra file Excel.
+     */
     public function query(): EloquentBuilder
     {
         return SanPham::query()->with('LoaiSanPham', 'HangSanXuat')->orderBy('tensanpham');
     }
 
+    /**
+     * Ánh xạ một bản ghi sản phẩm thành một hàng trong file Excel.
+     */
     public function map($row): array
     {
         static $stt = 0;

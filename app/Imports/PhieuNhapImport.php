@@ -12,6 +12,9 @@ class PhieuNhapImport implements ToArray, WithHeadingRow
 
     public array $errors = [];
 
+    /**
+     * Đọc toàn bộ các dòng của file Excel nhập kho, chuẩn hóa tên cột (chấp nhận nhiều cách đặt tên cột) và gom lỗi theo từng dòng để hiển thị ở trang xem trước.
+     */
     public function array(array $rows): void
     {
         foreach ($rows as $index => $row) {

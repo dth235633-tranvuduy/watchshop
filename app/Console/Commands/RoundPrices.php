@@ -11,6 +11,9 @@ class RoundPrices extends Command
 
     protected $description = 'Làm tròn giá bán sản phẩm về nghìn đồng chẵn (ví dụ 900.311 đ -> 900.000 đ)';
 
+    /**
+     * Làm tròn giá bán của mọi sản phẩm về bội số 1.000đ gần nhất.
+     */
     public function handle(): int
     {
         $daSua = 0;

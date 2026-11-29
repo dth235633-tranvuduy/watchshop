@@ -16,6 +16,9 @@ class ImportProductImages extends Command
 
     protected $description = 'Gán ảnh cho các sản phẩm đang thiếu ảnh, dựa trên tên file trùng với slug sản phẩm';
 
+    /**
+     * Lệnh tiện ích một lần: gán các ảnh đã tải vào sản phẩm mẫu khi dựng dữ liệu demo.
+     */
     public function handle(): int
     {
         $disk = Storage::disk('private');

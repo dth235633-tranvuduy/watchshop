@@ -9,6 +9,9 @@ use Symfony\Component\HttpFoundation\Response;
 
 class ActiveUserMiddleware
 {
+    /**
+     * Chặn tài khoản đã bị khóa (is_active = false): đăng xuất ngay và thông báo rõ lý do.
+     */
     public function handle(Request $request, Closure $next): Response
     {
         $user = $request->user();

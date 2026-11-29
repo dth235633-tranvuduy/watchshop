@@ -9,6 +9,9 @@ use Illuminate\View\View;
 
 class AdminBannerController extends Controller
 {
+    /**
+     * Trang danh sách banner ở khu vực quản trị.
+     */
     public function index(): View
     {
         $banners = Banner::orderBy('thu_tu')->latest()->paginate(15);
@@ -16,11 +19,17 @@ class AdminBannerController extends Controller
         return view('admin.banner.index', compact('banners'));
     }
 
+    /**
+     * Trang thêm mới banner.
+     */
     public function create(): View
     {
         return view('admin.banner.form', ['banner' => new Banner]);
     }
 
+    /**
+     * Xử lý thêm mới banner.
+     */
     public function store(Request $request)
     {
         Banner::create($this->validated($request));
@@ -28,11 +37,17 @@ class AdminBannerController extends Controller
         return redirect()->route('admin.banner.danhsach')->with('success', 'Đã thêm banner.');
     }
 
+    /**
+     * Trang chỉnh sửa banner.
+     */
     public function edit(Banner $banner): View
     {
         return view('admin.banner.form', compact('banner'));
     }
 
+    /**
+     * Xử lý cập nhật banner.
+     */
     public function update(Request $request, Banner $banner)
     {
         $banner->update($this->validated($request, $banner));
@@ -40,6 +55,9 @@ class AdminBannerController extends Controller
         return redirect()->route('admin.banner.danhsach')->with('success', 'Đã cập nhật banner.');
     }
 
+    /**
+     * Xóa banner và xóa luôn file ảnh của banner trên đĩa private.
+     */
     public function destroy(Banner $banner)
     {
         if ($banner->hinh_anh && ! str_starts_with($banner->hinh_anh, 'http')) {
@@ -51,6 +69,9 @@ class AdminBannerController extends Controller
         return back()->with('success', 'Đã xóa banner.');
     }
 
+    /**
+     * Bật hoặc tắt hiển thị của một banner.
+     */
     public function toggle(Banner $banner)
     {
         $banner->update(['trang_thai' => ! $banner->trang_thai]);

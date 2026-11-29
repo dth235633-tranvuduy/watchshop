@@ -42,11 +42,17 @@ class User extends Authenticatable
         $this->notify(new CustomResetPasswordNotification($token));
     }
 
+    /**
+     * Quan hệ: người dùng có nhiều đơn hàng.
+     */
     public function DonHang(): HasMany
     {
         return $this->hasMany(DonHang::class, 'user_id');
     }
 
+    /**
+     * Quan hệ: người dùng có nhiều đánh giá.
+     */
     public function DanhGia(): HasMany
     {
         return $this->hasMany(DanhGia::class, 'user_id');
@@ -55,6 +61,9 @@ class User extends Authenticatable
 
 class CustomResetPasswordNotification extends ResetPassword
 {
+    /**
+     * Soạn nội dung email đặt lại mật khẩu bằng tiếng Việt (dùng bởi CustomResetPasswordNotification trong cùng file).
+     */
     public function toMail($notifiable)
     {
         return (new MailMessage)

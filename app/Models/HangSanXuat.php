@@ -11,6 +11,9 @@ class HangSanXuat extends Model
 
     protected $fillable = ['tenhang', 'tenhang_slug', 'hinhanh'];
 
+    /**
+     * Quan hệ: thương hiệu có nhiều sản phẩm.
+     */
     public function SanPham(): HasMany
     {
         return $this->hasMany(SanPham::class, 'hangsanxuat_id');

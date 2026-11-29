@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Exports\HangSanXuatExport;
 use App\Imports\HangSanXuatImport;
 use App\Models\HangSanXuat;
+use App\Models\SanPham;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Maatwebsite\Excel\Facades\Excel;
@@ -12,6 +13,9 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class HangSanXuatController extends Controller
 {
+    /**
+     * Trang danh sách thương hiệu ở khu vực quản trị.
+     */
     public function getDanhSach()
     {
         $hangsanxuat = HangSanXuat::all();
@@ -19,11 +23,17 @@ class HangSanXuatController extends Controller
         return view('admin.hangsanxuat.danhsach', compact('hangsanxuat'));
     }
 
+    /**
+     * Trang thêm mới thương hiệu.
+     */
     public function getThem()
     {
         return view('admin.hangsanxuat.them');
     }
 
+    /**
+     * Xử lý thêm mới thương hiệu.
+     */
     public function postThem(Request $request)
     {
         $request->validate([
@@ -45,6 +55,9 @@ class HangSanXuatController extends Controller
         return redirect()->route('admin.hangsanxuat.danhsach')->with('success', 'Thêm thương hiệu thành công.');
     }
 
+    /**
+     * Trang chỉnh sửa thương hiệu.
+     */
     public function getSua(int $id)
     {
         $hangsanxuat = HangSanXuat::findOrFail($id);
@@ -52,6 +65,9 @@ class HangSanXuatController extends Controller
         return view('admin.hangsanxuat.sua', compact('hangsanxuat'));
     }
 
+    /**
+     * Xử lý cập nhật thương hiệu.
+     */
     public function postSua(Request $request, int $id)
     {
         $hangsanxuat = HangSanXuat::findOrFail($id);
@@ -73,14 +89,26 @@ class HangSanXuatController extends Controller
         return redirect()->route('admin.hangsanxuat.danhsach')->with('success', 'Cập nhật thương hiệu thành công.');
     }
 
+    /**
+     * Xóa thương hiệu.
+     */
     public function getXoa(int $id)
     {
         $hangsanxuat = HangSanXuat::findOrFail($id);
+
+        if (SanPham::where('hangsanxuat_id', $id)->exists()) {
+            return redirect()->route('admin.hangsanxuat.danhsach')
+                ->with('error', 'Không thể xóa thương hiệu đang có sản phẩm thuộc về. Hãy chuyển sản phẩm sang thương hiệu khác trước.');
+        }
+
         $hangsanxuat->delete();
 
         return redirect()->route('admin.hangsanxuat.danhsach')->with('success', 'Xóa hãng sản xuất thành công.');
     }
 
+    /**
+     * Tải file Excel thương hiệu lên và đọc dữ liệu vào trang xem trước — chưa lưu vào cơ sở dữ liệu.
+     */
     public function postNhap(Request $request)
     {
         $request->validate([
@@ -108,6 +136,9 @@ class HangSanXuatController extends Controller
         return redirect()->route('admin.hangsanxuat.nhap.xemtruoc');
     }
 
+    /**
+     * Trang xem trước dữ liệu Excel thương hiệu: hiển thị mọi dòng để chỉnh sửa trước khi lưu.
+     */
     public function getNhapXemTruoc()
     {
         $rows = session('nhap_excel_hangsanxuat');
@@ -130,6 +161,9 @@ class HangSanXuatController extends Controller
         ]);
     }
 
+    /**
+     * Xác nhận nhập Excel thương hiệu: lưu các dòng ở trang xem trước vào cơ sở dữ liệu.
+     */
     public function postNhapXacNhan(Request $request)
     {
         if (empty(session('nhap_excel_hangsanxuat'))) {
@@ -160,6 +194,9 @@ class HangSanXuatController extends Controller
             ->with($daNhap > 0 ? 'success' : 'error', $message);
     }
 
+    /**
+     * Hủy phiên nhập Excel thương hiệu đang chờ (xóa dữ liệu tạm trong session).
+     */
     public function getNhapHuy()
     {
         session()->forget('nhap_excel_hangsanxuat');
@@ -167,6 +204,9 @@ class HangSanXuatController extends Controller
         return redirect()->route('admin.hangsanxuat.danhsach')->with('success', 'Đã hủy nhập Excel.');
     }
 
+    /**
+     * Xuất danh sách thương hiệu ra file Excel.
+     */
     public function getXuat(): BinaryFileResponse
     {
         return Excel::download(new HangSanXuatExport, 'danh-sach-hang-san-xuat.xlsx');

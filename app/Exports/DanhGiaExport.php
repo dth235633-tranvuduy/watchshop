@@ -10,6 +10,9 @@ use Maatwebsite\Excel\Concerns\WithHeadings;
 
 class DanhGiaExport implements FromQuery, ShouldAutoSize, WithHeadings
 {
+    /**
+     * Tiêu đề các cột của file Excel đánh giá.
+     */
     public function headings(): array
     {
         return [
@@ -24,11 +27,17 @@ class DanhGiaExport implements FromQuery, ShouldAutoSize, WithHeadings
         ];
     }
 
+    /**
+     * Truy vấn dữ liệu đánh giá để xuất ra file Excel.
+     */
     public function query(): Builder
     {
         return DanhGia::query()->with(['SanPham', 'User'])->latest('id');
     }
 
+    /**
+     * Ánh xạ một bản ghi đánh giá thành một hàng trong file Excel.
+     */
     public function map($row): array
     {
         static $stt = 0;

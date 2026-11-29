@@ -17,8 +17,14 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class AdminInventoryController extends Controller
 {
+    /**
+     * Tiêm StockReceiptService — nơi tập trung toàn bộ logic nhập kho.
+     */
     public function __construct(private readonly StockReceiptService $stockReceipts) {}
 
+    /**
+     * Trang quản lý kho: danh sách phiếu nhập, sản phẩm sắp hết hàng (tồn dưới 3) và khách đăng ký thông báo khi có hàng.
+     */
     public function index(): View
     {
         $receipts = PhieuNhap::with(['NhaCungCap', 'User', 'ChiTiet.SanPham'])->latest('ngaynhap')->paginate(15);
@@ -31,6 +37,9 @@ class AdminInventoryController extends Controller
         return view('admin.kho.index', compact('receipts', 'lowStock', 'dangKyHangVe'));
     }
 
+    /**
+     * Trang tạo phiếu nhập kho thủ công (có mục thêm nhanh các sản phẩm sắp hết hàng).
+     */
     public function create(Request $request): View
     {
         $suppliers = NhaCungCap::where('trangthai', true)->orderBy('tennhacungcap')->get();
@@ -48,6 +57,9 @@ class AdminInventoryController extends Controller
         return view('admin.kho.create', compact('suppliers', 'products', 'selectedProducts'));
     }
 
+    /**
+     * Lưu phiếu nhập kho thủ công qua StockReceiptService::receive(): tồn kho tăng và giá bán được tính lại (giá nhập × 1,15) trong cùng một transaction.
+     */
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -81,6 +93,9 @@ class AdminInventoryController extends Controller
         return redirect()->route('admin.kho.danhsach')->with('success', 'Đã nhập kho và cập nhật tồn sản phẩm.');
     }
 
+    /**
+     * Thêm nhanh một nhà cung cấp ngay trong trang nhập kho.
+     */
     public function storeSupplier(Request $request)
     {
         $validated = $request->validate([
@@ -95,6 +110,9 @@ class AdminInventoryController extends Controller
         return back()->with('success', 'Đã thêm nhà cung cấp.');
     }
 
+    /**
+     * Tải file Excel nhập kho lên và đọc dữ liệu vào trang xem trước (chưa lưu).
+     */
     public function postNhapExcel(Request $request): RedirectResponse
     {
         $request->validate([
@@ -134,6 +152,9 @@ class AdminInventoryController extends Controller
         return redirect()->route('admin.kho.nhap-excel-preview');
     }
 
+    /**
+     * Trang xem trước dữ liệu Excel nhập kho: chỉnh sửa số lượng và đơn giá từng dòng, xem tổng tiền trực tiếp trước khi xác nhận.
+     */
     public function getNhapExcelPreview()
     {
         $data = session('kho_nhap_excel');
@@ -148,6 +169,9 @@ class AdminInventoryController extends Controller
         return view('admin.kho.nhap-excel-preview', compact('data', 'suppliers', 'selectedSupplier'));
     }
 
+    /**
+     * Xác nhận nhập kho từ dữ liệu đã xem trước, qua StockReceiptService::receive().
+     */
     public function postXacNhanNhap(Request $request): RedirectResponse
     {
         $data = session('kho_nhap_excel');
@@ -195,11 +219,17 @@ class AdminInventoryController extends Controller
         return redirect()->route('admin.kho.danhsach')->with('success', 'Đã nhập kho từ file Excel và cập nhật tồn sản phẩm.');
     }
 
+    /**
+     * Xuất danh sách phiếu nhập kho ra file Excel.
+     */
     public function getXuat(): BinaryFileResponse
     {
         return Excel::download(new PhieuNhapExport, 'danh-sach-phieu-nhap.xlsx');
     }
 
+    /**
+     * Hủy phiên nhập Excel kho đang chờ (xóa dữ liệu tạm trong session).
+     */
     public function huyNhapExcel(): RedirectResponse
     {
         session()->forget('kho_nhap_excel');

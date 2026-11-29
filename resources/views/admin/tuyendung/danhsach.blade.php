@@ -35,13 +35,20 @@
                         <td class="ps-4">
                             <div class="fw-semibold">{{ $don->hoten }}</div>
                             <div class="small text-muted">{{ $don->email }}</div>
+                            @if($don->ghichu)
+                                <div class="small text-muted fst-italic">"{{ $don->ghichu }}"</div>
+                            @endif
                         </td>
                         <td>{{ $don->vitri }}</td>
                         <td class="small text-muted">{{ $don->created_at->format('d/m/Y') }}</td>
                         <td>
-                            <a href="{{ route('admin.tuyendung.cv', $don->id) }}" target="_blank" rel="noopener" class="small text-decoration-none" style="color:#c9a227;">
-                                <i class="fas fa-file-pdf me-1"></i>Xem CV
-                            </a>
+                            @if($don->cv_path)
+                                <a href="{{ route('admin.tuyendung.cv', $don->id) }}" target="_blank" rel="noopener" class="small text-decoration-none" style="color:#c9a227;">
+                                    <i class="fas fa-file-pdf me-1"></i>Xem CV
+                                </a>
+                            @else
+                                <span class="small text-muted">Không có CV</span>
+                            @endif
                         </td>
                         <td class="text-end pe-4">
                             <form method="POST" action="{{ route('admin.tuyendung.capnhat', $don->id) }}" class="d-inline">

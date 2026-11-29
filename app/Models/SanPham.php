@@ -39,16 +39,25 @@ class SanPham extends Model
         ];
     }
 
+    /**
+     * Quan hệ: sản phẩm thuộc về một loại sản phẩm.
+     */
     public function LoaiSanPham(): BelongsTo
     {
         return $this->belongsTo(LoaiSanPham::class, 'loaisanpham_id');
     }
 
+    /**
+     * Quan hệ: sản phẩm thuộc về một thương hiệu.
+     */
     public function HangSanXuat(): BelongsTo
     {
         return $this->belongsTo(HangSanXuat::class, 'hangsanxuat_id');
     }
 
+    /**
+     * Quan hệ: sản phẩm có nhiều dòng chi tiết đơn hàng.
+     */
     public function DonHang_ChiTiet(): HasMany
     {
         return $this->hasMany(DonHang_ChiTiet::class, 'sanpham_id');

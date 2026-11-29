@@ -11,11 +11,17 @@ class TraCuuController extends Controller
     /** Số năm bảo hành chính hãng tính từ ngày giao hàng. */
     public const SO_NAM_BAO_HANH = 5;
 
+    /**
+     * Trang tra cứu đơn hàng cho khách vãng lai (nhập mã đơn và số điện thoại giao hàng).
+     */
     public function getDonHang(): View
     {
         return view('frontend.tracuu_donhang', ['donhang' => null, 'daTraCuu' => false]);
     }
 
+    /**
+     * Xử lý tra cứu đơn hàng cho khách vãng lai bằng mã đơn và số điện thoại giao hàng; đơn chuyển khoản chưa thanh toán được hiển thị kèm mã VietQR.
+     */
     public function postDonHang(Request $request): View
     {
         $validated = $request->validate([
@@ -37,11 +43,17 @@ class TraCuuController extends Controller
         ]);
     }
 
+    /**
+     * Trang tra cứu bảo hành bằng số điện thoại.
+     */
     public function getBaoHanh(): View
     {
         return view('frontend.tracuu_baohanh', ['ketQua' => null, 'daTraCuu' => false]);
     }
 
+    /**
+     * Xử lý tra cứu bảo hành: liệt kê các sản phẩm đã giao theo số điện thoại, bảo hành 5 năm kể từ ngày giao hàng.
+     */
     public function postBaoHanh(Request $request): View
     {
         $validated = $request->validate([

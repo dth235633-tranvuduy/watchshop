@@ -6,7 +6,6 @@ use App\Imports\DonHangImport;
 use App\Models\DonHang;
 use App\Models\DonHang_ChiTiet;
 use App\Models\TinhTrang;
-use App\Models\Voucher;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -21,6 +20,9 @@ use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 class DonHangController extends Controller
 {
+    /**
+     * Trang danh sách đơn hàng ở khu vực quản trị.
+     */
     public function getDanhSach(Request $request)
     {
         $this->ensureDefaultStatuses();
@@ -37,17 +39,9 @@ class DonHangController extends Controller
         return view('admin.donhang.danhsach', compact('donhang', 'tinhtrang', 'filters'));
     }
 
-    public function getThem()
-    {
-        abort(404);
-    }
-
-    public function postThem(Request $request)
-    {
-        // TODO: Xử lý thêm đơn hàng
-        return redirect()->route('admin.donhang.danhsach');
-    }
-
+    /**
+     * Trang chỉnh sửa đơn hàng.
+     */
     public function getSua(int $id)
     {
         $relations = ['User', 'TinhTrang', 'DonHang_ChiTiet.SanPham'];
@@ -61,6 +55,9 @@ class DonHangController extends Controller
         return view('admin.donhang.sua', compact('donhang', 'tinhtrang'));
     }
 
+    /**
+     * Cập nhật thông tin người nhận của đơn hàng (họ tên, điện thoại, địa chỉ, ghi chú).
+     */
     public function postSua(Request $request, int $id)
     {
         $donhang = DonHang::findOrFail($id);
@@ -81,6 +78,9 @@ class DonHangController extends Controller
         return redirect()->route('admin.donhang.danhsach')->with('success', 'Cập nhật đơn hàng thành công.');
     }
 
+    /**
+     * Đổi trạng thái đơn hàng kèm hệ quả kho và thanh toán: sang "Đã hủy" thì hoàn kho và trả lượt voucher (chặn nếu đơn đã thanh toán), rời "Đã hủy" thì trừ kho lại (chặn nếu thiếu hàng), đơn COD sang "Đã giao" thì ghi nhận đã thanh toán.
+     */
     public function updateStatus(Request $request, int $id)
     {
         $validated = $request->validate([
@@ -229,6 +229,9 @@ class DonHangController extends Controller
         return $query;
     }
 
+    /**
+     * Trang in hóa đơn bán hàng của một đơn (bản in tông đen — vàng, giá đã gồm VAT).
+     */
     public function getIn(int $id)
     {
         $donhang = DonHang::with(['User', 'TinhTrang', 'Voucher', 'DonHang_ChiTiet.SanPham'])
@@ -237,6 +240,9 @@ class DonHangController extends Controller
         return view('admin.donhang.in', compact('donhang'));
     }
 
+    /**
+     * Xuất danh sách đơn hàng ra file Excel.
+     */
     public function exportExcel(Request $request): StreamedResponse
     {
         $filters = $request->validate([
@@ -329,6 +335,9 @@ class DonHangController extends Controller
         ]);
     }
 
+    /**
+     * Xóa đơn hàng — chỉ xóa được đơn đã hủy, để không làm lệch kho và không mất lịch sử, yêu cầu đổi trả của đơn đang hoạt động.
+     */
     public function getXoa(int $id)
     {
         $donhang = DonHang::with('TinhTrang')->findOrFail($id);
@@ -349,6 +358,9 @@ class DonHangController extends Controller
         return redirect()->route('admin.donhang.danhsach')->with('success', 'Xóa đơn hàng thành công.');
     }
 
+    /**
+     * Tải file Excel đơn hàng lên và đọc dữ liệu vào trang xem trước — chưa lưu vào cơ sở dữ liệu.
+     */
     public function postNhap(Request $request): RedirectResponse
     {
         $request->validate([
@@ -376,6 +388,9 @@ class DonHangController extends Controller
         return redirect()->route('admin.donhang.nhap.xemtruoc');
     }
 
+    /**
+     * Trang xem trước dữ liệu Excel đơn hàng: hiển thị mọi dòng để chỉnh sửa trước khi lưu.
+     */
     public function getNhapXemTruoc()
     {
         $rows = session('nhap_excel_donhang');
@@ -405,6 +420,9 @@ class DonHangController extends Controller
         ]);
     }
 
+    /**
+     * Xác nhận nhập Excel đơn hàng: lưu các dòng ở trang xem trước vào cơ sở dữ liệu.
+     */
     public function postNhapXacNhan(Request $request): RedirectResponse
     {
         if (empty(session('nhap_excel_donhang'))) {
@@ -435,6 +453,9 @@ class DonHangController extends Controller
             ->with($daNhap > 0 ? 'success' : 'error', $message);
     }
 
+    /**
+     * Hủy phiên nhập Excel đơn hàng đang chờ (xóa dữ liệu tạm trong session).
+     */
     public function getNhapHuy(): RedirectResponse
     {
         session()->forget('nhap_excel_donhang');

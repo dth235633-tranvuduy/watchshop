@@ -10,6 +10,9 @@ use Maatwebsite\Excel\Concerns\WithHeadings;
 
 class TuyenDungExport implements FromQuery, ShouldAutoSize, WithHeadings
 {
+    /**
+     * Tiêu đề các cột của file Excel đơn ứng tuyển.
+     */
     public function headings(): array
     {
         return [
@@ -23,11 +26,17 @@ class TuyenDungExport implements FromQuery, ShouldAutoSize, WithHeadings
         ];
     }
 
+    /**
+     * Truy vấn dữ liệu đơn ứng tuyển để xuất ra file Excel.
+     */
     public function query(): Builder
     {
         return DonUngTuyen::query()->latest('id');
     }
 
+    /**
+     * Ánh xạ một bản ghi đơn ứng tuyển thành một hàng trong file Excel.
+     */
     public function map($row): array
     {
         static $stt = 0;

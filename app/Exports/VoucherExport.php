@@ -10,6 +10,9 @@ use Maatwebsite\Excel\Concerns\WithHeadings;
 
 class VoucherExport implements FromQuery, ShouldAutoSize, WithHeadings
 {
+    /**
+     * Tiêu đề các cột của file Excel voucher.
+     */
     public function headings(): array
     {
         return [
@@ -27,11 +30,17 @@ class VoucherExport implements FromQuery, ShouldAutoSize, WithHeadings
         ];
     }
 
+    /**
+     * Truy vấn dữ liệu voucher để xuất ra file Excel.
+     */
     public function query(): Builder
     {
         return Voucher::query()->latest('id');
     }
 
+    /**
+     * Ánh xạ một bản ghi voucher thành một hàng trong file Excel.
+     */
     public function map($row): array
     {
         static $stt = 0;

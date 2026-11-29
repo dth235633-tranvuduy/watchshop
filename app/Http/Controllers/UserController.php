@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Exports\NguoiDungExport;
+use App\Models\PhieuNhap;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -12,6 +13,9 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class UserController extends Controller
 {
+    /**
+     * Trang danh sách tài khoản người dùng ở khu vực quản trị.
+     */
     public function getDanhSach()
     {
         $users = User::all();
@@ -19,11 +23,17 @@ class UserController extends Controller
         return view('admin.user.danhsach', compact('users'));
     }
 
+    /**
+     * Trang thêm mới tài khoản người dùng.
+     */
     public function getThem()
     {
         return view('admin.user.them');
     }
 
+    /**
+     * Xử lý thêm mới tài khoản người dùng.
+     */
     public function postThem(Request $request)
     {
         $request->validate([
@@ -50,6 +60,9 @@ class UserController extends Controller
         return redirect()->route('admin.nguoidung.danhsach')->with('success', 'Thêm tài khoản thành công.');
     }
 
+    /**
+     * Trang chỉnh sửa tài khoản người dùng.
+     */
     public function getSua(int $id)
     {
         $user = User::findOrFail($id);
@@ -57,6 +70,9 @@ class UserController extends Controller
         return view('admin.user.sua', compact('user'));
     }
 
+    /**
+     * Xử lý cập nhật tài khoản người dùng.
+     */
     public function postSua(Request $request, int $id)
     {
         $user = User::findOrFail($id);
@@ -101,6 +117,9 @@ class UserController extends Controller
         return redirect()->route('admin.nguoidung.danhsach')->with('success', 'Cập nhật tài khoản thành công.');
     }
 
+    /**
+     * Xóa tài khoản — chặn tự xóa chính mình và chặn tài khoản đã đứng tên phiếu nhập kho.
+     */
     public function getXoa(int $id)
     {
         $user = User::findOrFail($id);
@@ -109,11 +128,20 @@ class UserController extends Controller
             return back()->with('error', 'Không thể xóa tài khoản đang đăng nhập.');
         }
 
+        // Tài khoản đã đứng tên phiếu nhập kho thì không xóa được (phiếu
+        // nhập cần giữ người tạo để đối chiếu) — hãy khóa tài khoản thay thế.
+        if (PhieuNhap::where('user_id', $id)->exists()) {
+            return back()->with('error', 'Không thể xóa tài khoản đã tạo phiếu nhập kho. Hãy khóa tài khoản này thay vì xóa.');
+        }
+
         $user->delete();
 
         return redirect()->route('admin.nguoidung.danhsach')->with('success', 'Xóa tài khoản thành công.');
     }
 
+    /**
+     * Khóa hoặc mở khóa một tài khoản người dùng.
+     */
     public function postTrangThai(Request $request, int $id)
     {
         $user = User::findOrFail($id);
@@ -134,6 +162,9 @@ class UserController extends Controller
         );
     }
 
+    /**
+     * Xuất danh sách tài khoản người dùng ra file Excel.
+     */
     public function getXuat(): BinaryFileResponse
     {
         return Excel::download(new NguoiDungExport, 'danh-sach-tai-khoan.xlsx');

@@ -15,11 +15,17 @@ use Laravel\Socialite\Facades\Socialite;
 
 class AuthController extends Controller
 {
+    /**
+     * Trang đăng nhập bằng email hoặc số điện thoại.
+     */
     public function showLogin()
     {
         return view('auth.login');
     }
 
+    /**
+     * Xử lý đăng nhập bằng email hoặc số điện thoại; chuyển hướng theo vai trò (admin/nhân viên vào khu vực quản trị, khách hàng về trang chủ).
+     */
     public function login(Request $request)
     {
         $request->validate([
@@ -63,11 +69,17 @@ class AuthController extends Controller
         return redirect()->intended(route($homeRoute));
     }
 
+    /**
+     * Trang đăng ký tài khoản.
+     */
     public function showRegister()
     {
         return view('auth.register');
     }
 
+    /**
+     * Xử lý đăng ký: email và số điện thoại phải duy nhất, số điện thoại đúng định dạng 10 số bắt đầu bằng 0; tài khoản mới luôn là khách hàng và được đăng nhập ngay.
+     */
     public function register(Request $request)
     {
         $request->merge([
@@ -102,13 +114,17 @@ class AuthController extends Controller
         return redirect()->route('user.home');
     }
 
-    // Chuyển tới màn hình Đăng nhập bằng Google
+    /**
+     * Chuyển hướng sang Google để đăng nhập bằng tài khoản Google (OAuth qua Socialite).
+     */
     public function getGoogleLogin()
     {
         return Socialite::driver('google')->redirect();
     }
 
-    // Xử lý phản hồi sau khi đăng nhập thành công ở Google
+    /**
+     * Nhận kết quả từ Google: tìm tài khoản theo google_id hoặc email (tự liên kết nếu trùng email), tạo tài khoản mới nếu chưa có, chặn tài khoản bị khóa, rồi chuyển hướng theo vai trò.
+     */
     public function getGoogleCallback(Request $request)
     {
         try {
@@ -160,11 +176,17 @@ class AuthController extends Controller
         return redirect()->intended(route($homeRoute));
     }
 
+    /**
+     * Trang quên mật khẩu (nhập email để nhận liên kết đặt lại mật khẩu).
+     */
     public function showForgotPassword()
     {
         return view('auth.forgot-password');
     }
 
+    /**
+     * Gửi email chứa liên kết đặt lại mật khẩu tới địa chỉ khách đã nhập.
+     */
     public function postForgotPassword(Request $request)
     {
         $request->validate([
@@ -178,6 +200,9 @@ class AuthController extends Controller
             : back()->withInput($request->only('email'))->withErrors(['email' => __($status)]);
     }
 
+    /**
+     * Trang đặt lại mật khẩu từ liên kết trong email.
+     */
     public function showResetPassword(Request $request, string $token)
     {
         return view('auth.reset-password', [
@@ -186,6 +211,9 @@ class AuthController extends Controller
         ]);
     }
 
+    /**
+     * Xử lý đặt lại mật khẩu bằng token trong email, sau đó chuyển về trang đăng nhập.
+     */
     public function postResetPassword(Request $request)
     {
         $request->validate([
@@ -209,6 +237,9 @@ class AuthController extends Controller
             : back()->withInput($request->only('email'))->withErrors(['email' => __($status)]);
     }
 
+    /**
+     * Đăng xuất khỏi tài khoản hiện tại.
+     */
     public function logout(Request $request)
     {
         ActivityLog::record($request->user(), 'logout', 'Đăng xuất', 'logout', $request->method(), $request->fullUrl(), $request->ip(), $request->userAgent());

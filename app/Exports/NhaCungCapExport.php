@@ -10,6 +10,9 @@ use Maatwebsite\Excel\Concerns\WithHeadings;
 
 class NhaCungCapExport implements FromQuery, ShouldAutoSize, WithHeadings
 {
+    /**
+     * Tiêu đề các cột của file Excel nhà cung cấp.
+     */
     public function headings(): array
     {
         return [
@@ -23,6 +26,9 @@ class NhaCungCapExport implements FromQuery, ShouldAutoSize, WithHeadings
         ];
     }
 
+    /**
+     * Truy vấn dữ liệu nhà cung cấp để xuất ra file Excel.
+     */
     public function query(): Builder
     {
         return NhaCungCap::query()->select(
@@ -36,6 +42,9 @@ class NhaCungCapExport implements FromQuery, ShouldAutoSize, WithHeadings
         )->orderBy('tennhacungcap');
     }
 
+    /**
+     * Ánh xạ một bản ghi nhà cung cấp thành một hàng trong file Excel.
+     */
     public function map($row): array
     {
         static $stt = 0;

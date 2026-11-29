@@ -11,6 +11,9 @@ use Maatwebsite\Excel\Concerns\WithMapping;
 
 class PhieuNhapExport implements FromQuery, ShouldAutoSize, WithHeadings, WithMapping
 {
+    /**
+     * Tiêu đề các cột của file Excel phiếu nhập kho.
+     */
     public function headings(): array
     {
         return [
@@ -23,11 +26,17 @@ class PhieuNhapExport implements FromQuery, ShouldAutoSize, WithHeadings, WithMa
         ];
     }
 
+    /**
+     * Truy vấn dữ liệu phiếu nhập kho để xuất ra file Excel.
+     */
     public function query(): Builder
     {
         return PhieuNhap::query()->with('NhaCungCap', 'User')->latest('ngaynhap');
     }
 
+    /**
+     * Ánh xạ một bản ghi phiếu nhập kho thành một hàng trong file Excel.
+     */
     public function map($row): array
     {
         return [

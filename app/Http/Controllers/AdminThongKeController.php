@@ -98,6 +98,9 @@ class AdminThongKeController extends Controller
         ]);
     }
 
+    /**
+     * Xuất thống kê doanh thu theo khoảng ngày đang lọc ra file Excel, gồm tiền bán, tiền nhập, VAT và doanh thu thực (5%).
+     */
     public function getXuat(Request $request): BinaryFileResponse
     {
         $tuNgay = $request->date('tu_ngay') ?? now()->startOfMonth();

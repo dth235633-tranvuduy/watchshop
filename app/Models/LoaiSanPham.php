@@ -11,6 +11,9 @@ class LoaiSanPham extends Model
 
     protected $fillable = ['tenloai', 'tenloai_slug'];
 
+    /**
+     * Quan hệ: loại sản phẩm có nhiều sản phẩm.
+     */
     public function SanPham(): HasMany
     {
         return $this->hasMany(SanPham::class, 'loaisanpham_id');

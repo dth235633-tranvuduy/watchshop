@@ -10,6 +10,9 @@ use Maatwebsite\Excel\Concerns\WithHeadings;
 
 class HangSanXuatExport implements FromQuery, ShouldAutoSize, WithHeadings
 {
+    /**
+     * Tiêu đề các cột của file Excel thương hiệu.
+     */
     public function headings(): array
     {
         return [
@@ -19,11 +22,17 @@ class HangSanXuatExport implements FromQuery, ShouldAutoSize, WithHeadings
         ];
     }
 
+    /**
+     * Truy vấn dữ liệu thương hiệu để xuất ra file Excel.
+     */
     public function query(): Builder
     {
         return HangSanXuat::query()->orderBy('tenhang');
     }
 
+    /**
+     * Ánh xạ một bản ghi thương hiệu thành một hàng trong file Excel.
+     */
     public function map($row): array
     {
         static $stt = 0;

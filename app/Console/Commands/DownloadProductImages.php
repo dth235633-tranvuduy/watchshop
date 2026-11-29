@@ -14,6 +14,9 @@ class DownloadProductImages extends Command
 
     protected $description = 'Tải toàn bộ ảnh sản phẩm từ URL bên ngoài về storage/app/private và cập nhật đường dẫn nội bộ';
 
+    /**
+     * Lệnh tiện ích một lần: tải ảnh sản phẩm mẫu về thư mục ảnh để dựng dữ liệu demo.
+     */
     public function handle(): int
     {
         $disk = Storage::disk('private');

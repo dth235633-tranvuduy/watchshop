@@ -16,6 +16,9 @@ class NhaCungCap extends Model
         return ['trangthai' => 'boolean'];
     }
 
+    /**
+     * Quan hệ: nhà cung cấp có nhiều phiếu nhập.
+     */
     public function PhieuNhap(): HasMany
     {
         return $this->hasMany(PhieuNhap::class, 'nhacungcap_id');

@@ -48,6 +48,11 @@ class StockReceiptService
     }
 
     /**
+     * Tạo một phiếu nhập kho hoàn chỉnh trong một transaction: lưu phiếu và
+     * các dòng chi tiết, cộng tồn kho, tính lại giá bán theo giá nhập
+     * (× 1,15) nếu $capNhatGiaBan bật, và sau khi giao dịch thành công thì
+     * gửi email thông báo cho khách đã đăng ký chờ hàng về.
+     *
      * @param  array<int, array{sanpham_id: int, soluong: int, dongianhap: float}>  $items
      */
     public function receive(

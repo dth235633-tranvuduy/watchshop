@@ -17,11 +17,17 @@ use Maatwebsite\Excel\Concerns\WithHeadings;
  */
 class ThongKeExport implements FromCollection, ShouldAutoSize, WithHeadings
 {
+    /**
+     * Nhận dữ liệu thống kê doanh thu đã tính sẵn từ AdminThongKeController để xuất ra file Excel.
+     */
     public function __construct(
         private readonly Carbon $tuNgay,
         private readonly Carbon $denNgay,
     ) {}
 
+    /**
+     * Tiêu đề các cột của file Excel thống kê doanh thu.
+     */
     public function headings(): array
     {
         return [
@@ -33,6 +39,9 @@ class ThongKeExport implements FromCollection, ShouldAutoSize, WithHeadings
         ];
     }
 
+    /**
+     * Dữ liệu thống kê doanh thu theo ngày (tiền bán, tiền nhập, VAT, doanh thu thực) để xuất ra file Excel.
+     */
     public function collection(): Collection
     {
         $khoang = [$this->tuNgay->copy()->startOfDay(), $this->denNgay->copy()->endOfDay()];

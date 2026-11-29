@@ -21,6 +21,9 @@ class AdminDoiTraController extends Controller
         'da_duyet' => ['hoan_tat', 'tu_choi'],
     ];
 
+    /**
+     * Trang danh sách yêu cầu đổi/trả ở khu vực quản trị, có lọc theo trạng thái.
+     */
     public function getDanhSach(Request $request)
     {
         $trangThai = $request->query('trangthai');
@@ -38,6 +41,9 @@ class AdminDoiTraController extends Controller
         return view('admin.doitra.danhsach', compact('yeuCau', 'trangThai', 'soChoDuyet'));
     }
 
+    /**
+     * Trang chi tiết một yêu cầu đổi/trả, kèm thông tin tài khoản nhận tiền hoàn nếu là yêu cầu trả hàng.
+     */
     public function getChiTiet(int $id)
     {
         $yeuCau = YeuCauDoiTra::with(['User', 'DonHang.TinhTrang', 'DonHang.DonHang_ChiTiet', 'ChiTiet.SanPham'])
@@ -46,6 +52,9 @@ class AdminDoiTraController extends Controller
         return view('admin.doitra.chitiet', compact('yeuCau'));
     }
 
+    /**
+     * Đổi trạng thái yêu cầu đổi/trả (duyệt, từ chối kèm lý do, hoàn tất); khi hoàn tất, tồn kho được hoàn đúng một lần nhờ cờ da_hoan_kho.
+     */
     public function updateTrangThai(Request $request, int $id)
     {
         $validated = $request->validate([
@@ -108,6 +117,9 @@ class AdminDoiTraController extends Controller
         return back()->with('success', 'Đã cập nhật yêu cầu đổi/trả.');
     }
 
+    /**
+     * Xuất danh sách yêu cầu đổi/trả ra file Excel.
+     */
     public function getXuat(): BinaryFileResponse
     {
         return Excel::download(new DoiTraExport, 'danh-sach-yeu-cau-doi-tra.xlsx');

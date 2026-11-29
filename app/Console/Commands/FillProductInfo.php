@@ -100,6 +100,9 @@ class FillProductInfo extends Command
 
     private string $defaultMota = '{ten} chính hãng {hang} tại WatchShop — thiết kế tinh tế, chất liệu cao cấp và độ hoàn thiện tỉ mỉ trong từng chi tiết. Sản phẩm được bảo hành chính hãng 5 năm, cam kết đền 20 lần nếu phát hiện hàng giả, miễn phí vận chuyển cho đơn từ 1.000.000 đ.';
 
+    /**
+     * Điền các thông số kỹ thuật còn trống của sản phẩm (chỉ điền ô trống, không ghi đè dữ liệu đã có).
+     */
     public function handle(): int
     {
         $force = (bool) $this->option('force');

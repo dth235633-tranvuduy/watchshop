@@ -10,6 +10,9 @@ use Maatwebsite\Excel\Concerns\WithHeadings;
 
 class LichSuExport implements FromQuery, ShouldAutoSize, WithHeadings
 {
+    /**
+     * Tiêu đề các cột của file Excel nhật ký hoạt động.
+     */
     public function headings(): array
     {
         return [
@@ -24,11 +27,17 @@ class LichSuExport implements FromQuery, ShouldAutoSize, WithHeadings
         ];
     }
 
+    /**
+     * Truy vấn dữ liệu nhật ký hoạt động để xuất ra file Excel.
+     */
     public function query(): Builder
     {
         return ActivityLog::query()->with('user')->latest('id');
     }
 
+    /**
+     * Ánh xạ một bản ghi nhật ký hoạt động thành một hàng trong file Excel.
+     */
     public function map($row): array
     {
         static $stt = 0;

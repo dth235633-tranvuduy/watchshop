@@ -13,6 +13,7 @@ class DonUngTuyen extends Model
         'email',
         'sodienthoai',
         'vitri',
+        'ghichu',
         'cv_path',
         'trangthai',
     ];

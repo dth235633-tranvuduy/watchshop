@@ -25,6 +25,9 @@ class DonHangImport implements ToArray, WithHeadingRow
     /** @var array<int, array<string, mixed>> */
     public array $rows = [];
 
+    /**
+     * Đọc toàn bộ các dòng của file Excel đơn hàng (mỗi dòng là một đơn với một sản phẩm), gắn số dòng và đánh dấu lỗi từng dòng (thiếu dữ liệu, sản phẩm không tồn tại, không đủ tồn kho) để hiển thị ở trang xem trước — chưa lưu vào cơ sở dữ liệu.
+     */
     public function array(array $rows): void
     {
         foreach ($rows as $index => $row) {

@@ -16,11 +16,17 @@ class DanhGia extends Model
         return ['phanhoi_luc' => 'datetime'];
     }
 
+    /**
+     * Quan hệ: đánh giá thuộc về một sản phẩm.
+     */
     public function SanPham(): BelongsTo
     {
         return $this->belongsTo(SanPham::class, 'sanpham_id');
     }
 
+    /**
+     * Quan hệ: đánh giá thuộc về một người dùng.
+     */
     public function User(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');

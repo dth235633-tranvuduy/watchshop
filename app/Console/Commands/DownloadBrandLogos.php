@@ -13,6 +13,9 @@ class DownloadBrandLogos extends Command
 
     protected $description = 'Tải logo thương hiệu từ Clearbit và cập nhật đường dẫn nội bộ';
 
+    /**
+     * Lệnh tiện ích một lần: tải logo các thương hiệu đồng hồ về thư mục ảnh để dựng dữ liệu mẫu.
+     */
     public function handle(): int
     {
         // Mapping tên hãng -> domain để lấy logo

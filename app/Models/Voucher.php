@@ -27,6 +27,9 @@ class Voucher extends Model
         ];
     }
 
+    /**
+     * Kiểm tra mã còn dùng được hay không theo trạng thái bật/tắt, thời hạn, mức đơn tối thiểu và giới hạn tổng lượt dùng (daludung < soluong).
+     */
     public function isUsable(float $subtotal): bool
     {
         $now = now();
@@ -38,6 +41,9 @@ class Voucher extends Model
             && ($this->soluong === null || $this->daludung < $this->soluong);
     }
 
+    /**
+     * Trả về lý do bằng tiếng Việt khiến mã không dùng được, hoặc null nếu mã dùng được.
+     */
     public function unavailableReason(float $subtotal): ?string
     {
         $now = now(config('app.timezone'));
@@ -119,6 +125,9 @@ class Voucher extends Model
         return null;
     }
 
+    /**
+     * Tính số tiền được giảm cho một tổng tiền hàng theo loại mã (số tiền cố định hoặc phần trăm, có mức giảm tối đa).
+     */
     public function discountFor(float $subtotal): float
     {
         if ($this->loai_giam === 'phantram') {

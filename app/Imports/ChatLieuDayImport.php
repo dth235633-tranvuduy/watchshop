@@ -17,6 +17,9 @@ class ChatLieuDayImport implements ToArray, WithHeadingRow
     /** @var array<int, array{tenchatlieu: string, _dong: int, _loi: ?string}> */
     public array $rows = [];
 
+    /**
+     * Đọc toàn bộ các dòng của file Excel chất liệu dây, gắn số dòng và đánh dấu lỗi từng dòng (thiếu dữ liệu, trùng lặp) để hiển thị ở trang xem trước — chưa lưu vào cơ sở dữ liệu.
+     */
     public function array(array $rows): void
     {
         $daThay = [];

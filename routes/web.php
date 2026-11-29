@@ -66,6 +66,7 @@ Route::name('frontend.')->group(function () {
     Route::get('/gio-hang/tang/{row_id}', [HomeController::class, 'getGioHang_Tang'])->name('giohang.tang');
 
     Route::get('/tuyen-dung', [HomeController::class, 'getTuyenDung'])->name('tuyendung');
+    Route::post('/tuyen-dung', [TuyenDungController::class, 'postNopDon'])->name('tuyendung.nopdon');
     Route::get('/lien-he', [HomeController::class, 'getLienHe'])->name('lienhe');
 
     Route::get('/chinh-sach', [HomeController::class, 'getChinhSach'])->name('chinhsach');

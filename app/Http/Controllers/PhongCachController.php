@@ -12,6 +12,9 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class PhongCachController extends Controller
 {
+    /**
+     * Trang danh sách phong cách ở khu vực quản trị.
+     */
     public function index()
     {
         $items = PhongCach::orderBy('id')->get();
@@ -19,11 +22,17 @@ class PhongCachController extends Controller
         return view('admin.phongcach.index', compact('items'));
     }
 
+    /**
+     * Trang chỉnh sửa phong cách.
+     */
     public function edit(PhongCach $phongcach)
     {
         return view('admin.phongcach.sua', compact('phongcach'));
     }
 
+    /**
+     * Xử lý thêm mới phong cách.
+     */
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -37,6 +46,9 @@ class PhongCachController extends Controller
         return back()->with('success', 'Đã thêm phong cách.');
     }
 
+    /**
+     * Xử lý cập nhật phong cách.
+     */
     public function update(Request $request, PhongCach $phongcach)
     {
         $validated = $request->validate([
@@ -50,6 +62,9 @@ class PhongCachController extends Controller
         return redirect()->route('admin.phongcach.index')->with('success', 'Đã cập nhật phong cách.');
     }
 
+    /**
+     * Xóa phong cách.
+     */
     public function destroy(PhongCach $phongcach)
     {
         $phongcach->delete();
@@ -57,6 +72,9 @@ class PhongCachController extends Controller
         return back()->with('success', 'Đã xóa phong cách.');
     }
 
+    /**
+     * Tải file Excel phong cách lên và đọc dữ liệu vào trang xem trước — chưa lưu vào cơ sở dữ liệu.
+     */
     public function postNhap(Request $request)
     {
         $request->validate([
@@ -84,6 +102,9 @@ class PhongCachController extends Controller
         return redirect()->route('admin.phongcach.nhap.xemtruoc');
     }
 
+    /**
+     * Trang xem trước dữ liệu Excel phong cách: hiển thị mọi dòng để chỉnh sửa trước khi lưu.
+     */
     public function getNhapXemTruoc()
     {
         $rows = session('nhap_excel_phongcach');
@@ -105,6 +126,9 @@ class PhongCachController extends Controller
         ]);
     }
 
+    /**
+     * Xác nhận nhập Excel phong cách: lưu các dòng ở trang xem trước vào cơ sở dữ liệu.
+     */
     public function postNhapXacNhan(Request $request)
     {
         if (empty(session('nhap_excel_phongcach'))) {
@@ -135,6 +159,9 @@ class PhongCachController extends Controller
             ->with($daNhap > 0 ? 'success' : 'error', $message);
     }
 
+    /**
+     * Hủy phiên nhập Excel phong cách đang chờ (xóa dữ liệu tạm trong session).
+     */
     public function getNhapHuy()
     {
         session()->forget('nhap_excel_phongcach');
@@ -142,6 +169,9 @@ class PhongCachController extends Controller
         return redirect()->route('admin.phongcach.index')->with('success', 'Đã hủy nhập Excel.');
     }
 
+    /**
+     * Xuất danh sách phong cách ra file Excel.
+     */
     public function getXuat(): BinaryFileResponse
     {
         return Excel::download(new PhongCachExport, 'danh-sach-phong-cach.xlsx');

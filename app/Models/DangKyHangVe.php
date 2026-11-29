@@ -21,6 +21,9 @@ class DangKyHangVe extends Model
         ];
     }
 
+    /**
+     * Quan hệ: đăng ký thông báo hàng về thuộc về một sản phẩm.
+     */
     public function SanPham(): BelongsTo
     {
         return $this->belongsTo(SanPham::class, 'sanpham_id');

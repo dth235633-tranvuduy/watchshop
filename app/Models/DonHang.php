@@ -35,26 +35,41 @@ class DonHang extends Model
         ];
     }
 
+    /**
+     * Quan hệ: đơn hàng thuộc về một người dùng.
+     */
     public function User(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
     }
 
+    /**
+     * Quan hệ: đơn hàng thuộc về một tình trạng.
+     */
     public function TinhTrang(): BelongsTo
     {
         return $this->belongsTo(TinhTrang::class, 'tinhtrang_id');
     }
 
+    /**
+     * Quan hệ: đơn hàng thuộc về một voucher.
+     */
     public function Voucher(): BelongsTo
     {
         return $this->belongsTo(Voucher::class, 'voucher_id');
     }
 
+    /**
+     * Quan hệ: đơn hàng có nhiều dòng chi tiết đơn hàng.
+     */
     public function DonHang_ChiTiet(): HasMany
     {
         return $this->hasMany(DonHang_ChiTiet::class, 'donhang_id');
     }
 
+    /**
+     * Quan hệ: đơn hàng có nhiều mốc lịch sử đơn hàng.
+     */
     public function LichSu(): HasMany
     {
         return $this->hasMany(DonHangLichSu::class, 'donhang_id')
@@ -184,6 +199,9 @@ class DonHang extends Model
         }
     }
 
+    /**
+     * Quan hệ: đơn hàng có nhiều yêu cầu đổi/trả.
+     */
     public function YeuCauDoiTra(): HasMany
     {
         return $this->hasMany(YeuCauDoiTra::class, 'donhang_id')->latest();

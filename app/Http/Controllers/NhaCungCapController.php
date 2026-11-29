@@ -13,6 +13,9 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class NhaCungCapController extends Controller
 {
+    /**
+     * Trang danh sách nhà cung cấp ở khu vực quản trị.
+     */
     public function getDanhSach(): View
     {
         $nhacungcap = NhaCungCap::orderBy('tennhacungcap')->paginate(15);
@@ -20,6 +23,9 @@ class NhaCungCapController extends Controller
         return view('admin.nhacungcap.danhsach', compact('nhacungcap'));
     }
 
+    /**
+     * Tải file Excel nhà cung cấp lên và đọc dữ liệu vào trang xem trước — chưa lưu vào cơ sở dữ liệu.
+     */
     public function postNhap(Request $request): RedirectResponse
     {
         $request->validate([
@@ -47,6 +53,9 @@ class NhaCungCapController extends Controller
         return redirect()->route('admin.nhacungcap.nhap.xemtruoc');
     }
 
+    /**
+     * Trang xem trước dữ liệu Excel nhà cung cấp: hiển thị mọi dòng để chỉnh sửa trước khi lưu.
+     */
     public function getNhapXemTruoc()
     {
         $rows = session('nhap_excel_nhacungcap');
@@ -71,6 +80,9 @@ class NhaCungCapController extends Controller
         ]);
     }
 
+    /**
+     * Xác nhận nhập Excel nhà cung cấp: lưu các dòng ở trang xem trước vào cơ sở dữ liệu.
+     */
     public function postNhapXacNhan(Request $request): RedirectResponse
     {
         if (empty(session('nhap_excel_nhacungcap'))) {
@@ -101,6 +113,9 @@ class NhaCungCapController extends Controller
             ->with($daNhap > 0 ? 'success' : 'error', $message);
     }
 
+    /**
+     * Hủy phiên nhập Excel nhà cung cấp đang chờ (xóa dữ liệu tạm trong session).
+     */
     public function getNhapHuy(): RedirectResponse
     {
         session()->forget('nhap_excel_nhacungcap');
@@ -108,6 +123,9 @@ class NhaCungCapController extends Controller
         return redirect()->route('admin.nhacungcap.danhsach')->with('success', 'Đã hủy nhập Excel.');
     }
 
+    /**
+     * Xuất danh sách nhà cung cấp ra file Excel.
+     */
     public function getXuat(): BinaryFileResponse
     {
         return Excel::download(new NhaCungCapExport, 'danh-sach-nha-cung-cap.xlsx');

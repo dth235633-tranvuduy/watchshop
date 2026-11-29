@@ -10,6 +10,9 @@ use Maatwebsite\Excel\Concerns\WithHeadings;
 
 class DoiTraExport implements FromQuery, ShouldAutoSize, WithHeadings
 {
+    /**
+     * Tiêu đề các cột của file Excel yêu cầu đổi/trả.
+     */
     public function headings(): array
     {
         return [
@@ -24,11 +27,17 @@ class DoiTraExport implements FromQuery, ShouldAutoSize, WithHeadings
         ];
     }
 
+    /**
+     * Truy vấn dữ liệu yêu cầu đổi/trả để xuất ra file Excel.
+     */
     public function query(): Builder
     {
         return YeuCauDoiTra::query()->with(['DonHang', 'User'])->latest('id');
     }
 
+    /**
+     * Ánh xạ một bản ghi yêu cầu đổi/trả thành một hàng trong file Excel.
+     */
     public function map($row): array
     {
         static $stt = 0;

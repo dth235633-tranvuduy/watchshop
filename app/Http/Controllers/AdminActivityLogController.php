@@ -12,6 +12,9 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class AdminActivityLogController extends Controller
 {
+    /**
+     * Trang nhật ký hoạt động của người dùng ở khu vực quản trị.
+     */
     public function index(Request $request): View
     {
         $logs = ActivityLog::query()
@@ -35,6 +38,9 @@ class AdminActivityLogController extends Controller
         return view('admin.lichsu.danhsach', compact('logs'));
     }
 
+    /**
+     * Xóa một bản ghi nhật ký hoạt động.
+     */
     public function destroy(ActivityLog $activityLog): RedirectResponse
     {
         $activityLog->delete();
@@ -42,6 +48,9 @@ class AdminActivityLogController extends Controller
         return back()->with('success', 'Đã xóa bản ghi lịch sử.');
     }
 
+    /**
+     * Xóa toàn bộ nhật ký hoạt động.
+     */
     public function clear(): RedirectResponse
     {
         ActivityLog::query()->delete();
@@ -49,6 +58,9 @@ class AdminActivityLogController extends Controller
         return back()->with('success', 'Đã xóa toàn bộ lịch sử hoạt động.');
     }
 
+    /**
+     * Xuất danh sách nhật ký hoạt động ra file Excel.
+     */
     public function getXuat(): BinaryFileResponse
     {
         return Excel::download(new LichSuExport, 'lich-su-hoat-dong.xlsx');

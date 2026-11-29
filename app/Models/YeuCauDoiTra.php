@@ -63,26 +63,41 @@ class YeuCauDoiTra extends Model
         return Schema::hasTable('yeucaudoitra');
     }
 
+    /**
+     * Quan hệ: yêu cầu đổi/trả thuộc về một đơn hàng.
+     */
     public function DonHang(): BelongsTo
     {
         return $this->belongsTo(DonHang::class, 'donhang_id');
     }
 
+    /**
+     * Quan hệ: yêu cầu đổi/trả thuộc về một người dùng.
+     */
     public function User(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
     }
 
+    /**
+     * Quan hệ: yêu cầu đổi/trả có nhiều dòng yêu cầu đổi/trả.
+     */
     public function ChiTiet(): HasMany
     {
         return $this->hasMany(YeuCauDoiTraChiTiet::class, 'yeucaudoitra_id');
     }
 
+    /**
+     * Nhãn tiếng Việt của trạng thái yêu cầu đổi/trả.
+     */
     public function tenTrangThai(): string
     {
         return self::TRANG_THAI[$this->trangthai] ?? $this->trangthai;
     }
 
+    /**
+     * Nhãn tiếng Việt của loại yêu cầu (đổi hàng hoặc trả hàng).
+     */
     public function tenLoai(): string
     {
         return self::LOAI[$this->loai] ?? $this->loai;

@@ -16,11 +16,17 @@ class ChiTietPhieuNhap extends Model
         return ['dongianhap' => 'decimal:2'];
     }
 
+    /**
+     * Quan hệ: dòng phiếu nhập thuộc về một phiếu nhập.
+     */
     public function PhieuNhap(): BelongsTo
     {
         return $this->belongsTo(PhieuNhap::class, 'phieunhap_id');
     }
 
+    /**
+     * Quan hệ: dòng phiếu nhập thuộc về một sản phẩm.
+     */
     public function SanPham(): BelongsTo
     {
         return $this->belongsTo(SanPham::class, 'sanpham_id');

@@ -239,34 +239,4 @@ class QuanTriVienController extends Controller
             ])
             ->all();
     }
-
-    public function getDanhSach()
-    {
-        return view('admin.quantrivien.danhsach');
-    }
-
-    public function getThem()
-    {
-        return view('admin.quantrivien.them');
-    }
-
-    public function postThem(Request $request)
-    {
-        return redirect()->route('admin.home');
-    }
-
-    public function getSua($id)
-    {
-        return view('admin.quantrivien.sua');
-    }
-
-    public function postSua(Request $request, $id)
-    {
-        return redirect()->route('admin.home');
-    }
-
-    public function getXoa($id)
-    {
-        return redirect()->route('admin.home');
-    }
 }

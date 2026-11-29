@@ -21,12 +21,18 @@ use Throwable;
 
 class KhachHangController extends Controller
 {
+    /**
+     * Áp middleware đăng nhập cho mọi trang tài khoản, trừ các bước đặt hàng và áp mã giảm giá vốn mở cho khách vãng lai.
+     */
     public function __construct()
     {
         // Đặt hàng và áp mã giảm giá mở cho khách vãng lai; các trang tài khoản vẫn bắt đăng nhập.
         $this->middleware('auth')->except(['getDatHang', 'postDatHang', 'getDatHangThanhCong', 'postApDungVoucher']);
     }
 
+    /**
+     * Trang tổng quan tài khoản của khách hàng.
+     */
     public function getHome()
     {
         /** @var User $user */
@@ -43,6 +49,9 @@ class KhachHangController extends Controller
         return view('user.home', compact('user'));
     }
 
+    /**
+     * Trang hồ sơ cá nhân của khách hàng.
+     */
     public function getHoSo()
     {
         /** @var User $user */
@@ -57,11 +66,17 @@ class KhachHangController extends Controller
         return view('user.home', compact('user'));
     }
 
+    /**
+     * Trang đổi mật khẩu.
+     */
     public function getDoiMatKhau()
     {
         return view('user.doimatkhau');
     }
 
+    /**
+     * Trang danh sách đơn hàng của khách hàng, kèm trạng thái đổi/trả mới nhất của từng đơn.
+     */
     public function getDonHang()
     {
         /** @var User $user */
@@ -86,6 +101,9 @@ class KhachHangController extends Controller
         return view('user.donhang', compact('user'));
     }
 
+    /**
+     * Trang thanh toán: hiển thị giỏ hàng với giá đã làm mới và kiểm tra lại mã giảm giá trong phiên trước khi cho đặt hàng.
+     */
     public function getDatHang()
     {
         $cart = session()->get('cart', []);
@@ -152,6 +170,9 @@ class KhachHangController extends Controller
         return $cart;
     }
 
+    /**
+     * Áp một mã giảm giá vào phiên mua hàng sau khi kiểm tra điều kiện đơn tối thiểu, đối tượng áp dụng và giới hạn lượt dùng.
+     */
     public function postApDungVoucher(Request $request)
     {
         $request->validate(['code' => ['required', 'string', 'max:50']]);
@@ -179,6 +200,9 @@ class KhachHangController extends Controller
         return back()->with('success', 'Đã áp dụng mã giảm giá.');
     }
 
+    /**
+     * Đăng đánh giá sản phẩm của khách hàng (đánh giá hiển thị ngay trên trang sản phẩm).
+     */
     public function postDanhGia(Request $request, int $sanphamId)
     {
         $validated = $request->validate([
@@ -196,6 +220,9 @@ class KhachHangController extends Controller
         return back()->with('success', 'Cảm ơn bạn! Đánh giá đã được đăng lên trang sản phẩm.');
     }
 
+    /**
+     * Tạo đơn hàng từ giỏ hàng: khóa và định giá lại từng sản phẩm theo giá hiện tại, trừ tồn kho, tính lượt dùng voucher, gửi email xác nhận cho khách có tài khoản — toàn bộ trong một transaction.
+     */
     public function postDatHang(Request $request)
     {
         $validated = $request->validate([
@@ -318,6 +345,9 @@ class KhachHangController extends Controller
         }
     }
 
+    /**
+     * Trang sau khi đặt hàng thành công; với đơn chuyển khoản chưa thanh toán, đây là màn hình thanh toán (mã VietQR kèm mã đơn, đếm ngược 15 phút, nút báo đã chuyển khoản).
+     */
     public function getDatHangThanhCong()
     {
         session()->forget('cart');
@@ -394,6 +424,9 @@ class KhachHangController extends Controller
         return back()->with('success', 'Đã ghi nhận! Shop sẽ đối soát giao dịch và xác nhận thanh toán cho bạn.');
     }
 
+    /**
+     * Khách hủy đơn của mình (chỉ khi chưa thanh toán và chưa giao): hoàn tồn kho và trả lượt voucher qua DonHang::hoanKhoVaTraVoucher().
+     */
     public function postHuyDon(Request $request, int $id)
     {
         $validated = $request->validate([
@@ -440,6 +473,9 @@ class KhachHangController extends Controller
         return back()->with('success', 'Đã hủy đơn hàng và hoàn lại tồn kho.');
     }
 
+    /**
+     * Khách gửi yêu cầu đổi/trả cho đơn đã giao trong vòng 7 ngày; yêu cầu trả hàng bắt buộc kèm thông tin tài khoản ngân hàng để nhận tiền hoàn.
+     */
     public function postDoiTra(Request $request, int $id)
     {
         if (! YeuCauDoiTra::coBang()) {
@@ -534,6 +570,9 @@ class KhachHangController extends Controller
         return back()->with('success', 'Đã gửi yêu cầu đổi/trả. Cửa hàng sẽ xem xét và phản hồi sớm nhất.');
     }
 
+    /**
+     * Khách hủy một yêu cầu đổi/trả đang chờ duyệt của mình, giải phóng số lượng sản phẩm đã giữ cho yêu cầu đó.
+     */
     public function patchHuyYeuCauDoiTra(int $id, int $yeuCauId)
     {
         if (! YeuCauDoiTra::coBang()) {
@@ -567,6 +606,9 @@ class KhachHangController extends Controller
         return back()->with('success', 'Đã hủy yêu cầu đổi/trả.');
     }
 
+    /**
+     * Cập nhật hồ sơ cá nhân của khách hàng.
+     */
     public function postHoSo(Request $request)
     {
         /** @var User $user */
@@ -588,6 +630,9 @@ class KhachHangController extends Controller
         return redirect()->route('user.home')->with('success', 'Cập nhật hồ sơ thành công.');
     }
 
+    /**
+     * Đổi mật khẩu sau khi kiểm tra đúng mật khẩu hiện tại.
+     */
     public function postDoiMatKhau(Request $request)
     {
         /** @var User $user */
@@ -612,6 +657,9 @@ class KhachHangController extends Controller
         return redirect()->route('user.home')->with('success', 'Đổi mật khẩu thành công.');
     }
 
+    /**
+     * Đăng xuất khỏi tài khoản khách hàng.
+     */
     public function postDangXuat(Request $request)
     {
         Auth::logout();

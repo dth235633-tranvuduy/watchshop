@@ -24,11 +24,17 @@ class YeuCauDoiTraChiTiet extends Model
         ];
     }
 
+    /**
+     * Quan hệ: dòng yêu cầu đổi/trả thuộc về một yêu cầu đổi/trả.
+     */
     public function YeuCauDoiTra(): BelongsTo
     {
         return $this->belongsTo(YeuCauDoiTra::class, 'yeucaudoitra_id');
     }
 
+    /**
+     * Quan hệ: dòng yêu cầu đổi/trả thuộc về một sản phẩm.
+     */
     public function SanPham(): BelongsTo
     {
         return $this->belongsTo(SanPham::class, 'sanpham_id');

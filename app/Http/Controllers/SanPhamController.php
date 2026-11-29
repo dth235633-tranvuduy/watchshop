@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Exports\SanPhamExport;
 use App\Models\ChatLieuDay;
+use App\Models\ChiTietPhieuNhap;
+use App\Models\DonHang_ChiTiet;
 use App\Models\HangSanXuat;
 use App\Models\LoaiSanPham;
 use App\Models\PhongCach;
@@ -16,6 +18,9 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class SanPhamController extends Controller
 {
+    /**
+     * Trang danh sách sản phẩm ở khu vực quản trị.
+     */
     public function getDanhSach()
     {
         $sanpham = SanPham::all();
@@ -23,6 +28,9 @@ class SanPhamController extends Controller
         return view('admin.sanpham.danhsach', compact('sanpham'));
     }
 
+    /**
+     * Trang thêm mới sản phẩm.
+     */
     public function getThem()
     {
         $loaisanpham = LoaiSanPham::all();
@@ -33,6 +41,9 @@ class SanPhamController extends Controller
         return view('admin.sanpham.them', compact('loaisanpham', 'hangsanxuat', 'chatlieuday', 'phongcach'));
     }
 
+    /**
+     * Xử lý thêm sản phẩm mới: sản phẩm luôn bắt đầu với tồn kho 0 và giá 0 — giá bán và tồn kho chỉ hình thành qua phiếu nhập kho.
+     */
     public function postThem(Request $request)
     {
         $request->validate([
@@ -83,6 +94,9 @@ class SanPhamController extends Controller
         return redirect()->route('admin.sanpham.them')->with('success', 'Thêm sản phẩm thành công. Sản phẩm đang có tồn kho 0 — hãy tạo Phiếu nhập ở mục Kho hàng để nhập số lượng và giá nhập.');
     }
 
+    /**
+     * Trang chỉnh sửa sản phẩm.
+     */
     public function getSua(int $id)
     {
         $sanpham = SanPham::findOrFail($id);
@@ -94,6 +108,9 @@ class SanPhamController extends Controller
         return view('admin.sanpham.sua', compact('sanpham', 'loaisanpham', 'hangsanxuat', 'chatlieuday', 'phongcach'));
     }
 
+    /**
+     * Xử lý cập nhật thông số sản phẩm; giá bán và tồn kho không sửa tại đây (chỉ thay đổi qua phiếu nhập kho, đơn hàng và đổi/trả).
+     */
     public function postSua(Request $request, int $id)
     {
         $sanpham = SanPham::findOrFail($id);
@@ -143,9 +160,21 @@ class SanPhamController extends Controller
         return redirect()->route('admin.sanpham.danhsach')->with('success', 'Cập nhật sản phẩm thành công.');
     }
 
+    /**
+     * Xóa sản phẩm — chặn sản phẩm đã xuất hiện trong đơn hàng hoặc phiếu nhập kho.
+     */
     public function getXoa(int $id)
     {
         $sanpham = SanPham::findOrFail($id);
+
+        // Sản phẩm đã xuất hiện trong đơn hàng hoặc phiếu nhập thì không
+        // xóa được (khóa ngoại sẽ chặn và gây lỗi 500) — hãy để sản phẩm
+        // ở trạng thái hết hàng thay vì xóa.
+        if (DonHang_ChiTiet::where('sanpham_id', $id)->exists()
+            || ChiTietPhieuNhap::where('sanpham_id', $id)->exists()) {
+            return redirect()->route('admin.sanpham.danhsach')
+                ->with('error', 'Không thể xóa sản phẩm đã có trong đơn hàng hoặc phiếu nhập. Hãy để sản phẩm hết hàng thay vì xóa.');
+        }
 
         if (! empty($sanpham->hinhanh)) {
             Storage::disk('private')->delete($sanpham->hinhanh);
@@ -156,6 +185,9 @@ class SanPhamController extends Controller
         return redirect()->route('admin.sanpham.danhsach')->with('success', 'Xóa sản phẩm thành công.');
     }
 
+    /**
+     * Xuất danh sách sản phẩm ra file Excel.
+     */
     public function getXuat(): BinaryFileResponse
     {
         return Excel::download(new SanPhamExport, 'danh-sach-san-pham.xlsx');

@@ -11,6 +11,9 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class AdminVoucherController extends Controller
 {
+    /**
+     * Trang danh sách voucher ở khu vực quản trị.
+     */
     public function index(): View
     {
         $vouchers = Voucher::latest()->paginate(15);
@@ -18,11 +21,17 @@ class AdminVoucherController extends Controller
         return view('admin.voucher.index', compact('vouchers'));
     }
 
+    /**
+     * Trang thêm mới voucher.
+     */
     public function create(): View
     {
         return view('admin.voucher.form', ['voucher' => new Voucher]);
     }
 
+    /**
+     * Xử lý thêm mới voucher.
+     */
     public function store(Request $request)
     {
         Voucher::create($this->validated($request));
@@ -30,11 +39,17 @@ class AdminVoucherController extends Controller
         return redirect()->route('admin.voucher.danhsach')->with('success', 'Đã tạo mã giảm giá.');
     }
 
+    /**
+     * Trang chỉnh sửa voucher.
+     */
     public function edit(Voucher $voucher): View
     {
         return view('admin.voucher.form', compact('voucher'));
     }
 
+    /**
+     * Xử lý cập nhật voucher.
+     */
     public function update(Request $request, Voucher $voucher)
     {
         $voucher->update($this->validated($request, $voucher->id));
@@ -42,6 +57,9 @@ class AdminVoucherController extends Controller
         return redirect()->route('admin.voucher.danhsach')->with('success', 'Đã cập nhật mã giảm giá.');
     }
 
+    /**
+     * Xóa voucher.
+     */
     public function destroy(Voucher $voucher)
     {
         $voucher->delete();
@@ -73,6 +91,9 @@ class AdminVoucherController extends Controller
         return $data;
     }
 
+    /**
+     * Xuất danh sách voucher ra file Excel.
+     */
     public function getXuat(): BinaryFileResponse
     {
         return Excel::download(new VoucherExport, 'danh-sach-ma-giam-gia.xlsx');

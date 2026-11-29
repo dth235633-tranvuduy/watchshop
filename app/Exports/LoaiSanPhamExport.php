@@ -10,6 +10,9 @@ use Maatwebsite\Excel\Concerns\WithHeadings;
 
 class LoaiSanPhamExport implements FromQuery, ShouldAutoSize, WithHeadings
 {
+    /**
+     * Tiêu đề các cột của file Excel loại sản phẩm.
+     */
     public function headings(): array
     {
         return [
@@ -19,11 +22,17 @@ class LoaiSanPhamExport implements FromQuery, ShouldAutoSize, WithHeadings
         ];
     }
 
+    /**
+     * Truy vấn dữ liệu loại sản phẩm để xuất ra file Excel.
+     */
     public function query(): Builder
     {
         return LoaiSanPham::query()->orderBy('tenloai');
     }
 
+    /**
+     * Ánh xạ một bản ghi loại sản phẩm thành một hàng trong file Excel.
+     */
     public function map($row): array
     {
         static $stt = 0;

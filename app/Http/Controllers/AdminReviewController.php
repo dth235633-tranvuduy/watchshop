@@ -11,6 +11,9 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class AdminReviewController extends Controller
 {
+    /**
+     * Trang danh sách đánh giá sản phẩm ở khu vực quản trị.
+     */
     public function index(): View
     {
         $reviews = DanhGia::with(['SanPham', 'User'])->latest()->paginate(20);
@@ -18,6 +21,9 @@ class AdminReviewController extends Controller
         return view('admin.danhgia.index', compact('reviews'));
     }
 
+    /**
+     * Ẩn hoặc hiện một đánh giá trên trang sản phẩm.
+     */
     public function update(Request $request, DanhGia $danhGia)
     {
         $validated = $request->validate([
@@ -32,6 +38,9 @@ class AdminReviewController extends Controller
         return back()->with('success', 'Đã cập nhật đánh giá.');
     }
 
+    /**
+     * Xuất danh sách đánh giá ra file Excel.
+     */
     public function getXuat(): BinaryFileResponse
     {
         return Excel::download(new DanhGiaExport, 'danh-sach-danh-gia.xlsx');

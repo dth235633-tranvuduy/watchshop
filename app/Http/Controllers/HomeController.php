@@ -17,6 +17,9 @@ use Illuminate\Support\Facades\Storage;
 
 class HomeController extends Controller
 {
+    /**
+     * Trang chủ cửa hàng: banner, sản phẩm nổi bật, dải thống kê, đánh giá khách hàng và hướng dẫn mua hàng.
+     */
     public function getHome()
     {
         $sanpham = SanPham::with(['LoaiSanPham', 'HangSanXuat'])
@@ -50,6 +53,9 @@ class HomeController extends Controller
         return view('frontend.home', compact('sanpham', 'hangsanxuat', 'loaisanpham', 'banners', 'thongKe', 'danhGiaNoiBat'));
     }
 
+    /**
+     * Trang danh mục sản phẩm: lọc theo loại và thương hiệu, tìm kiếm, sắp xếp (mới nhất, giá tăng dần, giá giảm dần).
+     */
     public function getSanPham(Request $request, ?string $tenloai_slug = null)
     {
         $query = SanPham::with(['LoaiSanPham', 'HangSanXuat']);
@@ -128,6 +134,9 @@ class HomeController extends Controller
         ]);
     }
 
+    /**
+     * Trang chi tiết một sản phẩm: thông số kỹ thuật, đánh giá của khách và form đăng ký thông báo khi sản phẩm hết hàng.
+     */
     public function getSanPham_ChiTiet(string $tenloai_slug, string $tensanpham_slug)
     {
         $sanpham = SanPham::with(['LoaiSanPham', 'HangSanXuat'])
@@ -148,6 +157,9 @@ class HomeController extends Controller
         return view('frontend.sanpham_chitiet', compact('sanpham', 'related', 'reviews'));
     }
 
+    /**
+     * Trả file ảnh từ đĩa private (ảnh sản phẩm, banner do admin tải lên); không có file thì trả ảnh placeholder.
+     */
     public function getHinhAnh(string $path)
     {
         $disk = Storage::disk('private');
@@ -182,6 +194,9 @@ class HomeController extends Controller
         ]);
     }
 
+    /**
+     * Trang giỏ hàng: giá từng dòng được làm mới theo giá hiện tại của sản phẩm trước khi tính tổng tiền.
+     */
     public function getGioHang()
     {
         $cart = $this->lamMoiGiaGioHang(session()->get('cart', []));
@@ -242,6 +257,9 @@ class HomeController extends Controller
         return $cart;
     }
 
+    /**
+     * Thêm một sản phẩm vào giỏ hàng (chặn khi hết hàng hoặc khi số lượng vượt quá tồn kho).
+     */
     public function getGioHang_Them(Request $request, string $tensanpham_slug)
     {
         $sanpham = SanPham::where('tensanpham_slug', $tensanpham_slug)->firstOrFail();
@@ -283,6 +301,9 @@ class HomeController extends Controller
         return redirect()->route('frontend.giohang')->with('success', 'Đã thêm sản phẩm vào giỏ hàng.');
     }
 
+    /**
+     * Xóa một dòng sản phẩm khỏi giỏ hàng.
+     */
     public function getGioHang_Xoa(int $row_id)
     {
         $cart = session()->get('cart', []);
@@ -292,6 +313,9 @@ class HomeController extends Controller
         return redirect()->route('frontend.giohang')->with('success', 'Đã xóa sản phẩm khỏi giỏ hàng.');
     }
 
+    /**
+     * Giảm số lượng của một dòng trong giỏ hàng.
+     */
     public function getGioHang_Giam(int $row_id)
     {
         $cart = session()->get('cart', []);
@@ -310,6 +334,9 @@ class HomeController extends Controller
         return redirect()->route('frontend.giohang');
     }
 
+    /**
+     * Tăng số lượng của một dòng trong giỏ hàng (không vượt quá tồn kho).
+     */
     public function getGioHang_Tang(int $row_id)
     {
         $cart = session()->get('cart', []);
@@ -337,16 +364,25 @@ class HomeController extends Controller
         return redirect()->route('frontend.giohang');
     }
 
+    /**
+     * Trang tuyển dụng công khai kèm form nộp đơn ứng tuyển.
+     */
     public function getTuyenDung()
     {
         return view('frontend.tuyendung');
     }
 
+    /**
+     * Trang liên hệ: hiển thị Zalo, Facebook và Gmail của chủ shop (cấu hình tại config/contact.php).
+     */
     public function getLienHe()
     {
         return view('frontend.lienhe');
     }
 
+    /**
+     * Trang chính sách của cửa hàng (giao hàng, đổi trả, bảo hành).
+     */
     public function getChinhSach()
     {
         return view('frontend.chinhsach');

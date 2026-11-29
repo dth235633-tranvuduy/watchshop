@@ -24,16 +24,25 @@ class DonHangLichSu extends Model
         ];
     }
 
+    /**
+     * Quan hệ: mốc lịch sử đơn hàng thuộc về một đơn hàng.
+     */
     public function DonHang(): BelongsTo
     {
         return $this->belongsTo(DonHang::class, 'donhang_id');
     }
 
+    /**
+     * Quan hệ: mốc lịch sử đơn hàng thuộc về một tình trạng.
+     */
     public function TinhTrang(): BelongsTo
     {
         return $this->belongsTo(TinhTrang::class, 'tinhtrang_id');
     }
 
+    /**
+     * Quan hệ: mốc lịch sử đơn hàng thuộc về một người dùng.
+     */
     public function User(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
