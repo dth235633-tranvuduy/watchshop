@@ -254,6 +254,20 @@ class BankPaymentConfirmationTest extends TestCase
             ->assertDontSee('pay-report-form');
     }
 
+    public function test_payment_screen_generates_qr_from_default_bank_config(): void
+    {
+        // Không set config payment.bank: dùng sẵn thông tin tài khoản mặc
+        // định của shop trong config/payment.php thì QR vẫn phải tự sinh.
+        $user = User::factory()->create(['is_active' => true]);
+        $this->placeBankOrder($user, $this->createProduct());
+
+        $this->actingAs($user)
+            ->get(route('user.dathangthanhcong'))
+            ->assertOk()
+            ->assertSee('img.vietqr.io')
+            ->assertSee('0867797713');
+    }
+
     public function test_payment_screen_for_guest_shows_qr_without_report_button(): void
     {
         $this->cauHinhNganHang();
