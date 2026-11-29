@@ -9,9 +9,6 @@ use App\Models\SanPham;
 use App\Models\User;
 use App\Services\StockReceiptService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\UploadedFile;
-use PhpOffice\PhpSpreadsheet\Spreadsheet;
-use PhpOffice\PhpSpreadsheet\Writer\Xlsx as XlsxWriter;
 use Tests\TestCase;
 
 class StockReceiptPriceTest extends TestCase
@@ -98,40 +95,5 @@ class StockReceiptPriceTest extends TestCase
             ->assertOk()
             ->assertSee('Giá bán dự kiến')
             ->assertSee('Receipt Watch');
-    }
-
-    public function test_product_excel_import_keeps_excel_price_as_selling_price(): void
-    {
-        $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
-        LoaiSanPham::create(['tenloai' => 'Đồng hồ nam', 'tenloai_slug' => 'dong-ho-nam']);
-        HangSanXuat::create(['tenhang' => 'Rolex', 'tenhang_slug' => 'rolex']);
-
-        $spreadsheet = new Spreadsheet;
-        $spreadsheet->getActiveSheet()->fromArray([
-            ['Tên sản phẩm', 'Loại sản phẩm', 'Hãng sản xuất', 'Số lượng', 'Đơn giá', 'Giảm giá (%)', 'Đánh giá'],
-            ['Rolex Submariner', 'Đồng hồ nam', 'Rolex', 5, 25000000, 0, 5],
-        ]);
-        $path = tempnam(sys_get_temp_dir(), 'san-pham-');
-        (new XlsxWriter($spreadsheet))->save($path);
-        $spreadsheet->disconnectWorksheets();
-
-        try {
-            $this->actingAs($admin)
-                ->post(route('admin.sanpham.postnhap'), [
-                    'file' => new UploadedFile($path, 'san-pham.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', null, true),
-                ])
-                ->assertRedirect(route('admin.sanpham.nhap.xemtruoc'));
-
-            $this->post(route('admin.sanpham.nhap.xacnhan'), ['rows' => session('nhap_excel_sanpham')])
-                ->assertRedirect(route('admin.sanpham.danhsach'));
-        } finally {
-            @unlink($path);
-        }
-
-        $this->assertDatabaseHas('sanpham', [
-            'tensanpham' => 'Rolex Submariner',
-            'soluong' => 5,
-            'dongia' => 25000000,
-        ]);
     }
 }

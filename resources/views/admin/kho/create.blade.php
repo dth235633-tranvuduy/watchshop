@@ -82,6 +82,24 @@
                 </div>
             </div>
 
+            @php $lowStockProducts = $products->filter(fn ($p) => $p->soluong < 3); @endphp
+            @if($lowStockProducts->isNotEmpty())
+                <div class="alert alert-warning border-0 shadow-sm mb-4">
+                    <div class="fw-semibold mb-2">
+                        <i class="fas fa-triangle-exclamation me-1"></i>
+                        Sản phẩm sắp hết hàng (tồn dưới 3) — bấm vào để thêm vào phiếu nhập:
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        @foreach($lowStockProducts as $lowStockProduct)
+                            <button type="button" class="btn btn-sm btn-outline-dark low-stock-add" data-product-id="{{ $lowStockProduct->id }}">
+                                {{ $lowStockProduct->tensanpham }}
+                                <span class="badge bg-danger ms-1">tồn {{ $lowStockProduct->soluong }}</span>
+                            </button>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
+
             <div class="table-responsive">
                 <table class="table align-middle" id="receiptItems">
                     <thead>
@@ -171,6 +189,39 @@ document.getElementById('addItem').addEventListener('click', function () {
     document.querySelector('#receiptItems tbody').appendChild(row);
     if (window.watchShopInitGroupedNumbers) window.watchShopInitGroupedNumbers(row);
     tinhGiaBanDuKien(row);
+});
+function themDongSanPham(productId) {
+    const selects = document.querySelectorAll('#receiptItems select[name="sanpham_id[]"]');
+    for (const select of selects) {
+        if (select.value === String(productId)) {
+            const row = select.closest('tr');
+            row.scrollIntoView({ block: 'center', behavior: 'smooth' });
+            row.querySelector('input[name="soluong[]"]').focus();
+            return;
+        }
+    }
+    for (const select of selects) {
+        if (!select.value) {
+            select.value = String(productId);
+            const row = select.closest('tr');
+            row.scrollIntoView({ block: 'center', behavior: 'smooth' });
+            row.querySelector('input[name="soluong[]"]').focus();
+            return;
+        }
+    }
+    const first = document.querySelector('#receiptItems tbody tr');
+    const row = first.cloneNode(true);
+    row.querySelectorAll('input').forEach(i => { i.value = i.name.startsWith('soluong') ? '1' : '0'; delete i.dataset.groupedInitialized; });
+    row.querySelector('select').value = String(productId);
+    document.querySelector('#receiptItems tbody').appendChild(row);
+    if (window.watchShopInitGroupedNumbers) window.watchShopInitGroupedNumbers(row);
+    tinhGiaBanDuKien(row);
+    row.scrollIntoView({ block: 'center', behavior: 'smooth' });
+}
+document.querySelectorAll('.low-stock-add').forEach(function (button) {
+    button.addEventListener('click', function () {
+        themDongSanPham(button.dataset.productId);
+    });
 });
 document.addEventListener('click', function (e) {
     const button = e.target.closest('.remove-row');

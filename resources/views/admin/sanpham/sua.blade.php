@@ -92,11 +92,9 @@
                     </div>
 
                     <div class="mb-3">
-                        <label for="soluong" class="form-label">Số lượng <span class="text-danger">*</span></label>
-                        <input type="text" inputmode="numeric" data-thousands data-decimals="0" name="soluong" id="soluong" class="form-control @error('soluong') is-invalid @enderror" value="{{ old('soluong') ?? $sanpham->soluong }}" min="0" required>
-                        @error('soluong')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
+                        <label class="form-label">Số lượng tồn kho</label>
+                        <input type="text" class="form-control" value="{{ $sanpham->soluong }}" disabled>
+                        <div class="form-text">Tồn kho chỉ thay đổi qua Phiếu nhập (mục Kho hàng), đơn hàng và đổi/trả — không sửa trực tiếp tại đây để mọi biến động đều có chứng từ.</div>
                     </div>
 
                     <div class="mb-3">

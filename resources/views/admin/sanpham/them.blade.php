@@ -40,12 +40,9 @@
                             <div class="form-text">Đây là giá bán cho khách hàng. Về sau mỗi lần nhập kho bằng phiếu nhập, giá bán sẽ tự cập nhật = đơn giá nhập × 1,15 (gồm 10% VAT + 5% phí dịch vụ).</div>
                         </div>
                         <div class="col-md-6">
-                            <label for="soluong" class="form-label fw-semibold">Số lượng</label>
-                            <input id="soluong" name="soluong" type="text" inputmode="numeric" data-thousands data-decimals="0" min="0" value="{{ old('soluong', 0) }}"
-                                   class="form-control form-control-lg rounded-3 @error('soluong') is-invalid @enderror">
-                            @error('soluong')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
+                            <label class="form-label fw-semibold">Số lượng tồn kho</label>
+                            <div class="form-control form-control-lg rounded-3 bg-light">0</div>
+                            <div class="form-text">Sản phẩm mới luôn bắt đầu với tồn kho 0. Muốn có hàng để bán, hãy tạo <strong>Phiếu nhập</strong> ở mục Kho hàng — giá bán cũng sẽ tự cập nhật theo giá nhập tại đó.</div>
                         </div>
                         <div class="col-md-6">
                             <label for="loaisanpham_id" class="form-label fw-semibold">Loại máy</label>

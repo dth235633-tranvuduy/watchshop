@@ -126,7 +126,8 @@ Khu vực quản trị nằm tại `/admin` và yêu cầu tài khoản có `rol
 - Thống kê doanh thu theo khoảng ngày, top sản phẩm bán chạy tại `/admin/thong-ke`.
 - Quản lý người dùng và vai trò (tạo tài khoản nhân viên, khóa/mở tài khoản).
 - Xem hồ sơ ứng tuyển, cập nhật trạng thái và tải CV.
-- **Nhập/xuất Excel ở mọi module quản trị:** các danh mục (sản phẩm, loại máy, thương hiệu, nhà cung cấp, chất liệu dây, phong cách), phiếu nhập kho và đơn hàng đều nhập được từ file Excel — sau khi tải file lên, hệ thống hiện **toàn bộ dữ liệu để xem trước và chỉnh sửa trực tiếp** (sửa từng ô, xóa dòng), chỉ khi bấm **Xác nhận nhập** dữ liệu mới được lưu. Đơn hàng nhập từ Excel (mỗi dòng là một đơn với một sản phẩm, dành cho đơn bán ngoài kênh web) được xử lý như đơn đặt trên web: trừ tồn kho, ghi lịch sử, đơn giá để trống thì tự lấy giá đang bán trên web. Mọi danh sách đều xuất được ra Excel: sản phẩm, danh mục, phiếu nhập, đơn hàng, tài khoản, voucher, đánh giá, đổi/trả, đơn ứng tuyển, tình trạng, nhật ký hoạt động và thống kê doanh thu theo khoảng ngày đang lọc.
+- **Nhập/xuất Excel ở mọi module quản trị:** các danh mục (loại máy, thương hiệu, nhà cung cấp, chất liệu dây, phong cách), phiếu nhập kho và đơn hàng đều nhập được từ file Excel — sau khi tải file lên, hệ thống hiện **toàn bộ dữ liệu để xem trước và chỉnh sửa trực tiếp** (sửa từng ô, xóa dòng), chỉ khi bấm **Xác nhận nhập** dữ liệu mới được lưu. Đơn hàng nhập từ Excel (mỗi dòng là một đơn với một sản phẩm, dành cho đơn bán ngoài kênh web) được xử lý như đơn đặt trên web: trừ tồn kho, ghi lịch sử, đơn giá để trống thì tự lấy giá đang bán trên web. Mọi danh sách đều xuất được ra Excel: sản phẩm, danh mục, phiếu nhập, đơn hàng, tài khoản, voucher, đánh giá, đổi/trả, đơn ứng tuyển, tình trạng, nhật ký hoạt động và thống kê doanh thu theo khoảng ngày đang lọc.
+- **Trang Sản phẩm chỉ còn xuất Excel** (file xuất kèm cột **Nhà cung cấp** — nhà cung cấp của phiếu nhập gần nhất của từng sản phẩm, giá xuất ra đúng giá bán đang hiển thị): toàn bộ việc nhập hàng tập trung ở mục **Kho hàng**. Sản phẩm mới tạo luôn bắt đầu với tồn kho 0, form thêm/sửa sản phẩm không còn ô số lượng — tồn kho chỉ thay đổi qua phiếu nhập, đơn hàng và đổi/trả, nên giá bán (tự tính từ giá nhập × 1,15) và tồn kho không bao giờ lệch với chứng từ nhập. Trang tạo phiếu nhập hiển thị sẵn các sản phẩm tồn dưới 3, bấm vào một sản phẩm là thêm ngay sản phẩm đó vào phiếu.
 
 ## Yêu cầu hệ thống
 
@@ -352,7 +353,7 @@ Các lệnh tải dữ liệu bên ngoài cần kết nối mạng. Hãy kiểm 
 
 ## Kiểm thử và định dạng mã nguồn
 
-Bộ kiểm thử tự động hiện có **127 test** (PHPUnit, chạy trên SQLite in-memory), bao phủ luồng đặt hàng của khách có tài khoản và khách vãng lai, xác nhận thanh toán chuyển khoản 2 phía (khách báo chuyển khoản — admin đối soát), đăng nhập bằng số điện thoại và bằng Google, khôi phục mật khẩu qua email, email xác nhận đơn hàng, phân quyền nhân viên/admin, voucher theo đối tượng, đổi/trả, nhập kho, nhập Excel qua bước xem trước/chỉnh sửa và xuất Excel ở mọi module quản trị, thông báo hàng về qua email, sắp xếp sản phẩm theo giá và trang liên hệ.
+Bộ kiểm thử tự động hiện có **126 test** (PHPUnit, chạy trên SQLite in-memory), bao phủ luồng đặt hàng của khách có tài khoản và khách vãng lai, xác nhận thanh toán chuyển khoản 2 phía (khách báo chuyển khoản — admin đối soát), đăng nhập bằng số điện thoại và bằng Google, khôi phục mật khẩu qua email, email xác nhận đơn hàng, phân quyền nhân viên/admin, voucher theo đối tượng, đổi/trả, nhập kho, nhập Excel qua bước xem trước/chỉnh sửa và xuất Excel ở mọi module quản trị, thông báo hàng về qua email, sắp xếp sản phẩm theo giá và trang liên hệ.
 
 Chạy toàn bộ test:
 

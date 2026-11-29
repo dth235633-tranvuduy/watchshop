@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Mail\HangVeEmail;
 use App\Models\DangKyHangVe;
-use App\Models\NhaCungCap;
 use App\Models\PhieuNhap;
 use App\Models\SanPham;
 use Illuminate\Support\Facades\DB;
@@ -131,13 +130,5 @@ class StockReceiptService
                 }
             }
         }
-    }
-
-    public function defaultExcelSupplier(): NhaCungCap
-    {
-        return NhaCungCap::firstOrCreate(
-            ['tennhacungcap' => 'Nhà cung cấp nhập Excel'],
-            ['trangthai' => true],
-        );
     }
 }

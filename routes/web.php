@@ -196,12 +196,6 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'active', 'role:admi
 
     // --- SanPham ---
     Route::get('/sanpham', [SanPhamController::class, 'getDanhSach'])->name('sanpham.danhsach');
-    Route::get('/sanpham/nhap', [SanPhamController::class, 'getNhap'])->name('sanpham.nhap');
-    Route::get('/sanpham/nhap/mau', [SanPhamController::class, 'getMauNhap'])->name('sanpham.mau');
-    Route::post('/sanpham/nhap', [SanPhamController::class, 'postNhap'])->name('sanpham.postnhap');
-    Route::get('/sanpham/nhap/xem-truoc', [SanPhamController::class, 'getNhapXemTruoc'])->name('sanpham.nhap.xemtruoc');
-    Route::post('/sanpham/nhap/xac-nhan', [SanPhamController::class, 'postNhapXacNhan'])->name('sanpham.nhap.xacnhan');
-    Route::get('/sanpham/nhap/huy', [SanPhamController::class, 'getNhapHuy'])->name('sanpham.nhap.huy');
     Route::get('/sanpham/xuat', [SanPhamController::class, 'getXuat'])->name('sanpham.xuat');
     Route::get('/sanpham/them', [SanPhamController::class, 'getThem'])->name('sanpham.them');
     Route::post('/sanpham/them', [SanPhamController::class, 'postThem'])->name('sanpham.postthem');
