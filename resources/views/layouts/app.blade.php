@@ -326,32 +326,28 @@
             .ws-admin-nav .navbar-nav { gap: 0; }
         }
 
+        /* Nút "Xem cửa hàng" nằm gọn trong thanh menu trên cùng, cạnh tên tài
+           khoản — trước đây là nút nổi fixed ở góc dưới nên che nội dung trang. */
         .admin-store-link {
-            position: fixed;
-            bottom: 24px;
-            right: 32px;
-            z-index: 1031;
             display: inline-flex;
             align-items: center;
+            align-self: center;
             gap: 8px;
+            margin-left: auto;
+            white-space: nowrap;
             color: var(--ws-ink);
             text-decoration: none;
             font-size: .88rem;
             font-weight: 600;
-            padding: 9px 14px;
+            padding: 7px 14px;
             border: 1px solid var(--ws-line);
             border-radius: 999px;
             background: rgba(255,255,255,.92);
-            box-shadow: 0 5px 16px rgba(13,13,13,.08);
             transition: .2s ease;
         }
 
         .admin-store-link i { color: var(--ws-gold); }
-        .admin-store-link:hover { color: var(--ws-gold); border-color: var(--ws-gold); transform: translateY(-1px); }
-
-        @media (max-width: 991.98px) {
-            .admin-store-link { display: none; }
-        }
+        .admin-store-link:hover { color: var(--ws-gold); border-color: var(--ws-gold); }
     </style>
     @stack('styles')
 </head>
@@ -463,6 +459,9 @@
                         </ul>
                     </div>
                 </div>
+                <a class="admin-store-link" href="{{ route('frontend.home') }}" target="_blank" aria-label="Xem cửa hàng">
+                    <i class="fas fa-store"></i>Xem cửa hàng
+                </a>
                 <ul class="navbar-nav admin-account">
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" href="#" id="adminDropdown" data-bs-toggle="dropdown" style="color:#fff !important;">
@@ -483,10 +482,6 @@
             </div>
         </div>
     </nav>
-
-    <a class="admin-store-link" href="{{ route('frontend.home') }}" aria-label="Xem cửa hàng">
-        <i class="fas fa-store"></i>Xem cửa hàng
-    </a>
 
     <main class="container-xxl py-4">
         @if($errors->any())
