@@ -45,6 +45,11 @@
                 <i class="fas fa-gem me-1"></i>{{ implode(' · ', $specBits) }}
             </div>
         @endif
+        @if(!empty($sp->da_ban))
+            <div class="product-sold small mb-2">
+                <i class="fas fa-fire me-1" style="color:var(--ws-gold);"></i>Đã bán {{ number_format($sp->da_ban, 0, ',', '.') }}
+            </div>
+        @endif
         <div class="mt-auto">
             <div class="mb-1">
                 <span class="price">{{ number_format($salePrice, 0, ',', '.') }} đ</span>

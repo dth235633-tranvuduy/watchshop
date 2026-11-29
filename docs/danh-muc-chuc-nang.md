@@ -124,7 +124,7 @@ Sinh tự động từ docblock trong mã nguồn.
 
 ### `HomeController` — `app/Http/Controllers/HomeController.php`
 
-- `getHome()` — Trang chủ cửa hàng: banner, sản phẩm nổi bật, dải thống kê, đánh giá khách hàng và hướng dẫn mua hàng.
+- `getHome()` — Trang chủ cửa hàng: banner, sản phẩm nổi bật, sản phẩm bán chạy, dải thống kê, đánh giá khách hàng và hướng dẫn mua hàng.
 - `getSanPham()` — Trang danh mục sản phẩm: lọc theo loại và thương hiệu, tìm kiếm, sắp xếp (mới nhất, giá tăng dần, giá giảm dần).
 - `getSanPham_ChiTiet()` — Trang chi tiết một sản phẩm: thông số kỹ thuật, đánh giá của khách và form đăng ký thông báo khi sản phẩm hết hàng.
 - `getHinhAnh()` — Trả file ảnh từ đĩa private (ảnh sản phẩm, banner do admin tải lên); không có file thì trả ảnh placeholder.

@@ -6,6 +6,7 @@ use App\Models\Banner;
 use App\Models\DangKyHangVe;
 use App\Models\DanhGia;
 use App\Models\DonHang;
+use App\Models\DonHang_ChiTiet;
 use App\Models\HangSanXuat;
 use App\Models\LoaiSanPham;
 use App\Models\PhongCach;
@@ -18,7 +19,7 @@ use Illuminate\Support\Facades\Storage;
 class HomeController extends Controller
 {
     /**
-     * Trang chủ cửa hàng: banner, sản phẩm nổi bật, dải thống kê, đánh giá khách hàng và hướng dẫn mua hàng.
+     * Trang chủ cửa hàng: banner, sản phẩm nổi bật, sản phẩm bán chạy, dải thống kê, đánh giá khách hàng và hướng dẫn mua hàng.
      */
     public function getHome()
     {
@@ -50,7 +51,32 @@ class HomeController extends Controller
             ->take(6)
             ->get();
 
-        return view('frontend.home', compact('sanpham', 'hangsanxuat', 'loaisanpham', 'banners', 'thongKe', 'danhGiaNoiBat'));
+        // Sản phẩm bán chạy: xếp theo tổng số lượng đã bán trong các đơn
+        // chưa bị hủy. Doanh thu chỉ dùng làm tiêu chí xếp hạng phụ — khách
+        // chỉ nhìn thấy số lượng "Đã bán", số tiền là số liệu nội bộ.
+        $banChay = DonHang_ChiTiet::query()
+            ->join('donhang', 'donhang.id', '=', 'donhang_chitiet.donhang_id')
+            ->join('tinhtrang', 'tinhtrang.id', '=', 'donhang.tinhtrang_id')
+            ->where('tinhtrang.tinhtrang', '!=', 'Đã hủy')
+            ->groupBy('donhang_chitiet.sanpham_id')
+            ->selectRaw('donhang_chitiet.sanpham_id, SUM(donhang_chitiet.soluongban) AS da_ban, SUM(donhang_chitiet.soluongban * donhang_chitiet.dongiaban) AS doanh_thu')
+            ->orderByDesc('da_ban')
+            ->orderByDesc('doanh_thu')
+            ->take(8)
+            ->get();
+
+        $sanPhamBanChay = SanPham::with(['LoaiSanPham', 'HangSanXuat'])
+            ->whereIn('id', $banChay->pluck('sanpham_id'))
+            ->whereNotNull('hinhanh')
+            ->where('hinhanh', '!=', '')
+            ->get()
+            ->each(function (SanPham $sp) use ($banChay): void {
+                $sp->da_ban = (int) ($banChay->firstWhere('sanpham_id', $sp->id)?->da_ban ?? 0);
+            })
+            ->sortByDesc('da_ban')
+            ->values();
+
+        return view('frontend.home', compact('sanpham', 'hangsanxuat', 'loaisanpham', 'banners', 'thongKe', 'danhGiaNoiBat', 'sanPhamBanChay'));
     }
 
     /**

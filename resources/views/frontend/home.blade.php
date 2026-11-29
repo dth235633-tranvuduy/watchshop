@@ -190,6 +190,23 @@
     </div>
 </section>
 
+{{-- Sản phẩm bán chạy: tính từ đơn hàng thật, ẩn khi chưa có dữ liệu bán --}}
+@if($sanPhamBanChay->isNotEmpty())
+<section class="container mb-5">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+        <h3 class="section-title mb-0"><i class="fas fa-fire me-2" style="color:var(--ws-gold);"></i>Sản Phẩm Bán Chạy</h3>
+        <a href="{{ route('frontend.sanpham') }}" class="btn btn-outline-gold btn-sm">Xem tất cả <i class="fas fa-arrow-right ms-1"></i></a>
+    </div>
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">
+        @foreach($sanPhamBanChay as $sp)
+            <div class="col">
+                @include('frontend.partials.product_card', ['sp' => $sp])
+            </div>
+        @endforeach
+    </div>
+</section>
+@endif
+
 {{-- Dải thống kê: số liệu thật của cửa hàng --}}
 <section class="stats-band mb-5">
     <div class="container">
