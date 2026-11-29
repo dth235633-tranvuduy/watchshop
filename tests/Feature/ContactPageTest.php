@@ -25,6 +25,15 @@ class ContactPageTest extends TestCase
             ->assertDontSee('Gửi tin nhắn cho chúng tôi');
     }
 
+    public function test_header_has_luxury_logo_and_favicon(): void
+    {
+        $this->get(route('frontend.home'))
+            ->assertOk()
+            ->assertSee('ws-logo-mark')
+            ->assertSee('favicon.svg')
+            ->assertSee('WATCH');
+    }
+
     public function test_footer_shows_all_owner_social_channels(): void
     {
         $this->get(route('frontend.lienhe'))

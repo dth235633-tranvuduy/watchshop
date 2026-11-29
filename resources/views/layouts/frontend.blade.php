@@ -12,6 +12,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+    <link rel="apple-touch-icon" href="{{ asset('favicon.svg') }}">
+    <meta name="theme-color" content="#0d0d0d">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     @stack('styles')
@@ -44,9 +47,13 @@
 
         /* Header */
         .ws-header { background: #fff; border-bottom: 1px solid var(--ws-line); position: relative; z-index: 1040; }
-        .ws-brand { font-family: 'Inter', system-ui, sans-serif; font-weight: 800; font-size: 1.7rem; color: var(--ws-black); text-decoration: none; letter-spacing: .2px; }
-        .ws-brand i { color: var(--ws-gold); }
-        .ws-brand span { color: var(--ws-gold); }
+        .ws-brand { display: inline-flex; align-items: center; gap: .65rem; text-decoration: none; }
+        .ws-logo-mark { width: 46px; height: 46px; flex: none; }
+        .ws-logo-text { display: flex; flex-direction: column; line-height: 1.05; }
+        .ws-logo-name { font-family: 'Playfair Display', Georgia, serif; font-weight: 800; font-size: 1.42rem; letter-spacing: .13em; color: var(--ws-black); white-space: nowrap; }
+        .ws-logo-name span { color: var(--ws-gold); }
+        .ws-logo-tag { font-size: .56rem; font-weight: 600; letter-spacing: .32em; text-transform: uppercase; color: #9a8a5a; margin-top: 3px; white-space: nowrap; }
+        @media (max-width: 575.98px) { .ws-logo-mark { width: 38px; height: 38px; } .ws-logo-name { font-size: 1.12rem; } .ws-logo-tag { display: none; } }
         .ws-search .form-control { border: 1px solid var(--ws-line); border-right: 0; border-radius: 40px 0 0 40px; background: var(--ws-cream); font-size: .9rem; }
         .ws-search .form-control:focus { box-shadow: none; border-color: var(--ws-gold); }
         .ws-search .btn { border-radius: 0 40px 40px 0; background: var(--ws-gold); color: #fff; border: 1px solid var(--ws-gold); padding: 0 20px; }
@@ -312,10 +319,45 @@
     <header class="ws-header shadow-sm">
         <div class="container py-3">
             <div class="row align-items-center g-2">
-                <div class="col-lg-2 col-7">
-                    <a class="ws-brand" href="{{ route('frontend.home') }}"><i class="fas fa-clock me-1"></i>Watch<span>Shop</span></a>
+                <div class="col-lg-3 col-7">
+                    <a class="ws-brand" href="{{ route('frontend.home') }}" aria-label="WatchShop — về trang chủ">
+                        <svg class="ws-logo-mark" viewBox="0 0 64 64" role="img" aria-label="Logo WatchShop" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <linearGradient id="wsGoldH" x1="0" y1="0" x2="1" y2="1">
+                                    <stop offset="0" stop-color="#f0d97a"/>
+                                    <stop offset=".5" stop-color="#c9a227"/>
+                                    <stop offset="1" stop-color="#8f6f14"/>
+                                </linearGradient>
+                            </defs>
+                            <circle cx="32" cy="32" r="24.5" fill="#111111"/>
+                            <circle cx="32" cy="32" r="28.5" fill="none" stroke="url(#wsGoldH)" stroke-width="3.5"/>
+                            <g stroke="#e3c766" stroke-linecap="round">
+                                <line x1="32" y1="8" x2="32" y2="12.5" stroke-width="2.6"/>
+                                <line x1="44" y1="11.2" x2="42.3" y2="14.3" stroke-width="1.8"/>
+                                <line x1="52.8" y1="20" x2="49.8" y2="21.8" stroke-width="1.8"/>
+                                <line x1="56" y1="32" x2="51.5" y2="32" stroke-width="2.6"/>
+                                <line x1="52.8" y1="44" x2="49.8" y2="42.3" stroke-width="1.8"/>
+                                <line x1="44" y1="52.8" x2="42.3" y2="49.8" stroke-width="1.8"/>
+                                <line x1="32" y1="56" x2="32" y2="51.5" stroke-width="2.6"/>
+                                <line x1="20" y1="52.8" x2="21.8" y2="49.8" stroke-width="1.8"/>
+                                <line x1="11.2" y1="44" x2="14.3" y2="42.3" stroke-width="1.8"/>
+                                <line x1="8" y1="32" x2="12.5" y2="32" stroke-width="2.6"/>
+                                <line x1="11.2" y1="20" x2="14.3" y2="21.8" stroke-width="1.8"/>
+                                <line x1="20" y1="11.2" x2="21.8" y2="14.3" stroke-width="1.8"/>
+                            </g>
+                            <g stroke="#e3c766" stroke-linecap="round">
+                                <line x1="32" y1="32" x2="20.7" y2="25.5" stroke-width="3.4"/>
+                                <line x1="32" y1="32" x2="47.6" y2="23" stroke-width="2.6"/>
+                            </g>
+                            <circle cx="32" cy="32" r="2.6" fill="#e3c766"/>
+                        </svg>
+                        <span class="ws-logo-text">
+                            <span class="ws-logo-name">WATCH<span>SHOP</span></span>
+                            <span class="ws-logo-tag">Đồng hồ chính hãng</span>
+                        </span>
+                    </a>
                 </div>
-                <div class="col-lg-5 d-none d-lg-block">
+                <div class="col-lg-4 d-none d-lg-block">
                     <form class="ws-search" method="GET" action="{{ route('frontend.sanpham') }}">
                         <div class="input-group">
                             <input type="text" name="search" class="form-control py-2" placeholder="Tìm kiếm đồng hồ, thương hiệu...">
@@ -559,8 +601,42 @@
             </div>
             <div class="row g-4">
                 <div class="col-lg-4 col-md-6">
-                    <div class="footer-brand">WATCH<span>SHOP</span></div>
-                    <div class="footer-tagline">Đồng hồ chính hãng</div>
+                    <div class="d-flex align-items-center gap-2">
+                        <svg viewBox="0 0 64 64" style="width:40px;height:40px;flex:none;" role="img" aria-label="Logo WatchShop" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <linearGradient id="wsGoldF" x1="0" y1="0" x2="1" y2="1">
+                                    <stop offset="0" stop-color="#f0d97a"/>
+                                    <stop offset=".5" stop-color="#c9a227"/>
+                                    <stop offset="1" stop-color="#8f6f14"/>
+                                </linearGradient>
+                            </defs>
+                            <circle cx="32" cy="32" r="24.5" fill="#111111"/>
+                            <circle cx="32" cy="32" r="28.5" fill="none" stroke="url(#wsGoldF)" stroke-width="3.5"/>
+                            <g stroke="#e3c766" stroke-linecap="round">
+                                <line x1="32" y1="8" x2="32" y2="12.5" stroke-width="2.6"/>
+                                <line x1="44" y1="11.2" x2="42.3" y2="14.3" stroke-width="1.8"/>
+                                <line x1="52.8" y1="20" x2="49.8" y2="21.8" stroke-width="1.8"/>
+                                <line x1="56" y1="32" x2="51.5" y2="32" stroke-width="2.6"/>
+                                <line x1="52.8" y1="44" x2="49.8" y2="42.3" stroke-width="1.8"/>
+                                <line x1="44" y1="52.8" x2="42.3" y2="49.8" stroke-width="1.8"/>
+                                <line x1="32" y1="56" x2="32" y2="51.5" stroke-width="2.6"/>
+                                <line x1="20" y1="52.8" x2="21.8" y2="49.8" stroke-width="1.8"/>
+                                <line x1="11.2" y1="44" x2="14.3" y2="42.3" stroke-width="1.8"/>
+                                <line x1="8" y1="32" x2="12.5" y2="32" stroke-width="2.6"/>
+                                <line x1="11.2" y1="20" x2="14.3" y2="21.8" stroke-width="1.8"/>
+                                <line x1="20" y1="11.2" x2="21.8" y2="14.3" stroke-width="1.8"/>
+                            </g>
+                            <g stroke="#e3c766" stroke-linecap="round">
+                                <line x1="32" y1="32" x2="20.7" y2="25.5" stroke-width="3.4"/>
+                                <line x1="32" y1="32" x2="47.6" y2="23" stroke-width="2.6"/>
+                            </g>
+                            <circle cx="32" cy="32" r="2.6" fill="#e3c766"/>
+                        </svg>
+                        <div>
+                            <div class="footer-brand">WATCH<span>SHOP</span></div>
+                            <div class="footer-tagline">Đồng hồ chính hãng</div>
+                        </div>
+                    </div>
                     <p class="small mt-3 mb-0">Website bán đồng hồ chính hãng, chất lượng cao, giá tốt nhất thị trường. Đồng hành cùng bạn trên mọi hành trình.</p>
                     <div class="footer-social">
                         @if(config('contact.facebook'))<a href="{{ config('contact.facebook') }}" target="_blank" rel="noopener" title="Facebook của shop"><i class="fab fa-facebook-f"></i></a>@endif
