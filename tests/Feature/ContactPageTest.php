@@ -25,6 +25,16 @@ class ContactPageTest extends TestCase
             ->assertDontSee('Gửi tin nhắn cho chúng tôi');
     }
 
+    public function test_footer_shows_all_owner_social_channels(): void
+    {
+        $this->get(route('frontend.lienhe'))
+            ->assertOk()
+            ->assertSee('https://www.instagram.com/_vujuy')
+            ->assertSee('https://www.tiktok.com/@duduycutes1tg')
+            ->assertSee('https://zalo.me/0867797713')
+            ->assertDontSee('Đăng ký nhận tin');
+    }
+
     public function test_contact_page_without_zalo_and_facebook_still_shows_email(): void
     {
         config([

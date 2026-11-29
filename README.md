@@ -100,7 +100,7 @@ WatchShop mô phỏng quy trình bán đồng hồ trực tuyến:
 - Tra cứu thời hạn bảo hành 5 năm bằng số điện thoại mua hàng tại `/tra-cuu-bao-hanh`.
 - Đăng ký nhận thông báo khi sản phẩm hết hàng được nhập lại (ngay tại trang chi tiết sản phẩm); nếu đăng ký bằng email, hệ thống tự gởi email ngay khi phiếu nhập làm sản phẩm có hàng trở lại.
 - Xem trang chính sách giao hàng, đổi trả và bảo hành tại `/chinh-sach`.
-- Trang liên hệ `/lien-he` hiển thị kênh Zalo, Facebook và Gmail của chủ shop (cấu hình qua `CONTACT_*` trong `.env`).
+- Trang liên hệ `/lien-he` hiển thị kênh Zalo, Facebook và Gmail của chủ shop; chân trang có dải cam kết của shop và đủ 4 kênh Facebook, Instagram, TikTok, Zalo (cấu hình qua `CONTACT_*` trong `.env`).
 
 ### Dành cho nhân viên
 
@@ -351,7 +351,7 @@ Các lệnh tải dữ liệu bên ngoài cần kết nối mạng. Hãy kiểm 
 
 ## Kiểm thử và định dạng mã nguồn
 
-Bộ kiểm thử tự động hiện có **114 test** (PHPUnit, chạy trên SQLite in-memory), bao phủ luồng đặt hàng của khách có tài khoản và khách vãng lai, xác nhận thanh toán chuyển khoản 2 phía (khách báo chuyển khoản — admin đối soát), đăng nhập bằng số điện thoại và bằng Google, khôi phục mật khẩu qua email, email xác nhận đơn hàng, phân quyền nhân viên/admin, voucher theo đối tượng, đổi/trả, nhập kho, thông báo hàng về qua email, sắp xếp sản phẩm theo giá và trang liên hệ.
+Bộ kiểm thử tự động hiện có **115 test** (PHPUnit, chạy trên SQLite in-memory), bao phủ luồng đặt hàng của khách có tài khoản và khách vãng lai, xác nhận thanh toán chuyển khoản 2 phía (khách báo chuyển khoản — admin đối soát), đăng nhập bằng số điện thoại và bằng Google, khôi phục mật khẩu qua email, email xác nhận đơn hàng, phân quyền nhân viên/admin, voucher theo đối tượng, đổi/trả, nhập kho, thông báo hàng về qua email, sắp xếp sản phẩm theo giá và trang liên hệ.
 
 Chạy toàn bộ test:
 

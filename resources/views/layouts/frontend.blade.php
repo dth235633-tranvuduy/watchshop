@@ -225,6 +225,23 @@
         footer ul.list-unstyled li { margin-bottom: 9px; font-size: .9rem; }
         .pay-methods { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
         .pay-method { min-width: 52px; height: 34px; border: 1px solid #3a3a3a; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: .72rem; font-weight: 600; background: #171717; color: #d8d8d8; padding: 0 8px; }
+        .footer-trust { border-bottom: 1px solid #262626; padding-bottom: 30px; margin-bottom: 38px; }
+        .footer-trust .trust-item i { color: var(--ws-gold); font-size: 1.45rem; margin-bottom: 9px; }
+        .footer-trust .trust-item h6 { color: #fff; font-size: .92rem; margin-bottom: 2px; }
+        .footer-trust .trust-item p { font-size: .8rem; color: #9d9d9d; margin: 0; }
+        .footer-brand { font-size: 1.55rem; font-weight: 800; letter-spacing: .16em; color: #fff; line-height: 1.1; }
+        .footer-brand span { color: var(--ws-gold); }
+        .footer-tagline { color: var(--ws-gold-light); font-size: .78rem; letter-spacing: .28em; text-transform: uppercase; margin-top: 6px; }
+        footer h5 { position: relative; padding-bottom: 11px; }
+        footer h5::after { content: ''; position: absolute; left: 0; bottom: 0; width: 34px; height: 2px; background: var(--ws-gold); }
+        .footer-social { display: flex; gap: 10px; margin-top: 20px; }
+        .footer-social a { width: 38px; height: 38px; border: 1px solid #3a3a3a; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: #d8d8d8; font-size: .95rem; }
+        .footer-social a:hover { border-color: var(--ws-gold); background: var(--ws-gold); color: #0d0d0d; transform: translateY(-2px); }
+        .footer-social .zalo-txt { font-weight: 800; font-size: .72rem; }
+        .footer-contact { list-style: none; padding: 0; margin: 0; }
+        .footer-contact li { display: flex; gap: 10px; margin-bottom: 12px; font-size: .9rem; color: #cfcfcf; }
+        .footer-contact i { color: var(--ws-gold); margin-top: 3px; }
+        .footer-contact a { color: #cfcfcf; }
         .offcanvas-header { background: var(--ws-black); color: #fff; }
 
         @media (max-width: 991px) {
@@ -503,42 +520,93 @@
 
     <!-- Footer -->
     <footer>
+        @php
+            $footerZaloDigits = preg_replace('/\D+/', '', (string) config('contact.zalo'));
+            $footerZaloLink = $footerZaloDigits !== '' ? 'https://zalo.me/'.$footerZaloDigits : null;
+        @endphp
         <div class="container">
+            <div class="footer-trust">
+                <div class="row g-3 text-center">
+                    <div class="col-6 col-lg-3">
+                        <div class="trust-item">
+                            <i class="fas fa-gem"></i>
+                            <h6>Chính hãng 100%</h6>
+                            <p>Đền 20 lần nếu phát hiện hàng giả</p>
+                        </div>
+                    </div>
+                    <div class="col-6 col-lg-3">
+                        <div class="trust-item">
+                            <i class="fas fa-shield-halved"></i>
+                            <h6>Bảo hành 5 năm</h6>
+                            <p>Áp dụng cho mọi sản phẩm bán ra</p>
+                        </div>
+                    </div>
+                    <div class="col-6 col-lg-3">
+                        <div class="trust-item">
+                            <i class="fas fa-truck-fast"></i>
+                            <h6>Giao hàng toàn quốc</h6>
+                            <p>Miễn phí vận chuyển cho đơn từ 1.000.000đ</p>
+                        </div>
+                    </div>
+                    <div class="col-6 col-lg-3">
+                        <div class="trust-item">
+                            <i class="fas fa-rotate-left"></i>
+                            <h6>Đổi trả trong 7 ngày</h6>
+                            <p>Hoàn tiền về tài khoản trong 2–5 ngày làm việc</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
             <div class="row g-4">
-                <div class="col-lg-3 col-md-6">
-                    <h5><i class="fas fa-clock me-2" style="color:var(--ws-gold);"></i>Watch Shop</h5>
-                    <p class="small">Website bán đồng hồ chính hãng, chất lượng cao, giá tốt nhất thị trường. Đồng hành cùng bạn trên mọi hành trình.</p>
+                <div class="col-lg-4 col-md-6">
+                    <div class="footer-brand">WATCH<span>SHOP</span></div>
+                    <div class="footer-tagline">Đồng hồ chính hãng</div>
+                    <p class="small mt-3 mb-0">Website bán đồng hồ chính hãng, chất lượng cao, giá tốt nhất thị trường. Đồng hành cùng bạn trên mọi hành trình.</p>
+                    <div class="footer-social">
+                        @if(config('contact.facebook'))<a href="{{ config('contact.facebook') }}" target="_blank" rel="noopener" title="Facebook của shop"><i class="fab fa-facebook-f"></i></a>@endif
+                        @if(config('contact.instagram'))<a href="{{ config('contact.instagram') }}" target="_blank" rel="noopener" title="Instagram của shop"><i class="fab fa-instagram"></i></a>@endif
+                        @if(config('contact.tiktok'))<a href="{{ config('contact.tiktok') }}" target="_blank" rel="noopener" title="TikTok của shop"><i class="fab fa-tiktok"></i></a>@endif
+                        @if($footerZaloLink)<a href="{{ $footerZaloLink }}" target="_blank" rel="noopener" title="Zalo của shop"><span class="zalo-txt">Zalo</span></a>@endif
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-6">
+                    <h5>Khám phá</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="{{ route('frontend.home') }}">Trang chủ</a></li>
+                        <li><a href="{{ route('frontend.sanpham') }}">Sản phẩm</a></li>
+                        <li><a href="{{ route('frontend.chinhsach') }}">Chính sách</a></li>
+                        <li><a href="{{ route('frontend.tuyendung') }}">Tuyển dụng</a></li>
+                        <li><a href="{{ route('frontend.lienhe') }}">Liên hệ</a></li>
+                    </ul>
                 </div>
                 <div class="col-lg-3 col-md-6">
                     <h5>Hỗ trợ khách hàng</h5>
                     <ul class="list-unstyled">
-                        <li><a href="{{ route('frontend.lienhe') }}"><i class="fas fa-headset me-2"></i>Liên hệ hỗ trợ</a></li>
                         <li><a href="{{ route('frontend.tracuu.donhang') }}"><i class="fas fa-magnifying-glass me-2"></i>Tra cứu đơn hàng</a></li>
                         <li><a href="{{ route('frontend.tracuu.baohanh') }}"><i class="fas fa-shield-halved me-2"></i>Tra cứu bảo hành</a></li>
                         <li><a href="{{ route('frontend.chinhsach') }}#giao-hang"><i class="fas fa-shipping-fast me-2"></i>Chính sách giao hàng</a></li>
                         <li><a href="{{ route('frontend.chinhsach') }}#doi-tra"><i class="fas fa-undo me-2"></i>Chính sách đổi trả</a></li>
-                        <li><a href="{{ route('frontend.tuyendung') }}"><i class="fas fa-briefcase me-2"></i>Tuyển dụng</a></li>
+                        <li><a href="{{ route('frontend.chinhsach') }}#bao-hanh"><i class="fas fa-award me-2"></i>Chính sách bảo hành</a></li>
+                        <li><a href="{{ route('frontend.lienhe') }}"><i class="fas fa-headset me-2"></i>Liên hệ hỗ trợ</a></li>
                     </ul>
                 </div>
                 <div class="col-lg-3 col-md-6">
-                    <h5>Phương thức thanh toán</h5>
-                    <div class="pay-methods">
-                        <span class="pay-method">Tiền mặt</span><span class="pay-method">Visa</span><span class="pay-method">MoMo</span><span class="pay-method">ZaloPay</span><span class="pay-method">ATM</span>
-                    </div>
-                    <div class="mt-3">
-                        @if(config('contact.facebook'))<a href="{{ config('contact.facebook') }}" target="_blank" rel="noopener" class="me-3"><i class="fab fa-facebook-f"></i></a>@endif
-                        <a href="#" class="me-3"><i class="fab fa-instagram"></i></a>
-                        <a href="#"><i class="fab fa-tiktok"></i></a>
-                    </div>
-                </div>
-                <div class="col-lg-3 col-md-6">
-                    <h5>Đăng ký nhận tin</h5>
-                    <form class="d-flex"><input type="email" class="form-control form-control-sm" placeholder="Email của bạn"><button class="btn btn-gold btn-sm ms-2">Gửi</button></form>
-                    <p class="small mt-3">Nhận thông tin khuyến mãi và sản phẩm mới.</p>
+                    <h5>Liên hệ</h5>
+                    <ul class="footer-contact">
+                        <li><i class="fas fa-map-marker-alt"></i><span>123 Đường Đồng Hồ, Quận 1, TP. Hồ Chí Minh</span></li>
+                        <li><i class="fas fa-phone"></i><a href="tel:{{ preg_replace('/\D+/', '', (string) config('contact.hotline')) }}">{{ config('contact.hotline') }}</a></li>
+                        <li><i class="fas fa-envelope"></i><a href="mailto:{{ config('contact.email') }}">{{ config('contact.email') }}</a></li>
+                        <li><i class="fas fa-clock"></i><span>8:00 - 21:00 (Thứ 2 - Chủ Nhật)</span></li>
+                    </ul>
                 </div>
             </div>
             <hr class="my-4" style="border-color:#2a2a2a;">
-            <div class="text-center small">&copy; {{ date('Y') }} Watch Shop. All rights reserved.</div>
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-3 pb-2">
+                <div class="small text-center text-md-start">&copy; {{ date('Y') }} WatchShop. Mọi quyền được bảo lưu. Giá trên website đã bao gồm VAT.</div>
+                <div class="pay-methods" style="margin-top:0;">
+                    <span class="pay-method">COD</span><span class="pay-method">VietQR</span><span class="pay-method">Chuyển khoản</span>
+                </div>
+            </div>
         </div>
     </footer>
 
