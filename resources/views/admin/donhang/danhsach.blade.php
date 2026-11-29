@@ -53,10 +53,40 @@
             </div>
         </form>
 
-        <div class="d-flex justify-content-end mb-3">
-            <a href="{{ route('admin.donhang.xuat', $filters) }}" class="btn btn-success">
+        <div class="d-flex justify-content-end gap-2 mb-3">
+            <button type="button" class="btn btn-outline-gold" data-bs-toggle="modal" data-bs-target="#importDonHangModal">
+                <i class="fas fa-file-import me-1"></i>Nhập Excel
+            </button>
+            <a href="{{ route('admin.donhang.xuat', $filters) }}" class="btn btn-outline-gold">
                 <i class="fas fa-file-excel me-1"></i>Xuất Excel
             </a>
+        </div>
+
+        <div class="modal fade" id="importDonHangModal" tabindex="-1" aria-labelledby="importDonHangModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <form method="POST" action="{{ route('admin.donhang.nhap') }}" enctype="multipart/form-data">
+                        @csrf
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="importDonHangModalLabel">Nhập đơn hàng từ Excel</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <label for="donHangExcelFile" class="form-label fw-semibold">Chọn file XLSX hoặc XLS</label>
+                            <input id="donHangExcelFile" name="file" type="file" accept=".xlsx,.xls" class="form-control" required>
+                            <div class="form-text">
+                                Mỗi dòng là <strong>một đơn hàng với một sản phẩm</strong>. Cột bắt buộc: <strong>Tên người nhận</strong>, <strong>SĐT giao hàng</strong>, <strong>Địa chỉ giao hàng</strong>, <strong>Tên sản phẩm</strong> (phải có sẵn trong hệ thống), <strong>Số lượng</strong>.
+                                Cột tùy chọn: <strong>Đơn giá</strong> (để trống = lấy giá đang bán trên web), <strong>Thanh toán</strong> (cod hoặc bank), <strong>Tình trạng</strong> (để trống = Chờ xác nhận), <strong>Ghi chú</strong>.
+                                Đơn nhập vào sẽ trừ tồn kho như đơn đặt trên web. Sau khi tải lên, bạn sẽ được xem trước và chỉnh sửa dữ liệu trước khi nhập.
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                            <button type="submit" class="btn btn-gold"><i class="fas fa-eye me-1"></i>Tải lên &amp; Xem trước</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
         </div>
 
         <table class="table table-bordered table-hover bg-white shadow">

@@ -553,6 +553,35 @@
         });
     });
     </script>
+    <script>
+        // Giữ nguyên vị trí cuộn của menu admin sau mỗi lần chuyển trang:
+        // khôi phục vị trí đã lưu và đảm bảo mục đang active luôn nằm trong
+        // tầm nhìn, tránh việc menu tự nhảy về đầu trang.
+        (function () {
+            var menu = document.querySelector('.sidebar-menu');
+            if (!menu) {
+                return;
+            }
+
+            var saved = sessionStorage.getItem('ws-admin-sidebar-scroll');
+            if (saved !== null) {
+                menu.scrollTop = parseInt(saved, 10) || 0;
+            }
+
+            var active = menu.querySelector('.nav-link.active');
+            if (active) {
+                var menuRect = menu.getBoundingClientRect();
+                var linkRect = active.getBoundingClientRect();
+                if (linkRect.top < menuRect.top || linkRect.bottom > menuRect.bottom) {
+                    active.scrollIntoView({ block: 'nearest' });
+                }
+            }
+
+            menu.addEventListener('scroll', function () {
+                sessionStorage.setItem('ws-admin-sidebar-scroll', String(menu.scrollTop));
+            }, { passive: true });
+        })();
+    </script>
     @stack('scripts')
 </body>
 </html>

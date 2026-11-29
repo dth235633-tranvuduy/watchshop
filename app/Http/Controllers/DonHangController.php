@@ -2,13 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Imports\DonHangImport;
 use App\Models\DonHang;
 use App\Models\DonHang_ChiTiet;
 use App\Models\TinhTrang;
 use App\Models\Voucher;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Maatwebsite\Excel\Facades\Excel;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Style\Color;
@@ -291,5 +294,98 @@ class DonHangController extends Controller
         $donhang->delete();
 
         return redirect()->route('admin.donhang.danhsach')->with('success', 'Xóa đơn hàng thành công.');
+    }
+
+    public function postNhap(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'file' => ['required', 'file', 'mimes:xlsx,xls', 'max:20480'],
+        ], [
+            'file.required' => 'Vui lòng chọn file cần nhập.',
+            'file.mimes' => 'File phải có định dạng XLSX hoặc XLS.',
+            'file.max' => 'File không được vượt quá 20MB.',
+        ]);
+
+        $import = new DonHangImport;
+
+        try {
+            Excel::import($import, $request->file('file'));
+        } catch (\Throwable $exception) {
+            return back()->with('error', 'Không đọc được file: '.$exception->getMessage());
+        }
+
+        if (empty($import->rows)) {
+            return back()->with('error', 'File không có dòng dữ liệu nào.');
+        }
+
+        session(['nhap_excel_donhang' => $import->rows]);
+
+        return redirect()->route('admin.donhang.nhap.xemtruoc');
+    }
+
+    public function getNhapXemTruoc()
+    {
+        $rows = session('nhap_excel_donhang');
+
+        if (empty($rows)) {
+            return redirect()->route('admin.donhang.danhsach')
+                ->with('error', 'Không có dữ liệu nhập để xem trước. Vui lòng chọn file lại.');
+        }
+
+        return view('admin.excel.xem-truoc', [
+            'tieuDe' => 'Xem trước nhập Đơn hàng',
+            'cot' => [
+                ['key' => 'tennguoinhan', 'label' => 'Tên người nhận', 'width' => '170px'],
+                ['key' => 'dienthoaigiaohang', 'label' => 'SĐT giao hàng'],
+                ['key' => 'diachigiaohang', 'label' => 'Địa chỉ giao hàng', 'width' => '200px'],
+                ['key' => 'tensanpham', 'label' => 'Tên sản phẩm', 'width' => '200px'],
+                ['key' => 'soluong', 'label' => 'Số lượng', 'type' => 'number'],
+                ['key' => 'dongia', 'label' => 'Đơn giá bán (đ) — 0 = giá web', 'type' => 'number'],
+                ['key' => 'phuongthucthanhtoan', 'label' => 'Thanh toán (cod/bank)'],
+                ['key' => 'tinhtrang', 'label' => 'Tình trạng'],
+                ['key' => 'ghichu', 'label' => 'Ghi chú'],
+            ],
+            'rows' => $rows,
+            'routeXacNhan' => route('admin.donhang.nhap.xacnhan'),
+            'routeHuy' => route('admin.donhang.nhap.huy'),
+            'routeQuayLai' => route('admin.donhang.danhsach'),
+        ]);
+    }
+
+    public function postNhapXacNhan(Request $request): RedirectResponse
+    {
+        if (empty(session('nhap_excel_donhang'))) {
+            return redirect()->route('admin.donhang.danhsach')
+                ->with('error', 'Không có dữ liệu nhập để xác nhận. Vui lòng chọn file lại.');
+        }
+
+        $import = new DonHangImport;
+        $daNhap = 0;
+        $boQua = 0;
+
+        foreach ((array) $request->input('rows', []) as $dong) {
+            if (is_array($dong) && $import->luu($dong)) {
+                $daNhap++;
+            } else {
+                $boQua++;
+            }
+        }
+
+        session()->forget('nhap_excel_donhang');
+
+        $message = "Đã nhập {$daNhap} đơn hàng.";
+        if ($boQua > 0) {
+            $message .= " Bỏ qua {$boQua} dòng thiếu dữ liệu, sản phẩm chưa có hoặc không đủ tồn kho.";
+        }
+
+        return redirect()->route('admin.donhang.danhsach')
+            ->with($daNhap > 0 ? 'success' : 'error', $message);
+    }
+
+    public function getNhapHuy(): RedirectResponse
+    {
+        session()->forget('nhap_excel_donhang');
+
+        return redirect()->route('admin.donhang.danhsach')->with('success', 'Đã hủy nhập Excel.');
     }
 }

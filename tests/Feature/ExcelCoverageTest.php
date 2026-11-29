@@ -6,6 +6,7 @@ use App\Models\HangSanXuat;
 use App\Models\LoaiSanPham;
 use App\Models\NhaCungCap;
 use App\Models\SanPham;
+use App\Models\TinhTrang;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -52,6 +53,7 @@ class ExcelCoverageTest extends TestCase
             'admin.thongke.xuat',
             'admin.chatlieuday.xuat',
             'admin.phongcach.xuat',
+            'admin.donhang.xuat',
         ];
 
         foreach ($routes as $routeName) {
@@ -118,6 +120,62 @@ class ExcelCoverageTest extends TestCase
         $this->assertDatabaseHas('chatlieuday', ['tenchatlieu' => 'Dây da cá sấu']);
         $this->assertDatabaseHas('chatlieuday', ['tenchatlieu' => 'Dây thép không gỉ']);
         $this->assertDatabaseCount('chatlieuday', 2);
+    }
+
+    public function test_order_import_previews_then_creates_order_and_deducts_stock(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $loai = LoaiSanPham::create(['tenloai' => 'Đồng hồ nam', 'tenloai_slug' => 'dong-ho-nam']);
+        $hang = HangSanXuat::create(['tenhang' => 'Rolex', 'tenhang_slug' => 'rolex']);
+        $product = SanPham::create([
+            'loaisanpham_id' => $loai->id,
+            'hangsanxuat_id' => $hang->id,
+            'tensanpham' => 'Rolex Import Test',
+            'tensanpham_slug' => 'rolex-import-test',
+            'soluong' => 10,
+            'dongia' => 1000000,
+            'giamgia' => 10,
+        ]);
+        TinhTrang::create(['tinhtrang' => 'Chờ xác nhận']);
+
+        $path = $this->taoFileXlsx([
+            ['Tên người nhận', 'SĐT giao hàng', 'Địa chỉ giao hàng', 'Tên sản phẩm', 'Số lượng', 'Đơn giá', 'Thanh toán', 'Tình trạng'],
+            ['Nguyễn Văn A', '0901234567', '123 Lê Lợi, Quận 1', 'Rolex Import Test', 2, 0, 'cod', ''],
+            ['Trần Thị B', '0907654321', '45 Hai Bà Trưng, Quận 3', 'Đồng hồ không tồn tại', 1, 0, 'cod', ''],
+        ], 'donhang-');
+
+        try {
+            $this->actingAs($admin)->post('/admin/donhang/nhap', [
+                'file' => $this->uploadedFile($path, 'don-hang.xlsx'),
+            ])->assertRedirect(route('admin.donhang.nhap.xemtruoc'));
+
+            $this->assertDatabaseCount('donhang', 0);
+
+            $rows = session('nhap_excel_donhang');
+            $this->assertNull($rows[0]['_loi']);
+            $this->assertNotNull($rows[1]['_loi']);
+
+            $this->post(route('admin.donhang.nhap.xacnhan'), ['rows' => $rows])
+                ->assertRedirect(route('admin.donhang.danhsach'));
+        } finally {
+            @unlink($path);
+        }
+
+        // Đơn giá để trống -> tự lấy giá web đã giảm 10%: 1.000.000 x 90% = 900.000; tổng tiền 2 x 900.000.
+        $this->assertDatabaseHas('donhang', [
+            'tennguoinhan' => 'Nguyễn Văn A',
+            'dienthoaigiaohang' => '0901234567',
+            'tongtien' => 1800000,
+            'phuongthucthanhtoan' => 'cod',
+            'user_id' => null,
+        ]);
+        $this->assertDatabaseHas('donhang_chitiet', [
+            'sanpham_id' => $product->id,
+            'soluongban' => 2,
+            'dongiaban' => 900000,
+        ]);
+        $this->assertDatabaseCount('donhang', 1);
+        $this->assertDatabaseHas('sanpham', ['id' => $product->id, 'soluong' => 8]);
     }
 
     public function test_kho_excel_confirm_uses_edited_quantities_and_prices(): void

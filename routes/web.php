@@ -221,6 +221,10 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'active', 'role:admi
     // --- DonHang ---
     Route::get('/donhang', [DonHangController::class, 'getDanhSach'])->name('donhang.danhsach');
     Route::get('/donhang/xuat-excel', [DonHangController::class, 'exportExcel'])->name('donhang.xuat');
+    Route::post('/donhang/nhap', [DonHangController::class, 'postNhap'])->name('donhang.nhap');
+    Route::get('/donhang/nhap/xem-truoc', [DonHangController::class, 'getNhapXemTruoc'])->name('donhang.nhap.xemtruoc');
+    Route::post('/donhang/nhap/xac-nhan', [DonHangController::class, 'postNhapXacNhan'])->name('donhang.nhap.xacnhan');
+    Route::get('/donhang/nhap/huy', [DonHangController::class, 'getNhapHuy'])->name('donhang.nhap.huy');
     Route::get('/donhang/{id}/in', [DonHangController::class, 'getIn'])->name('donhang.in');
     Route::get('/donhang/sua/{id}', [DonHangController::class, 'getSua'])->name('donhang.sua');
     Route::post('/donhang/sua/{id}', [DonHangController::class, 'postSua'])->name('donhang.postsua');
