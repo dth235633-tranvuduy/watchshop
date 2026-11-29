@@ -100,7 +100,8 @@ class SanPhamKhoLogicTest extends TestCase
         [$loai, $hang] = $this->taoDanhMuc();
 
         // Thiếu hình ảnh (trường bắt buộc): phải hiện khung đỏ liệt kê lỗi
-        // ngay đầu trang thay vì chỉ báo đỏ nhỏ dưới từng ô nhập.
+        // ngay đầu trang thay vì chỉ báo đỏ nhỏ dưới từng ô nhập, và nội dung
+        // lỗi phải là tiếng Việt chứ không phải mã khóa "validation.required".
         $this->actingAs($admin);
         $this->from(route('admin.sanpham.them'))->followingRedirects()->post('/admin/sanpham/them', [
             'loaisanpham_id' => $loai->id,
@@ -110,7 +111,37 @@ class SanPhamKhoLogicTest extends TestCase
             'danhgia' => 5,
         ])
             ->assertOk()
-            ->assertSee('Chưa lưu được');
+            ->assertSee('Chưa lưu được')
+            ->assertSee('không được để trống')
+            ->assertDontSee('validation.required');
+    }
+
+    public function test_add_product_with_only_spec_fields_saves_description_and_defaults(): void
+    {
+        Storage::fake('private');
+        $admin = User::factory()->create(['role' => 'admin']);
+        [$loai, $hang] = $this->taoDanhMuc();
+
+        // Gửi đúng các trường mà form Thêm mới thật sự có: không giamgia,
+        // không danhgia, mô tả nằm ở field "mota".
+        $this->actingAs($admin)->post('/admin/sanpham/them', [
+            'loaisanpham_id' => $loai->id,
+            'hangsanxuat_id' => $hang->id,
+            'tensanpham' => 'Sản phẩm chỉ có thông số',
+            'chatlieuday' => 'Dây kim loại',
+            'phongcach' => 'Sang trọng',
+            'matkinh' => 'Kính Sapphire',
+            'dochieunuoc' => '100m',
+            'mota' => 'Mô tả chi tiết của sản phẩm.',
+            'hinhanh' => UploadedFile::fake()->image('dong-ho.jpg'),
+        ])->assertRedirect(route('admin.sanpham.them'));
+
+        $this->assertDatabaseHas('sanpham', [
+            'tensanpham' => 'Sản phẩm chỉ có thông số',
+            'motasanpham' => 'Mô tả chi tiết của sản phẩm.',
+            'giamgia' => 0,
+            'danhgia' => 5,
+        ]);
     }
 
     public function test_product_update_changes_specs_but_never_stock_or_price(): void

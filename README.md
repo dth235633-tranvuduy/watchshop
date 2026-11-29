@@ -353,7 +353,7 @@ Các lệnh tải dữ liệu bên ngoài cần kết nối mạng. Hãy kiểm 
 
 ## Kiểm thử và định dạng mã nguồn
 
-Bộ kiểm thử tự động hiện có **129 test** (PHPUnit, chạy trên SQLite in-memory), bao phủ luồng đặt hàng của khách có tài khoản và khách vãng lai, xác nhận thanh toán chuyển khoản 2 phía (khách báo chuyển khoản — admin đối soát), đăng nhập bằng số điện thoại và bằng Google, khôi phục mật khẩu qua email, email xác nhận đơn hàng, phân quyền nhân viên/admin, voucher theo đối tượng, đổi/trả, nhập kho, nhập Excel qua bước xem trước/chỉnh sửa và xuất Excel ở mọi module quản trị, thông báo hàng về qua email, sắp xếp sản phẩm theo giá và trang liên hệ.
+Bộ kiểm thử tự động hiện có **130 test** (PHPUnit, chạy trên SQLite in-memory), bao phủ luồng đặt hàng của khách có tài khoản và khách vãng lai, xác nhận thanh toán chuyển khoản 2 phía (khách báo chuyển khoản — admin đối soát), đăng nhập bằng số điện thoại và bằng Google, khôi phục mật khẩu qua email, email xác nhận đơn hàng, phân quyền nhân viên/admin, voucher theo đối tượng, đổi/trả, nhập kho, nhập Excel qua bước xem trước/chỉnh sửa và xuất Excel ở mọi module quản trị, thông báo hàng về qua email, sắp xếp sản phẩm theo giá và trang liên hệ.
 
 Chạy toàn bộ test:
 

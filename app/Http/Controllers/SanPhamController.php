@@ -40,8 +40,11 @@ class SanPhamController extends Controller
             'hangsanxuat_id' => 'required|exists:hangsanxuat,id',
             'tensanpham' => 'required|string|max:255|unique:sanpham,tensanpham',
             'hinhanh' => 'required|image|mimes:jpeg,png,jpg,gif|max:2048',
-            'giamgia' => ['required', 'integer', 'between:0,100'],
-            'danhgia' => ['required', 'numeric', 'between:0,5'],
+            // Form thêm mới chỉ khai báo thông số nên không có ô giảm giá /
+            // đánh giá: hai giá trị này là tùy chọn, mặc định 0% và 5 sao,
+            // cần chỉnh thì vào form Sửa sản phẩm.
+            'giamgia' => ['nullable', 'integer', 'between:0,100'],
+            'danhgia' => ['nullable', 'numeric', 'between:0,5'],
             'chatlieuday' => ['nullable', 'string', 'max:255'],
             'phongcach' => ['nullable', 'string', 'max:255'],
             'matkinh' => ['nullable', 'string', 'max:255'],
@@ -65,9 +68,10 @@ class SanPhamController extends Controller
             'soluong' => 0,
             'dongia' => 0,
             'hinhanh' => $path,
-            'motasanpham' => $request->motasanpham,
-            'giamgia' => $request->giamgia,
-            'danhgia' => $request->danhgia,
+            // Form thêm mới đặt tên ô mô tả là "mota" (form Sửa dùng "motasanpham").
+            'motasanpham' => $request->input('mota', $request->input('motasanpham')),
+            'giamgia' => $request->giamgia ?? 0,
+            'danhgia' => $request->danhgia ?? 5,
             'chatlieuday' => $request->chatlieuday,
             'phongcach' => $request->phongcach,
             'matkinh' => $request->matkinh,
