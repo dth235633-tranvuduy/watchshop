@@ -71,6 +71,48 @@ class SanPhamKhoLogicTest extends TestCase
         ]);
     }
 
+    public function test_add_product_success_pops_a_message_box(): void
+    {
+        Storage::fake('private');
+        $admin = User::factory()->create(['role' => 'admin']);
+        [$loai, $hang] = $this->taoDanhMuc();
+
+        $this->actingAs($admin)->post('/admin/sanpham/them', [
+            'loaisanpham_id' => $loai->id,
+            'hangsanxuat_id' => $hang->id,
+            'tensanpham' => 'Sản phẩm có hộp thông báo',
+            'hinhanh' => UploadedFile::fake()->image('dong-ho.jpg'),
+            'giamgia' => 0,
+            'danhgia' => 5,
+        ])->assertRedirect(route('admin.sanpham.them'));
+
+        // Trang đích phải chứa hộp thông báo (modal) kèm nội dung thành công
+        // để người dùng biết chắc thao tác đã thành công.
+        $this->get(route('admin.sanpham.them'))
+            ->assertOk()
+            ->assertSee('flashMessageModal', false)
+            ->assertSee('Thêm sản phẩm thành công');
+    }
+
+    public function test_invalid_product_save_shows_an_error_summary(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        [$loai, $hang] = $this->taoDanhMuc();
+
+        // Thiếu hình ảnh (trường bắt buộc): phải hiện khung đỏ liệt kê lỗi
+        // ngay đầu trang thay vì chỉ báo đỏ nhỏ dưới từng ô nhập.
+        $this->actingAs($admin);
+        $this->from(route('admin.sanpham.them'))->followingRedirects()->post('/admin/sanpham/them', [
+            'loaisanpham_id' => $loai->id,
+            'hangsanxuat_id' => $hang->id,
+            'tensanpham' => 'Sản phẩm thiếu ảnh',
+            'giamgia' => 0,
+            'danhgia' => 5,
+        ])
+            ->assertOk()
+            ->assertSee('Chưa lưu được');
+    }
+
     public function test_product_update_changes_specs_but_never_stock_or_price(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);

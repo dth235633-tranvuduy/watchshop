@@ -489,14 +489,48 @@
     </a>
 
     <main class="container-xxl py-4">
-        @if(session('success'))
-            <div class="alert alert-success rounded-3">{{ session('success') }}</div>
-        @endif
-        @if(session('error'))
-            <div class="alert alert-danger rounded-3">{{ session('error') }}</div>
+        @if($errors->any())
+            <div class="alert alert-danger rounded-3">
+                <div class="fw-semibold mb-1"><i class="fas fa-triangle-exclamation me-1"></i>Chưa lưu được — vui lòng kiểm tra lại:</div>
+                <ul class="mb-0 ps-3">
+                    @foreach($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
         @endif
         @yield('content')
     </main>
+
+    @if(session('success') || session('error'))
+        <div class="modal fade" id="flashMessageModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0 shadow">
+                    @if(session('success'))
+                        <div class="modal-header bg-success text-white border-0">
+                            <h5 class="modal-title"><i class="fas fa-circle-check me-2"></i>Thành công</h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                        </div>
+                        <div class="modal-body">{{ session('success') }}</div>
+                    @else
+                        <div class="modal-header bg-danger text-white border-0">
+                            <h5 class="modal-title"><i class="fas fa-triangle-exclamation me-2"></i>Chưa thực hiện được</h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                        </div>
+                        <div class="modal-body">{{ session('error') }}</div>
+                    @endif
+                    <div class="modal-footer border-0">
+                        <button type="button" class="btn btn-gold px-4" data-bs-dismiss="modal">Đã hiểu</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                new bootstrap.Modal(document.getElementById('flashMessageModal')).show();
+            });
+        </script>
+    @endif
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
