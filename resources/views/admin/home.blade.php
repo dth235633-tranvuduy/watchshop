@@ -156,12 +156,14 @@
             @php
                 $doanhThu = (float) $stats['doanhthu'];
                 $doanhThuGon = $doanhThu >= 1000000000
-                    ? rtrim(rtrim(number_format($doanhThu / 1000000000, 2, ',', '.'), '0'), ',').' tỷ đ'
+                    ? rtrim(rtrim(number_format($doanhThu / 1000000000, 1, ',', '.'), '0'), ',').'tỷ đ'
                     : ($doanhThu >= 1000000
-                        ? rtrim(rtrim(number_format($doanhThu / 1000000, 2, ',', '.'), '0'), ',').' triệu đ'
-                        : number_format($doanhThu, 0, ',', '.').' đ');
+                        ? rtrim(rtrim(number_format($doanhThu / 1000000, 1, ',', '.'), '0'), ',').'tr đ'
+                        : ($doanhThu >= 1000
+                            ? number_format(round($doanhThu / 1000), 0, ',', '.').'k đ'
+                            : number_format($doanhThu, 0, ',', '.').' đ'));
             @endphp
-            <div class="kpi-value" id="kpiDoanhThu">{{ $doanhThuGon }}</div>
+            <div class="kpi-value text-nowrap" id="kpiDoanhThu">{{ $doanhThuGon }}</div>
             <div class="kpi-label">Tổng doanh thu</div>
             <div class="small" id="kpiDoanhThuDayDu" style="opacity:.65;">{{ number_format($doanhThu, 0, ',', '.') }} đ</div>
         </div>
@@ -432,12 +434,12 @@
             });
         }
         function soNguyen(v) { return Number(v).toLocaleString('vi-VN'); }
-        function rutGon(x) { return x.toLocaleString('vi-VN', { minimumFractionDigits: 0, maximumFractionDigits: 2 }); }
+        function rutGon(x) { return x.toLocaleString('vi-VN', { minimumFractionDigits: 0, maximumFractionDigits: 1 }); }
         function soGon(v) {
             v = Number(v);
-            if (v >= 1000000000) { return rutGon(v / 1000000000) + ' tỷ đ'; }
-            if (v >= 1000000) { return rutGon(v / 1000000) + ' triệu đ'; }
-            if (v >= 1000) { return rutGon(v / 1000) + ' nghìn đ'; }
+            if (v >= 1000000000) { return rutGon(v / 1000000000) + 'tỷ đ'; }
+            if (v >= 1000000) { return rutGon(v / 1000000) + 'tr đ'; }
+            if (v >= 1000) { return Math.round(v / 1000).toLocaleString('vi-VN') + 'k đ'; }
             return soNguyen(v) + ' đ';
         }
         function setText(id, txt) {

@@ -107,7 +107,7 @@ class DashboardLiveTest extends TestCase
             ->get(route('admin.home'))
             ->assertOk()
             ->assertSee('liveTime')
-            ->assertSee('66,65 triệu đ')
+            ->assertSee('66,6tr đ')
             ->assertSee('66.649.121 đ')
             ->assertSee('id="kpiUngVien"', false);
     }
