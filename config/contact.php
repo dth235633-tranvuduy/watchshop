@@ -13,8 +13,8 @@ return [
     |
     */
 
-    'zalo' => env('CONTACT_ZALO', ''),
-    'facebook' => env('CONTACT_FACEBOOK', ''),
+    'zalo' => env('CONTACT_ZALO', '0867797713'),
+    'facebook' => env('CONTACT_FACEBOOK', 'https://www.facebook.com/share/196ZDAm1xs/?mibextid=wwXIfr'),
     'email' => env('CONTACT_EMAIL', 'tvduy21112005@gmail.com'),
     'hotline' => env('CONTACT_HOTLINE', '0909 123 456'),
 ];
