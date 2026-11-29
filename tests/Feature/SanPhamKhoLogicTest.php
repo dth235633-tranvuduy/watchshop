@@ -60,7 +60,7 @@ class SanPhamKhoLogicTest extends TestCase
             'hinhanh' => UploadedFile::fake()->image('dong-ho.jpg'),
             'giamgia' => 0,
             'danhgia' => 5,
-        ])->assertRedirect(route('admin.sanpham.danhsach'));
+        ])->assertRedirect(route('admin.sanpham.them'));
 
         $this->assertDatabaseHas('sanpham', [
             'tensanpham' => 'Sản phẩm bắt đầu từ kho 0',

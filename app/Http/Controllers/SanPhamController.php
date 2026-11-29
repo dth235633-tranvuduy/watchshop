@@ -79,7 +79,9 @@ class SanPhamController extends Controller
             'dochieunuoc' => $request->dochieunuoc,
         ]);
 
-        return redirect()->route('admin.sanpham.danhsach')->with('success', 'Thêm sản phẩm thành công.');
+        // Lưu xong quay lại form thêm mới (đã trống) kèm thông báo thành công,
+        // để thêm liên tiếp nhiều sản phẩm mà không phải mở lại trang.
+        return redirect()->route('admin.sanpham.them')->with('success', 'Thêm sản phẩm thành công. Sản phẩm đang có tồn kho 0 — hãy tạo Phiếu nhập ở mục Kho hàng để nhập số lượng và giá nhập.');
     }
 
     public function getSua(int $id)
