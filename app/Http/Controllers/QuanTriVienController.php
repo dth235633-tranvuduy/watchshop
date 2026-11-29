@@ -9,6 +9,7 @@ use App\Models\DonHang_ChiTiet;
 use App\Models\DonUngTuyen;
 use App\Models\SanPham;
 use App\Models\User;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -21,6 +22,72 @@ class QuanTriVienController extends Controller
      * feeds the timeline, otherwise the view renders a graceful empty state.
      */
     public function getHome()
+    {
+        return view('admin.home', $this->duLieuDashboard());
+    }
+
+    /**
+     * Dữ liệu dashboard dạng JSON để trang tự cập nhật trực tiếp (polling)
+     * mà không cần tải lại. Số liệu doanh thu chỉ trả về cho admin, khớp
+     * với những gì giao diện của từng vai trò đang hiển thị.
+     */
+    public function getDuLieuCapNhat(Request $request): JsonResponse
+    {
+        $data = $this->duLieuDashboard();
+        $laAdmin = $request->user()?->role === 'admin';
+
+        $payload = [
+            'cap_nhat_luc' => now()->format('H:i:s'),
+            'stats' => [
+                'donhang' => $data['stats']['donhang'],
+                'donhang_moi' => $data['stats']['donhang_moi'],
+                'khachhang_moi' => $data['stats']['khachhang_moi'],
+                'ungvien' => $data['stats']['ungvien'],
+            ],
+            'donhang_moi_nhat' => $data['donhangMoi']->map(fn (DonHang $dh): array => [
+                'id' => $dh->id,
+                'khach' => $dh->tennguoinhan,
+                'tinhtrang' => $dh->TinhTrang?->tinhtrang ?? '',
+                'ngay' => $dh->created_at?->format('d/m/Y') ?? '',
+            ])->all(),
+            'sap_het_hang' => $data['sapHetHang']->map(fn (SanPham $sp): array => [
+                'tensanpham' => $sp->tensanpham,
+                'soluong' => (int) $sp->soluong,
+            ])->all(),
+            'trang_thai_don' => $data['orderStatuses']->map(fn ($row): array => [
+                'tinhtrang' => $row->tinhtrang,
+                'tong' => (int) $row->total,
+            ])->all(),
+            'top_san_pham' => $data['topProducts']->map(function (DonHang_ChiTiet $item) use ($laAdmin): array {
+                $row = [
+                    'tensanpham' => $item->SanPham?->tensanpham ?? 'Sản phẩm đã xóa',
+                    'soluong' => (int) $item->total_quantity,
+                ];
+                if ($laAdmin) {
+                    $row['doanhthu'] = (float) $item->total_revenue;
+                }
+
+                return $row;
+            })->all(),
+        ];
+
+        if ($laAdmin) {
+            $payload['stats']['doanhthu'] = $data['stats']['doanhthu'];
+            $payload['chart'] = $data['chart'];
+            $payload['daily_chart'] = $data['dailyChart'];
+            $payload['hoat_dong'] = $data['hoatDong'];
+        }
+
+        return response()->json($payload);
+    }
+
+    /**
+     * Toàn bộ số liệu của dashboard, dùng chung cho lần tải trang đầu tiên
+     * và cho các lần cập nhật trực tiếp qua JSON.
+     *
+     * @return array<string, mixed>
+     */
+    private function duLieuDashboard(): array
     {
         $activeOrders = DonHang::query();
         $revenueQuery = DB::table('donhang_chitiet')
@@ -81,7 +148,7 @@ class QuanTriVienController extends Controller
 
         $hoatDong = $this->recentActivity();
 
-        return view('admin.home', compact('stats', 'donhangMoi', 'sapHetHang', 'chart', 'dailyChart', 'hoatDong', 'topProducts', 'orderStatuses', 'banners'));
+        return compact('stats', 'donhangMoi', 'sapHetHang', 'chart', 'dailyChart', 'hoatDong', 'topProducts', 'orderStatuses', 'banners');
     }
 
     /**

@@ -117,6 +117,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'active', 'role:admi
 
     Route::get('/', [QuanTriVienController::class, 'getHome'])->name('home');
     Route::get('/home', [QuanTriVienController::class, 'getHome'])->name('home');
+    Route::get('/dashboard/cap-nhat', [QuanTriVienController::class, 'getDuLieuCapNhat'])->name('dashboard.capnhat');
 
     // --- Kho hàng & nhập hàng ---
     Route::get('/kho', [AdminInventoryController::class, 'index'])->name('kho.danhsach');
