@@ -10,6 +10,7 @@ use App\Models\HangSanXuat;
 use App\Models\LoaiSanPham;
 use App\Models\PhongCach;
 use App\Models\SanPham;
+use App\Models\Voucher;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -183,10 +184,21 @@ class HomeController extends Controller
 
     public function getGioHang()
     {
-        $cart = session()->get('cart', []);
+        $cart = $this->lamMoiGiaGioHang(session()->get('cart', []));
         $total = collect($cart)->sum(fn (array $item): float => $item['price'] * $item['qty']);
         $voucher = session('voucher');
         $discount = $voucher ? (float) ($voucher['discount'] ?? 0) : 0;
+
+        // Tính lại số tiền giảm theo tổng tiền hiện tại nếu mã còn dùng được
+        // (mã giảm theo % sẽ sai nếu vẫn dùng số đã lưu lúc áp mã).
+        if ($voucher) {
+            $voucherModel = Voucher::find($voucher['id'] ?? null);
+
+            if ($voucherModel && $voucherModel->isUsable($total)) {
+                $discount = $voucherModel->discountFor($total);
+            }
+        }
+
         $shipping = 0;
         // Giá bán đã bao gồm VAT và các phí (giá được tính từ giá nhập × 1,15
         // khi nhập kho) nên giỏ hàng không cộng thêm thuế nữa.
@@ -197,6 +209,37 @@ class HomeController extends Controller
         }
 
         return view('frontend.giohang', compact('cart', 'total', 'discount', 'shipping', 'grandTotal', 'voucher'));
+    }
+
+    /**
+     * Cập nhật lại giá (và tên) của từng dòng giỏ theo dữ liệu sản phẩm
+     * hiện tại rồi ghi lại vào session, để số tiền khách nhìn thấy ở giỏ
+     * hàng và trang thanh toán luôn là số tiền sẽ bị tính khi đặt hàng —
+     * kể cả khi giá sản phẩm đã thay đổi sau lúc thêm vào giỏ.
+     *
+     * @param  array<int, array<string, mixed>>  $cart
+     * @return array<int, array<string, mixed>>
+     */
+    private function lamMoiGiaGioHang(array $cart): array
+    {
+        if ($cart === []) {
+            return $cart;
+        }
+
+        $sanPhamMap = SanPham::whereIn('id', array_column($cart, 'product_id'))->get()->keyBy('id');
+
+        foreach ($cart as $key => $item) {
+            $sanpham = $sanPhamMap[$item['product_id'] ?? 0] ?? null;
+
+            if ($sanpham) {
+                $cart[$key]['price'] = round((float) $sanpham->dongia * (100 - (int) $sanpham->giamgia) / 100, 2);
+                $cart[$key]['name'] = $sanpham->tensanpham;
+            }
+        }
+
+        session()->put('cart', $cart);
+
+        return $cart;
     }
 
     public function getGioHang_Them(Request $request, string $tensanpham_slug)

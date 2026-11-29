@@ -89,7 +89,7 @@ class BankPaymentConfirmationTest extends TestCase
         ]);
     }
 
-    public function test_admin_confirmation_increments_voucher_usage(): void
+    public function test_voucher_usage_is_counted_at_placement_not_at_confirmation(): void
     {
         $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
         $user = User::factory()->create(['is_active' => true]);
@@ -102,13 +102,16 @@ class BankPaymentConfirmationTest extends TestCase
             'doi_tuong' => 'tat_ca',
         ]);
         $order = $this->placeBankOrder($user, $this->createProduct(), $voucher);
-        $this->assertSame(0, $voucher->refresh()->daludung);
 
-        // Khách báo chuyển khoản: lượt dùng voucher vẫn chưa được cộng.
+        // Lượt dùng voucher được tính ngay khi đơn được tạo, để giới hạn
+        // tổng lượt dùng của mã có hiệu lực ngay cả khi tiền chưa về.
+        $this->assertSame(1, $voucher->refresh()->daludung);
+
+        // Khách báo chuyển khoản: lượt dùng không đổi.
         $this->actingAs($user)->post(route('user.donhang.thanhtoan', $order->id));
-        $this->assertSame(0, $voucher->refresh()->daludung);
+        $this->assertSame(1, $voucher->refresh()->daludung);
 
-        // Chỉ khi admin xác nhận đã nhận tiền thì lượt dùng mới được cộng.
+        // Admin xác nhận đã nhận tiền: lượt dùng KHÔNG được cộng lần nữa.
         $this->actingAs($admin)
             ->post(route('admin.donhang.xacnhanthanhtoan', $order->id), ['hanh_dong' => 'xac_nhan'])
             ->assertSessionHas('success');

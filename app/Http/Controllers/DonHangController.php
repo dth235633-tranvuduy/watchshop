@@ -17,6 +17,7 @@ use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Style\Color;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 class DonHangController extends Controller
 {
@@ -85,11 +86,59 @@ class DonHangController extends Controller
         $validated = $request->validate([
             'tinhtrang_id' => ['required', 'integer', 'exists:tinhtrang,id'],
         ]);
-        $donhang = DonHang::findOrFail($id);
 
-        if ((int) $validated['tinhtrang_id'] !== (int) $donhang->tinhtrang_id) {
-            $donhang->update(['tinhtrang_id' => $validated['tinhtrang_id']]);
-            $donhang->ghiLichSu(Auth::id(), 'Quản trị viên cập nhật trạng thái đơn hàng.');
+        try {
+            DB::transaction(function () use ($id, $validated): void {
+                $donhang = DonHang::with(['TinhTrang', 'DonHang_ChiTiet'])
+                    ->lockForUpdate()
+                    ->findOrFail($id);
+
+                if ((int) $validated['tinhtrang_id'] === (int) $donhang->tinhtrang_id) {
+                    return;
+                }
+
+                $trangThaiCu = $donhang->TinhTrang?->tinhtrang;
+                $trangThaiMoi = TinhTrang::findOrFail($validated['tinhtrang_id'])->tinhtrang;
+
+                // Đơn đã thu tiền thì không hủy ở đây: muốn hủy phải đi kèm
+                // hoàn tiền cho khách (xử lý qua mục Đổi trả).
+                if ($trangThaiMoi === 'Đã hủy' && $donhang->da_thanh_toan) {
+                    abort(422, 'Đơn hàng đã thanh toán không thể hủy. Nếu cần, hãy xử lý hoàn tiền qua mục Đổi trả.');
+                }
+
+                // Giữ bất biến của kho: đơn còn hiệu lực thì kho đã bị trừ,
+                // đơn hủy thì kho đã được hoàn — chuyển trạng thái phải đi
+                // kèm hoàn/trừ kho tương ứng, giống hệt khi khách tự hủy.
+                if ($trangThaiMoi === 'Đã hủy') {
+                    $donhang->hoanKhoVaTraVoucher();
+                } elseif ($trangThaiCu === 'Đã hủy') {
+                    $donhang->truKhoKhiMoLaiDon();
+                }
+
+                $donhang->update(['tinhtrang_id' => $validated['tinhtrang_id']]);
+                $donhang->ghiLichSu(Auth::id(), 'Quản trị viên cập nhật trạng thái đơn hàng.');
+
+                // Đơn COD được ghi nhận đã thanh toán ngay khi giao thành
+                // công, vì tiền mặt được thu tại thời điểm giao hàng.
+                if ($trangThaiMoi === 'Đã giao'
+                    && $donhang->phuongthucthanhtoan === 'cod'
+                    && ! $donhang->da_thanh_toan) {
+                    $donhang->update(['da_thanh_toan' => true]);
+                    $donhang->ghiLichSu(Auth::id(), 'Đã thu tiền mặt khi giao hàng (COD).', 'Đã thanh toán');
+                }
+            });
+        } catch (\Throwable $exception) {
+            if ($exception instanceof HttpExceptionInterface) {
+                return back()->with('error', $exception->getMessage());
+            }
+
+            if ($exception instanceof \RuntimeException) {
+                return back()->with('error', $exception->getMessage());
+            }
+
+            report($exception);
+
+            return back()->with('error', 'Cập nhật tình trạng đơn hàng không thành công. Vui lòng thử lại.');
         }
 
         return back()->with('success', 'Đã cập nhật tình trạng đơn hàng.');
@@ -99,8 +148,8 @@ class DonHangController extends Controller
      * Admin đối soát thanh toán chuyển khoản của khách.
      *
      * hanh_dong = xac_nhan: đã nhận được tiền → bật da_thanh_toan, tắt cờ chờ
-     * xác nhận, cộng lượt dùng voucher (tiền đã về nên không hủy ngang vì
-     * voucher hết điều kiện) và ghi mốc "Đã thanh toán" vào lịch sử.
+     * xác nhận và ghi mốc "Đã thanh toán" vào lịch sử. (Lượt dùng voucher
+     * được tính ngay từ lúc đơn được tạo, không tính ở bước này.)
      * hanh_dong = tu_choi: chưa nhận được tiền → tắt cờ chờ xác nhận để khách
      * kiểm tra và báo lại; đơn vẫn ở trạng thái chưa thanh toán.
      */
@@ -145,10 +194,6 @@ class DonHangController extends Controller
                 'da_thanh_toan' => true,
                 'cho_xac_nhan_thanh_toan' => false,
             ]);
-
-            if ($donhang->voucher_id) {
-                Voucher::lockForUpdate()->find($donhang->voucher_id)?->increment('daludung');
-            }
 
             $donhang->ghiLichSu(Auth::id(), 'Shop đã xác nhận nhận được tiền chuyển khoản.', 'Đã thanh toán');
         });
@@ -286,7 +331,15 @@ class DonHangController extends Controller
 
     public function getXoa(int $id)
     {
-        $donhang = DonHang::findOrFail($id);
+        $donhang = DonHang::with('TinhTrang')->findOrFail($id);
+
+        // Chỉ xóa được đơn đã hủy: đơn còn hiệu lực đã trừ kho và tính lượt
+        // voucher, xóa thẳng sẽ làm lệch kho và mất toàn bộ lịch sử, yêu cầu
+        // đổi trả của đơn. Muốn xóa một đơn, hãy hủy đơn đó trước.
+        if ($donhang->TinhTrang?->tinhtrang !== 'Đã hủy') {
+            return redirect()->route('admin.donhang.danhsach')
+                ->with('error', 'Chỉ xóa được đơn hàng đã hủy. Hãy hủy đơn trước khi xóa để kho và lịch sử được xử lý đúng.');
+        }
 
         // Xóa hết chi tiết đơn hàng trước để tránh lỗi ràng buộc khóa ngoại (foreign key)
         DonHang_ChiTiet::where('donhang_id', $id)->delete();

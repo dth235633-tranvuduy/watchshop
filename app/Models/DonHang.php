@@ -133,6 +133,57 @@ class DonHang extends Model
         ]);
     }
 
+    /**
+     * Hoàn tồn kho cho mọi dòng của đơn và trả lại lượt dùng voucher.
+     * Chỉ gọi đúng một lần khi đơn chuyển SANG trạng thái "Đã hủy" (dù do
+     * khách tự hủy hay admin hủy) để kho và lượt voucher luôn khớp với đơn:
+     * đơn còn hiệu lực thì kho đã trừ và voucher đã tính lượt, đơn hủy thì
+     * cả hai đều được trả lại. Đồng thời tắt cờ chờ xác nhận thanh toán.
+     * Phải được gọi bên trong một transaction.
+     */
+    public function hoanKhoVaTraVoucher(): void
+    {
+        foreach ($this->DonHang_ChiTiet as $detail) {
+            SanPham::whereKey($detail->sanpham_id)
+                ->lockForUpdate()
+                ->increment('soluong', $detail->soluongban);
+        }
+
+        if ($this->voucher_id) {
+            $voucher = Voucher::lockForUpdate()->find($this->voucher_id);
+            if ($voucher && $voucher->daludung > 0) {
+                $voucher->decrement('daludung');
+            }
+        }
+
+        if (self::coCotChoXacNhanThanhToan() && $this->cho_xac_nhan_thanh_toan) {
+            $this->update(['cho_xac_nhan_thanh_toan' => false]);
+        }
+    }
+
+    /**
+     * Trừ lại tồn kho cho mọi dòng khi một đơn đã hủy được mở lại.
+     * Ném RuntimeException (kèm tên sản phẩm) nếu kho không còn đủ, để nơi
+     * gọi hủy toàn bộ giao dịch và báo rõ cho người dùng.
+     * Phải được gọi bên trong một transaction.
+     */
+    public function truKhoKhiMoLaiDon(): void
+    {
+        foreach ($this->DonHang_ChiTiet as $detail) {
+            $sanpham = SanPham::whereKey($detail->sanpham_id)
+                ->lockForUpdate()
+                ->first();
+
+            if (! $sanpham || $sanpham->soluong < $detail->soluongban) {
+                throw new \RuntimeException(
+                    'Sản phẩm "'.($sanpham?->tensanpham ?? $detail->tensanpham_snapshot).'" không còn đủ tồn kho để mở lại đơn.'
+                );
+            }
+
+            $sanpham->decrement('soluong', $detail->soluongban);
+        }
+    }
+
     public function YeuCauDoiTra(): HasMany
     {
         return $this->hasMany(YeuCauDoiTra::class, 'donhang_id')->latest();

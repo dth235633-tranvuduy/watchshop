@@ -91,7 +91,7 @@ WatchShop mô phỏng quy trình bán đồng hồ trực tuyến:
 - Hủy đơn (khi chưa giao và chưa thanh toán). Đơn chuyển khoản: ngay sau khi đặt hàng, khách được chuyển tới màn hình thanh toán kiểu cổng thanh toán — mã VietQR kèm mã đơn và số tiền, nút sao chép số tài khoản/nội dung chuyển khoản, đồng hồ đếm ngược 15 phút — quét mã rồi bấm "Tôi đã chuyển khoản" ngay tại đó để báo shop (mã QR cũng có trong email xác nhận và trang tra cứu); đơn chỉ thành "Đã thanh toán" khi admin đối soát và xác nhận đã nhận tiền (admin cũng có thể báo chưa nhận được tiền để khách chuyển lại).
 - Yêu cầu đổi/trả trong 7 ngày sau khi giao hàng; hoàn tiền về tài khoản ngân hàng đã cung cấp trong 2–5 ngày làm việc.
 - Đánh giá sản phẩm đã mua, hiển thị ngay trên trang sản phẩm.
-- Dùng mã giảm giá (voucher) theo đối tượng được admin quy định; mỗi tài khoản chỉ dùng mỗi mã 1 lần.
+- Dùng mã giảm giá (voucher) theo đối tượng được admin quy định; mỗi tài khoản chỉ dùng mỗi mã 1 lần. Lượt dùng của mã được tính ngay khi đơn được tạo và trả lại khi đơn bị hủy, nên giới hạn tổng số lượt dùng của mã luôn có hiệu lực (kể cả với đơn COD).
 
 ### Dành cho khách vãng lai (không cần tài khoản)
 
@@ -120,7 +120,7 @@ Khu vực quản trị nằm tại `/admin` và yêu cầu tài khoản có `rol
 - CRUD thương hiệu.
 - CRUD sản phẩm, bao gồm hình ảnh, tồn kho, giá, giảm giá và thông số kỹ thuật.
 - Quản lý trạng thái đơn hàng.
-- Xem, cập nhật và xóa đơn hàng.
+- Xem, cập nhật và xóa đơn hàng. Đổi trạng thái đơn luôn đi kèm xử lý kho tương ứng: chuyển sang "Đã hủy" sẽ hoàn tồn kho và trả lượt voucher (đơn đã thanh toán không hủy được tại đây), mở lại đơn đã hủy sẽ trừ kho lại (chặn nếu kho không đủ); đơn COD chuyển sang "Đã giao" được tự ghi nhận đã thanh toán. Chỉ xóa được đơn đã hủy.
 - Quản lý đổi/trả, kho hàng và phiếu nhập (giá bán tự tính từ giá nhập × 1.15).
 - Quản lý voucher, banner trang chủ và nhật ký hoạt động.
 - Thống kê doanh thu theo khoảng ngày tại `/admin/thong-ke`: doanh thu của shop được tính là phần **5%** trong công thức giá bán (giá bán = giá nhập × 1,15) — từ tổng tiền bán suy ngược ra tiền nhập (vốn) và thuế VAT 10%, phần còn lại là **doanh thu thực**; có bảng phân tách, biểu đồ doanh thu thực theo ngày và top sản phẩm theo doanh thu thực.
@@ -353,7 +353,7 @@ Các lệnh tải dữ liệu bên ngoài cần kết nối mạng. Hãy kiểm 
 
 ## Kiểm thử và định dạng mã nguồn
 
-Bộ kiểm thử tự động hiện có **130 test** (PHPUnit, chạy trên SQLite in-memory), bao phủ luồng đặt hàng của khách có tài khoản và khách vãng lai, xác nhận thanh toán chuyển khoản 2 phía (khách báo chuyển khoản — admin đối soát), đăng nhập bằng số điện thoại và bằng Google, khôi phục mật khẩu qua email, email xác nhận đơn hàng, phân quyền nhân viên/admin, voucher theo đối tượng, đổi/trả, nhập kho, nhập Excel qua bước xem trước/chỉnh sửa và xuất Excel ở mọi module quản trị, thông báo hàng về qua email, sắp xếp sản phẩm theo giá và trang liên hệ.
+Bộ kiểm thử tự động hiện có **145 test** (PHPUnit, chạy trên SQLite in-memory), bao phủ luồng đặt hàng của khách có tài khoản và khách vãng lai, xác nhận thanh toán chuyển khoản 2 phía (khách báo chuyển khoản — admin đối soát), đăng nhập bằng số điện thoại và bằng Google, khôi phục mật khẩu qua email, email xác nhận đơn hàng, phân quyền nhân viên/admin, voucher theo đối tượng, đổi/trả, nhập kho, nhập Excel qua bước xem trước/chỉnh sửa và xuất Excel ở mọi module quản trị, thông báo hàng về qua email, sắp xếp sản phẩm theo giá và trang liên hệ, cùng tính nhất quán giữa trạng thái đơn — tồn kho — lượt dùng voucher và việc tổng tiền đơn luôn khớp tổng các dòng chi tiết.
 
 Chạy toàn bộ test:
 

@@ -98,8 +98,10 @@ class KhachHangController extends Controller
         // Khách vãng lai được đặt hàng không cần đăng nhập; $user chỉ dùng để điền sẵn thông tin.
         $user = Auth::user();
 
+        $cart = $this->lamMoiGiaGioHang($cart);
         $subtotal = collect($cart)->sum(fn (array $item): float => $item['price'] * $item['qty']);
         $voucher = session('voucher');
+        $discount = 0;
 
         // Mã đã lưu trong phiên có thể không còn hợp lệ với người đang xem
         // (đổi tài khoản, sai đối tượng, đã dùng rồi) — kiểm tra lại trước khi hiển thị.
@@ -108,10 +110,12 @@ class KhachHangController extends Controller
             if (! $voucherModel || ! $voucherModel->isUsable($subtotal) || $voucherModel->lyDoKhongApDungCho(Auth::user())) {
                 session()->forget('voucher');
                 $voucher = null;
+            } else {
+                // Tính lại số tiền giảm theo đúng tổng tiền hiện tại (mã giảm
+                // theo % sẽ sai nếu vẫn dùng số đã lưu lúc áp mã).
+                $discount = $voucherModel->discountFor($subtotal);
             }
         }
-
-        $discount = $voucher ? (float) ($voucher['discount'] ?? 0) : 0;
         $shipping = 0;
         // Giá bán đã bao gồm VAT và các phí (giá được tính từ giá nhập × 1,15
         // khi nhập kho) nên trang thanh toán không cộng thêm thuế nữa —
@@ -119,6 +123,33 @@ class KhachHangController extends Controller
         $total = max(0, $subtotal - $discount + $shipping);
 
         return view('user.dathang', compact('cart', 'subtotal', 'discount', 'shipping', 'total', 'voucher', 'user'));
+    }
+
+    /**
+     * Cập nhật lại giá (và tên) của từng dòng giỏ theo dữ liệu sản phẩm
+     * hiện tại rồi ghi lại vào session, để số tiền khách nhìn thấy ở giỏ
+     * hàng và trang thanh toán luôn là số tiền sẽ bị tính khi đặt hàng —
+     * kể cả khi giá sản phẩm đã thay đổi sau lúc thêm vào giỏ.
+     *
+     * @param  array<int, array<string, mixed>>  $cart
+     * @return array<int, array<string, mixed>>
+     */
+    private function lamMoiGiaGioHang(array $cart): array
+    {
+        $sanPhamMap = SanPham::whereIn('id', array_column($cart, 'product_id'))->get()->keyBy('id');
+
+        foreach ($cart as $key => $item) {
+            $sanpham = $sanPhamMap[$item['product_id'] ?? 0] ?? null;
+
+            if ($sanpham) {
+                $cart[$key]['price'] = round((float) $sanpham->dongia * (100 - (int) $sanpham->giamgia) / 100, 2);
+                $cart[$key]['name'] = $sanpham->tensanpham;
+            }
+        }
+
+        session()->put('cart', $cart);
+
+        return $cart;
     }
 
     public function postApDungVoucher(Request $request)
@@ -185,6 +216,30 @@ class KhachHangController extends Controller
         try {
             DB::beginTransaction();
 
+            // Định giá lại toàn bộ giỏ theo giá HIỆN TẠI của sản phẩm, đồng
+            // thời khóa dòng tồn kho: tổng tiền của đơn luôn khớp với tổng
+            // các dòng chi tiết, kể cả khi giá đã thay đổi (ví dụ sau một
+            // phiếu nhập) từ lúc khách thêm sản phẩm vào giỏ.
+            $dongSanPham = [];
+            $subtotal = 0.0;
+
+            foreach ($cart as $item) {
+                $soluong = (int) ($item['qty'] ?? 0);
+                $sanpham = SanPham::whereKey($item['product_id'] ?? null)
+                    ->lockForUpdate()
+                    ->first();
+
+                if (! $sanpham || $soluong < 1 || $sanpham->soluong < $soluong) {
+                    DB::rollBack();
+
+                    return back()->withInput()->with('error', 'Sản phẩm "'.($item['name'] ?? 'không xác định').'" không đủ số lượng tồn kho. Vui lòng kiểm tra lại giỏ hàng.');
+                }
+
+                $dongiaban = round((float) $sanpham->dongia * (100 - (int) $sanpham->giamgia) / 100, 2);
+                $dongSanPham[] = [$sanpham, $soluong, $dongiaban];
+                $subtotal += $dongiaban * $soluong;
+            }
+
             $donhang = new DonHang;
             $donhang->user_id = Auth::id();
             $status = TinhTrang::firstOrCreate(['tinhtrang' => 'Chờ xác nhận']);
@@ -192,7 +247,6 @@ class KhachHangController extends Controller
             $donhang->da_thanh_toan = false;
             $voucherData = session('voucher');
             $voucher = $voucherData ? Voucher::lockForUpdate()->find($voucherData['id']) : null;
-            $subtotal = collect($cart)->sum(fn (array $item): float => $item['price'] * $item['qty']);
             // Kiểm tra lại đối tượng áp dụng ngay lúc đặt hàng: phiên áp mã và
             // tài khoản đặt hàng có thể khác nhau (áp mã lúc chưa đăng nhập...).
             $voucherHopLe = $voucher
@@ -213,27 +267,24 @@ class KhachHangController extends Controller
             $donhang->save();
             $donhang->ghiLichSu(Auth::id(), 'Đơn hàng được tạo.');
 
-            foreach ($cart as $item) {
-                $soluong = (int) ($item['qty'] ?? 0);
-                $sanpham = SanPham::whereKey($item['product_id'])
-                    ->lockForUpdate()
-                    ->first();
-
-                if (! $sanpham || $soluong < 1 || $sanpham->soluong < $soluong) {
-                    throw new \RuntimeException(
-                        'Sản phẩm "'.($item['name'] ?? 'không xác định').'" không đủ số lượng tồn kho.'
-                    );
-                }
-
+            foreach ($dongSanPham as [$sanpham, $soluong, $dongiaban]) {
                 $chitiet = new DonHang_ChiTiet;
                 $chitiet->donhang_id = $donhang->id;
                 $chitiet->sanpham_id = $sanpham->id;
                 $chitiet->tensanpham_snapshot = $sanpham->tensanpham;
                 $chitiet->soluongban = $soluong;
-                $chitiet->dongiaban = round((float) $sanpham->dongia * (100 - (int) $sanpham->giamgia) / 100, 2);
+                $chitiet->dongiaban = $dongiaban;
                 $chitiet->save();
 
                 $sanpham->decrement('soluong', $soluong);
+            }
+
+            // Lượt dùng voucher được tính ngay khi đơn được tạo thành công
+            // (và được trả lại khi đơn bị hủy — xem hoanKhoVaTraVoucher) để
+            // giới hạn tổng lượt dùng của mã luôn có hiệu lực, kể cả với
+            // đơn COD hoặc đơn chuyển khoản chưa được xác nhận tiền.
+            if ($voucherHopLe) {
+                $voucher->increment('daludung');
             }
 
             DB::commit();
@@ -299,7 +350,8 @@ class KhachHangController extends Controller
      * Đây mới chỉ là lời báo của khách: đơn chuyển sang trạng thái chờ xác
      * nhận (cho_xac_nhan_thanh_toan) chứ CHƯA tính là đã thanh toán. Chỉ khi
      * admin đối soát và xác nhận đã nhận tiền (DonHangController::postXacNhanThanhToan)
-     * thì da_thanh_toan mới bật và lượt dùng voucher mới được cộng.
+     * thì da_thanh_toan mới bật. (Lượt dùng voucher được tính ngay từ lúc
+     * đơn được tạo, không chờ tới bước này.)
      */
     public function postThanhToan(int $id)
     {
@@ -367,11 +419,7 @@ class KhachHangController extends Controller
                 }
 
                 $cancelledStatus = TinhTrang::firstOrCreate(['tinhtrang' => 'Đã hủy']);
-                foreach ($order->DonHang_ChiTiet as $detail) {
-                    SanPham::whereKey($detail->sanpham_id)
-                        ->lockForUpdate()
-                        ->increment('soluong', $detail->soluongban);
-                }
+                $order->hoanKhoVaTraVoucher();
 
                 $order->update([
                     'tinhtrang_id' => $cancelledStatus->id,
