@@ -123,7 +123,7 @@ Khu vực quản trị nằm tại `/admin` và yêu cầu tài khoản có `rol
 - Xem, cập nhật và xóa đơn hàng.
 - Quản lý đổi/trả, kho hàng và phiếu nhập (giá bán tự tính từ giá nhập × 1.15).
 - Quản lý voucher, banner trang chủ và nhật ký hoạt động.
-- Thống kê doanh thu theo khoảng ngày, top sản phẩm bán chạy tại `/admin/thong-ke`.
+- Thống kê doanh thu theo khoảng ngày tại `/admin/thong-ke`: doanh thu của shop được tính là phần **5%** trong công thức giá bán (giá bán = giá nhập × 1,15) — từ tổng tiền bán suy ngược ra tiền nhập (vốn) và thuế VAT 10%, phần còn lại là **doanh thu thực**; có bảng phân tách, biểu đồ doanh thu thực theo ngày và top sản phẩm theo doanh thu thực.
 - Quản lý người dùng và vai trò (tạo tài khoản nhân viên, khóa/mở tài khoản).
 - Xem hồ sơ ứng tuyển, cập nhật trạng thái và tải CV.
 - **Nhập/xuất Excel ở mọi module quản trị:** các danh mục (loại máy, thương hiệu, nhà cung cấp, chất liệu dây, phong cách), phiếu nhập kho và đơn hàng đều nhập được từ file Excel — sau khi tải file lên, hệ thống hiện **toàn bộ dữ liệu để xem trước và chỉnh sửa trực tiếp** (sửa từng ô, xóa dòng), chỉ khi bấm **Xác nhận nhập** dữ liệu mới được lưu. Đơn hàng nhập từ Excel (mỗi dòng là một đơn với một sản phẩm, dành cho đơn bán ngoài kênh web) được xử lý như đơn đặt trên web: trừ tồn kho, ghi lịch sử, đơn giá để trống thì tự lấy giá đang bán trên web. Mọi danh sách đều xuất được ra Excel: sản phẩm, danh mục, phiếu nhập, đơn hàng, tài khoản, voucher, đánh giá, đổi/trả, đơn ứng tuyển, tình trạng, nhật ký hoạt động và thống kê doanh thu theo khoảng ngày đang lọc.

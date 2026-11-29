@@ -2,6 +2,7 @@
 
 namespace App\Exports;
 
+use App\Services\StockReceiptService;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -10,8 +11,9 @@ use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 
 /**
- * Xuất doanh thu theo từng ngày trong khoảng đang chọn ở trang Thống kê —
- * cùng cách tính với AdminThongKeController (chỉ tính đơn chưa hủy).
+ * Xuất thống kê theo từng ngày trong khoảng đang chọn ở trang Thống kê —
+ * cùng cách tính với AdminThongKeController: từ tiền bán mỗi ngày suy ngược
+ * ra tiền nhập, thuế VAT 10% và doanh thu thực 5% (chỉ tính đơn chưa hủy).
  */
 class ThongKeExport implements FromCollection, ShouldAutoSize, WithHeadings
 {
@@ -24,7 +26,10 @@ class ThongKeExport implements FromCollection, ShouldAutoSize, WithHeadings
     {
         return [
             'Ngày',
-            'Doanh thu (đ)',
+            'Tiền bán (đ)',
+            'Tiền nhập (đ)',
+            'Thuế VAT 10% (đ)',
+            'Doanh thu thực 5% (đ)',
         ];
     }
 
@@ -46,15 +51,22 @@ class ThongKeExport implements FromCollection, ShouldAutoSize, WithHeadings
             ->pluck('total', 'ngay');
 
         $rows = [];
-        $tong = 0.0;
+        $tongBan = 0.0;
+        $tongNhap = 0.0;
+        $tongVat = 0.0;
+        $tongThuc = 0.0;
 
         for ($ngay = $this->tuNgay->copy()->startOfDay(); $ngay->lessThanOrEqualTo($this->denNgay); $ngay->addDay()) {
-            $doanhThu = (float) ($theoNgayRows[$ngay->format('Y-m-d')] ?? 0);
-            $tong += $doanhThu;
-            $rows[] = [$ngay->format('d/m/Y'), $doanhThu];
+            $tienBan = (float) ($theoNgayRows[$ngay->format('Y-m-d')] ?? 0);
+            $tach = StockReceiptService::tachTienBan($tienBan);
+            $tongBan += $tienBan;
+            $tongNhap += $tach['tien_nhap'];
+            $tongVat += $tach['thue_vat'];
+            $tongThuc += $tach['doanh_thu'];
+            $rows[] = [$ngay->format('d/m/Y'), round($tienBan), round($tach['tien_nhap']), round($tach['thue_vat']), round($tach['doanh_thu'])];
         }
 
-        $rows[] = ['Tổng cộng', $tong];
+        $rows[] = ['Tổng cộng', round($tongBan), round($tongNhap), round($tongVat), round($tongThuc)];
 
         return collect($rows);
     }

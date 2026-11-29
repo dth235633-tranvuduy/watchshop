@@ -27,6 +27,27 @@ class StockReceiptService
     }
 
     /**
+     * Tách một số tiền bán thành 3 phần theo đúng công thức định giá của shop
+     * (giá bán = giá nhập × 1,15): tiền nhập (vốn), thuế VAT 10% và doanh thu
+     * thực 5% của shop. Suy ngược từ tiền bán nên áp dụng được cho mọi đơn
+     * hàng. Phần doanh thu tính bằng hiệu số để ba phần cộng lại luôn khớp
+     * đúng tiền bán, không lệch vì làm tròn.
+     *
+     * @return array{tien_nhap: float, thue_vat: float, doanh_thu: float}
+     */
+    public static function tachTienBan(float $tienBan): array
+    {
+        $tienNhap = $tienBan / self::HE_SO_GIA_BAN;
+        $thueVat = $tienBan * 10 / 115;
+
+        return [
+            'tien_nhap' => $tienNhap,
+            'thue_vat' => $thueVat,
+            'doanh_thu' => $tienBan - $tienNhap - $thueVat,
+        ];
+    }
+
+    /**
      * @param  array<int, array{sanpham_id: int, soluong: int, dongianhap: float}>  $items
      */
     public function receive(
