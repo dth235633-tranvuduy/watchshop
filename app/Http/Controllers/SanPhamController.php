@@ -35,15 +35,10 @@ class SanPhamController extends Controller
 
     public function postThem(Request $request)
     {
-        $request->merge([
-            'dongia' => str_replace('.', '', $request->input('dongia', '')),
-        ]);
-
         $request->validate([
             'loaisanpham_id' => 'required|exists:loaisanpham,id',
             'hangsanxuat_id' => 'required|exists:hangsanxuat,id',
             'tensanpham' => 'required|string|max:255|unique:sanpham,tensanpham',
-            'dongia' => 'required|numeric|min:0',
             'hinhanh' => 'required|image|mimes:jpeg,png,jpg,gif|max:2048',
             'giamgia' => ['required', 'integer', 'between:0,100'],
             'danhgia' => ['required', 'numeric', 'between:0,5'],
@@ -64,11 +59,11 @@ class SanPhamController extends Controller
             'hangsanxuat_id' => $request->hangsanxuat_id,
             'tensanpham' => $request->tensanpham,
             'tensanpham_slug' => Str::slug($request->tensanpham, '-'),
-            // Tồn kho của sản phẩm mới luôn bắt đầu bằng 0: số lượng chỉ được
-            // đưa vào kho bằng Phiếu nhập (mục Kho hàng) để mọi biến động tồn
-            // đều có chứng từ, tránh lệch giá/tồn với phía phiếu nhập.
+            // Sản phẩm mới chỉ khai báo thông số: tồn kho bắt đầu bằng 0 và
+            // chưa có giá bán. Số lượng, giá bán (= giá nhập × 1,15) và nhà
+            // cung cấp đều chỉ đến từ Phiếu nhập ở mục Kho hàng.
             'soluong' => 0,
-            'dongia' => $request->dongia,
+            'dongia' => 0,
             'hinhanh' => $path,
             'motasanpham' => $request->motasanpham,
             'giamgia' => $request->giamgia,
@@ -99,15 +94,10 @@ class SanPhamController extends Controller
     {
         $sanpham = SanPham::findOrFail($id);
 
-        $request->merge([
-            'dongia' => str_replace('.', '', $request->input('dongia', '')),
-        ]);
-
         $request->validate([
             'loaisanpham_id' => 'required|exists:loaisanpham,id',
             'hangsanxuat_id' => 'required|exists:hangsanxuat,id',
             'tensanpham' => 'required|string|max:255|unique:sanpham,tensanpham,'.$id,
-            'dongia' => 'required|numeric|min:0',
             'hinhanh' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             'giamgia' => ['required', 'integer', 'between:0,100'],
             'danhgia' => ['required', 'numeric', 'between:0,5'],
@@ -121,9 +111,9 @@ class SanPhamController extends Controller
         $sanpham->hangsanxuat_id = $request->hangsanxuat_id;
         $sanpham->tensanpham = $request->tensanpham;
         $sanpham->tensanpham_slug = Str::slug($request->tensanpham, '-');
-        // Không cập nhật soluong tại đây: tồn kho chỉ thay đổi qua Phiếu nhập,
-        // đơn hàng và đổi/trả để mọi biến động đều có chứng từ đi kèm.
-        $sanpham->dongia = $request->dongia;
+        // Không cập nhật soluong và dongia tại đây: tồn kho chỉ thay đổi qua
+        // Phiếu nhập, đơn hàng và đổi/trả; giá bán chỉ do Phiếu nhập quyết
+        // định (giá nhập × 1,15) để không lệch với chứng từ nhập.
         $sanpham->motasanpham = $request->motasanpham;
         $sanpham->giamgia = $request->giamgia;
         $sanpham->danhgia = $request->danhgia;

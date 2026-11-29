@@ -56,7 +56,7 @@
         <div class="col-lg-5">
             <div class="vip-card h-100">
                 <div class="card-header">
-                    <i class="fas fa-triangle-exclamation"></i>Cảnh báo tồn kho thấp
+                    <i class="fas fa-triangle-exclamation"></i>Sản phẩm thiếu hàng — cần nhập thêm (tồn dưới 3)
                 </div>
                 <div class="table-responsive">
                     <table class="table table-vip mb-0">
@@ -79,7 +79,7 @@
                                     <td colspan="3" class="text-center text-muted py-4">
                                         <i class="fas fa-circle-check text-gold d-block fs-4 mb-2"></i>
                                         Kho đang an toàn
-                                        <span class="d-block small mt-1">Không có sản phẩm nào sắp hết hàng.</span>
+                                        <span class="d-block small mt-1">Không có sản phẩm nào đang thiếu hàng.</span>
                                     </td>
                                 </tr>
                             @endforelse

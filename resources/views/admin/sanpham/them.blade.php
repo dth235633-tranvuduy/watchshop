@@ -30,19 +30,13 @@
                     </div>
 
                     <div class="row g-3">
-                        <div class="col-md-6">
-                            <label for="dongia" class="form-label fw-semibold">Giá bán (đ)</label>
-                            <input id="dongia" name="dongia" type="text" inputmode="numeric" data-thousands data-decimals="0" min="0" value="{{ old('dongia') }}"
-                                   class="form-control form-control-lg rounded-3 @error('dongia') is-invalid @enderror" placeholder="0">
-                            @error('dongia')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                            <div class="form-text">Đây là giá bán cho khách hàng. Về sau mỗi lần nhập kho bằng phiếu nhập, giá bán sẽ tự cập nhật = đơn giá nhập × 1,15 (gồm 10% VAT + 5% phí dịch vụ).</div>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label fw-semibold">Số lượng tồn kho</label>
-                            <div class="form-control form-control-lg rounded-3 bg-light">0</div>
-                            <div class="form-text">Sản phẩm mới luôn bắt đầu với tồn kho 0. Muốn có hàng để bán, hãy tạo <strong>Phiếu nhập</strong> ở mục Kho hàng — giá bán cũng sẽ tự cập nhật theo giá nhập tại đó.</div>
+                        <div class="col-md-12">
+                            <div class="alert alert-info border-0 mb-0">
+                                <i class="fas fa-circle-info me-1"></i>
+                                Form này chỉ khai báo <strong>thông số sản phẩm</strong>. Sản phẩm mới chưa có giá bán và tồn kho bằng 0 —
+                                <strong>giá bán, số lượng và nhà cung cấp</strong> sẽ được cập nhật khi bạn tạo <strong>Phiếu nhập</strong> ở mục Kho hàng
+                                (giá bán = đơn giá nhập × 1,15, đã gồm 10% VAT + 5% phí dịch vụ).
+                            </div>
                         </div>
                         <div class="col-md-6">
                             <label for="loaisanpham_id" class="form-label fw-semibold">Loại máy</label>

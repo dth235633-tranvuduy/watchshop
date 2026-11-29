@@ -45,7 +45,7 @@ class SanPhamKhoLogicTest extends TestCase
             ->assertDontSee('Nhập file Excel');
     }
 
-    public function test_new_product_starts_with_zero_stock_even_if_stock_is_submitted(): void
+    public function test_new_product_starts_with_zero_stock_and_no_price_even_if_submitted(): void
     {
         Storage::fake('private');
         $admin = User::factory()->create(['role' => 'admin']);
@@ -56,20 +56,22 @@ class SanPhamKhoLogicTest extends TestCase
             'hangsanxuat_id' => $hang->id,
             'tensanpham' => 'Sản phẩm bắt đầu từ kho 0',
             'soluong' => 99,
-            'dongia' => 5000000,
+            'dongia' => 9999999,
             'hinhanh' => UploadedFile::fake()->image('dong-ho.jpg'),
             'giamgia' => 0,
             'danhgia' => 5,
         ])->assertRedirect(route('admin.sanpham.them'));
 
+        // Form thêm mới chỉ khai báo thông số: giá và số lượng gửi kèm (nếu có)
+        // đều bị bỏ qua — cả hai chỉ đến từ phiếu nhập ở Kho hàng.
         $this->assertDatabaseHas('sanpham', [
             'tensanpham' => 'Sản phẩm bắt đầu từ kho 0',
             'soluong' => 0,
-            'dongia' => 5000000,
+            'dongia' => 0,
         ]);
     }
 
-    public function test_product_update_changes_price_but_never_stock(): void
+    public function test_product_update_changes_specs_but_never_stock_or_price(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);
         [$loai, $hang] = $this->taoDanhMuc();
@@ -85,7 +87,7 @@ class SanPhamKhoLogicTest extends TestCase
         $this->actingAs($admin)->post("/admin/sanpham/sua/{$product->id}", [
             'loaisanpham_id' => $loai->id,
             'hangsanxuat_id' => $hang->id,
-            'tensanpham' => 'Sản phẩm giữ tồn kho',
+            'tensanpham' => 'Sản phẩm đã đổi tên',
             'soluong' => 1,
             'dongia' => 2000000,
             'giamgia' => 0,
@@ -93,8 +95,40 @@ class SanPhamKhoLogicTest extends TestCase
         ])->assertRedirect(route('admin.sanpham.danhsach'));
 
         $product->refresh();
+        $this->assertSame('Sản phẩm đã đổi tên', $product->tensanpham);
         $this->assertSame(7, (int) $product->soluong);
-        $this->assertSame(2000000, (int) $product->dongia);
+        $this->assertSame(1000000, (int) $product->dongia);
+    }
+
+    public function test_supplier_is_never_shown_to_customers(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        [$loai, $hang] = $this->taoDanhMuc();
+        $supplier = NhaCungCap::create(['tennhacungcap' => 'NCC Bí Mật XYZ', 'trangthai' => true]);
+        $product = SanPham::create([
+            'loaisanpham_id' => $loai->id,
+            'hangsanxuat_id' => $hang->id,
+            'tensanpham' => 'Đồng hồ không lộ nhà cung cấp',
+            'tensanpham_slug' => 'dong-ho-khong-lo-nha-cung-cap',
+            'soluong' => 0,
+            'dongia' => 0,
+        ]);
+
+        $this->actingAs($admin);
+        app(StockReceiptService::class)->receive($supplier->id, [
+            ['sanpham_id' => $product->id, 'soluong' => 2, 'dongianhap' => 1000000],
+        ]);
+        auth()->logout();
+
+        // Trang chi tiết sản phẩm phía khách hàng không được chứa tên nhà
+        // cung cấp — thông tin này chỉ admin/nhân viên mới thấy trong khu quản trị.
+        $this->get(route('frontend.sanpham.chitiet', [
+            'tenloai_slug' => $loai->tenloai_slug,
+            'tensanpham_slug' => $product->tensanpham_slug,
+        ]))
+            ->assertOk()
+            ->assertDontSee('NCC Bí Mật XYZ')
+            ->assertDontSee('Nhà cung cấp');
     }
 
     public function test_receipt_form_offers_low_stock_products_for_one_click_add(): void

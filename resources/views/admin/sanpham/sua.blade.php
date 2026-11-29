@@ -98,11 +98,9 @@
                     </div>
 
                     <div class="mb-3">
-                        <label for="dongia" class="form-label">Đơn giá <span class="text-danger">*</span></label>
-                        <input type="text" inputmode="numeric" data-thousands data-decimals="0" name="dongia" id="dongia" class="form-control @error('dongia') is-invalid @enderror" value="{{ old('dongia') ?? $sanpham->dongia }}" min="0" step="1000" required>
-                        @error('dongia')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
+                        <label class="form-label">Giá bán hiện tại</label>
+                        <input type="text" class="form-control" value="{{ number_format((float) $sanpham->dongia, 0, ',', '.') }} đ" disabled>
+                        <div class="form-text">Giá bán chỉ do Phiếu nhập quyết định (đơn giá nhập × 1,15) — muốn đổi giá, hãy tạo phiếu nhập mới ở mục Kho hàng.</div>
                     </div>
 
                     <div class="mb-3">
