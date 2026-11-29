@@ -163,6 +163,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'active', 'role:admi
 
     Route::get('/chatlieuday', [ChatLieuDayController::class, 'index'])->name('chatlieuday.index');
     Route::post('/chatlieuday', [ChatLieuDayController::class, 'store'])->name('chatlieuday.store');
+    Route::get('/chatlieuday/{chatlieuday}/sua', [ChatLieuDayController::class, 'edit'])->name('chatlieuday.sua');
     Route::put('/chatlieuday/{chatlieuday}', [ChatLieuDayController::class, 'update'])->name('chatlieuday.update');
     Route::delete('/chatlieuday/{chatlieuday}', [ChatLieuDayController::class, 'destroy'])->name('chatlieuday.destroy');
     Route::post('/chatlieuday/nhap', [ChatLieuDayController::class, 'postNhap'])->name('chatlieuday.nhap');
@@ -173,6 +174,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'active', 'role:admi
 
     Route::get('/phongcach', [PhongCachController::class, 'index'])->name('phongcach.index');
     Route::post('/phongcach', [PhongCachController::class, 'store'])->name('phongcach.store');
+    Route::get('/phongcach/{phongcach}/sua', [PhongCachController::class, 'edit'])->name('phongcach.sua');
     Route::put('/phongcach/{phongcach}', [PhongCachController::class, 'update'])->name('phongcach.update');
     Route::delete('/phongcach/{phongcach}', [PhongCachController::class, 'destroy'])->name('phongcach.destroy');
     Route::post('/phongcach/nhap', [PhongCachController::class, 'postNhap'])->name('phongcach.nhap');

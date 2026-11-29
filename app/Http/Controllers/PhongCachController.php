@@ -19,6 +19,11 @@ class PhongCachController extends Controller
         return view('admin.phongcach.index', compact('items'));
     }
 
+    public function edit(PhongCach $phongcach)
+    {
+        return view('admin.phongcach.sua', compact('phongcach'));
+    }
+
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -42,7 +47,7 @@ class PhongCachController extends Controller
             'tenphongcach_slug' => Str::slug($validated['tenphongcach']),
         ]);
 
-        return back()->with('success', 'Đã cập nhật phong cách.');
+        return redirect()->route('admin.phongcach.index')->with('success', 'Đã cập nhật phong cách.');
     }
 
     public function destroy(PhongCach $phongcach)

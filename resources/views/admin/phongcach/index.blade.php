@@ -3,8 +3,8 @@
 @section('title', 'Phong cách - Watch Shop Admin')
 
 @section('content')
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h2><i class="fas fa-palette me-2" style="color:var(--ws-gold);"></i>Phong cách</h2>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <h2 class="mb-0" style="font-family:'Playfair Display',serif; font-weight:800;"><i class="fas fa-palette me-2" style="color:var(--ws-gold);"></i>Phong cách</h2>
     <div class="d-flex gap-2">
         <button type="button" class="btn btn-outline-gold px-4 py-2" data-bs-toggle="modal" data-bs-target="#importPhongCachModal">
             <i class="fas fa-file-import me-1"></i>Nhập file Excel
@@ -38,8 +38,8 @@
     </div>
 </div>
 
-<div class="card shadow-sm mb-4">
-    <div class="card-body">
+<div class="card vip-card mb-4">
+    <div class="card-body p-4">
         <form method="POST" action="{{ route('admin.phongcach.store') }}" class="row g-2 align-items-end">
             @csrf
             <div class="col-md-9">
@@ -55,43 +55,45 @@
     </div>
 </div>
 
-<div class="card shadow-sm overflow-hidden">
-    <table class="table table-hover align-middle mb-0">
-        <thead class="table-light">
-            <tr>
-                <th class="text-center" style="width:70px;">#</th>
-                <th>Phong cách</th>
-                <th>Tên không dấu</th>
-                <th class="text-center" style="width:150px;">Thao tác</th>
-            </tr>
-        </thead>
-        <tbody>
-            @forelse($items as $item)
+<div class="card vip-card overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover table-vip align-middle mb-0">
+            <thead>
                 <tr>
-                    <td class="text-center">{{ $loop->iteration }}</td>
-                    <td>
-                        <form method="POST" action="{{ route('admin.phongcach.update', $item) }}" class="d-flex gap-2">
-                            @csrf
-                            @method('PUT')
-                            <input name="tenphongcach" type="text" maxlength="255" class="form-control form-control-sm"
-                                   value="{{ $item->tenphongcach }}" required>
-                            <button type="submit" class="btn btn-sm btn-primary text-nowrap">Cập nhật</button>
-                        </form>
-                    </td>
-                    <td class="text-muted">{{ $item->tenphongcach_slug }}</td>
-                    <td class="text-center">
-                        <form method="POST" action="{{ route('admin.phongcach.destroy', $item) }}"
-                              onsubmit="return confirm('Xóa phong cách này?')">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="btn btn-sm btn-danger"><i class="fas fa-trash me-1"></i>Xóa</button>
-                        </form>
-                    </td>
+                    <th class="text-center ps-4" style="width: 60px;">#</th>
+                    <th>Phong cách</th>
+                    <th>Tên không dấu</th>
+                    <th class="text-center" style="width: 110px;">Sửa</th>
+                    <th class="text-center pe-4" style="width: 110px;">Xóa</th>
                 </tr>
-            @empty
-                <tr><td colspan="4" class="text-center text-muted py-4">Chưa có phong cách</td></tr>
-            @endforelse
-        </tbody>
-    </table>
+            </thead>
+            <tbody>
+                @forelse($items as $item)
+                    <tr>
+                        <td class="text-center ps-4">{{ $loop->iteration }}</td>
+                        <td class="fw-semibold">{{ $item->tenphongcach }}</td>
+                        <td class="text-muted small">{{ $item->tenphongcach_slug }}</td>
+                        <td class="text-center">
+                            <a href="{{ route('admin.phongcach.sua', $item) }}" class="btn btn-sm btn-outline-gold px-3">
+                                <i class="fas fa-pen"></i>
+                            </a>
+                        </td>
+                        <td class="text-center pe-4">
+                            <form method="POST" action="{{ route('admin.phongcach.destroy', $item) }}" class="d-inline"
+                                  onsubmit="return confirm('Bạn chắc chắn muốn xóa?');">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn btn-sm btn-soft-danger px-3"><i class="fas fa-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-4">Chưa có phong cách</td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
 </div>
 @endsection

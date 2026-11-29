@@ -19,6 +19,11 @@ class ChatLieuDayController extends Controller
         return view('admin.chatlieuday.index', compact('items'));
     }
 
+    public function edit(ChatLieuDay $chatlieuday)
+    {
+        return view('admin.chatlieuday.sua', compact('chatlieuday'));
+    }
+
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -42,7 +47,7 @@ class ChatLieuDayController extends Controller
             'tenchatlieu_slug' => Str::slug($validated['tenchatlieu']),
         ]);
 
-        return back()->with('success', 'Đã cập nhật chất liệu dây.');
+        return redirect()->route('admin.chatlieuday.index')->with('success', 'Đã cập nhật chất liệu dây.');
     }
 
     public function destroy(ChatLieuDay $chatlieuday)
