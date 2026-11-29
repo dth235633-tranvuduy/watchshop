@@ -348,6 +348,18 @@
 
         .admin-store-link i { color: var(--ws-gold); }
         .admin-store-link:hover { color: var(--ws-gold); border-color: var(--ws-gold); }
+
+        /* Hộp thông báo (flash modal + tóm tắt lỗi) theo tông đen – vàng của web,
+           thay cho xanh lá / đỏ mặc định của Bootstrap. */
+        .flash-modal-content { border-radius: 14px; overflow: hidden; }
+        .flash-modal-header { background: #0d0d0d; border-bottom: 3px solid var(--ws-gold); color: #fff; }
+        .flash-modal-header .modal-title { font-weight: 700; letter-spacing: .02em; }
+        .flash-modal-header .modal-title i { color: var(--ws-gold); }
+        .flash-modal-header.is-error { border-bottom-color: #c44536; }
+        .flash-modal-header.is-error .modal-title i { color: #e88a7d; }
+
+        .ws-error-summary { background: #fff; border: 1px solid var(--ws-line); border-left: 4px solid #c44536; padding: 14px 16px; }
+        .ws-error-summary .summary-title { color: #c44536; }
     </style>
     @stack('styles')
 </head>
@@ -485,8 +497,8 @@
 
     <main class="container-xxl py-4">
         @if($errors->any())
-            <div class="alert alert-danger rounded-3">
-                <div class="fw-semibold mb-1"><i class="fas fa-triangle-exclamation me-1"></i>Chưa lưu được — vui lòng kiểm tra lại:</div>
+            <div class="ws-error-summary rounded-3">
+                <div class="summary-title fw-semibold mb-1"><i class="fas fa-triangle-exclamation me-1"></i>Chưa lưu được — vui lòng kiểm tra lại:</div>
                 <ul class="mb-0 ps-3">
                     @foreach($errors->all() as $error)
                         <li>{{ $error }}</li>
@@ -500,15 +512,15 @@
     @if(session('success') || session('error'))
         <div class="modal fade" id="flashMessageModal" tabindex="-1" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content border-0 shadow">
+                <div class="modal-content flash-modal-content border-0 shadow">
                     @if(session('success'))
-                        <div class="modal-header bg-success text-white border-0">
+                        <div class="modal-header flash-modal-header border-0">
                             <h5 class="modal-title"><i class="fas fa-circle-check me-2"></i>Thành công</h5>
                             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Đóng"></button>
                         </div>
                         <div class="modal-body">{{ session('success') }}</div>
                     @else
-                        <div class="modal-header bg-danger text-white border-0">
+                        <div class="modal-header flash-modal-header is-error border-0">
                             <h5 class="modal-title"><i class="fas fa-triangle-exclamation me-2"></i>Chưa thực hiện được</h5>
                             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Đóng"></button>
                         </div>

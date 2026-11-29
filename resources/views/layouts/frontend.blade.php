@@ -232,6 +232,14 @@
         footer ul.list-unstyled li { margin-bottom: 9px; font-size: .9rem; }
         .pay-methods { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
         .pay-method { min-width: 52px; height: 34px; border: 1px solid #3a3a3a; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: .72rem; font-weight: 600; background: #171717; color: #d8d8d8; padding: 0 8px; }
+
+        /* Thông báo (flash) theo tông đen – vàng của web, thay cho màu mặc định của Bootstrap */
+        .ws-alert { background: var(--ws-black); color: #f3ecd9; border: 1px solid #2c2c2c; border-left: 4px solid var(--ws-gold); border-radius: 10px; box-shadow: 0 6px 18px rgba(13,13,13,.12); }
+        .ws-alert i { color: var(--ws-gold); }
+        .ws-alert-warning { border-left-color: var(--ws-gold-light, #e3c766); }
+        .ws-alert-warning i { color: var(--ws-gold-light, #e3c766); }
+        .ws-alert-error { border-left-color: #c44536; }
+        .ws-alert-error i { color: #e88a7d; }
         .footer-trust { border-bottom: 1px solid #262626; padding-bottom: 30px; margin-bottom: 38px; }
         .footer-trust .trust-item i { color: var(--ws-gold); font-size: 1.45rem; margin-bottom: 9px; }
         .footer-trust .trust-item h6 { color: #fff; font-size: .92rem; margin-bottom: 2px; }
@@ -549,13 +557,13 @@
     <!-- Main content -->
     <main class="container py-4">
         @if(session('success'))
-            <div class="alert alert-success alert-dismissible fade show" role="alert">{{ session('success') }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+            <div class="alert ws-alert alert-dismissible fade show" role="alert"><i class="fas fa-circle-check me-2"></i>{{ session('success') }}<button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"></button></div>
         @endif
         @if(session('warning'))
-            <div class="alert alert-warning alert-dismissible fade show" role="alert">{{ session('warning') }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+            <div class="alert ws-alert ws-alert-warning alert-dismissible fade show" role="alert"><i class="fas fa-triangle-exclamation me-2"></i>{{ session('warning') }}<button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"></button></div>
         @endif
         @if(session('error'))
-            <div class="alert alert-danger alert-dismissible fade show" role="alert">{{ session('error') }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+            <div class="alert ws-alert ws-alert-error alert-dismissible fade show" role="alert"><i class="fas fa-circle-exclamation me-2"></i>{{ session('error') }}<button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"></button></div>
         @endif
         @yield('content')
     </main>
