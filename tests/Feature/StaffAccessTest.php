@@ -335,8 +335,18 @@ class StaffAccessTest extends TestCase
             ->assertSee('Thêm mới')
             ->assertSee('disabled')
             ->assertDontSee('data-xoa-loai')
+            ->assertDontSee('data-xoa-ten')
             ->assertDontSee(route('admin.sanpham.them'))
             ->assertDontSee(route('admin.sanpham.sua', SanPham::first()->id));
+
+        // Trang loại máy cũng vậy: nút xóa của nhân viên là bản sao y hệt của admin nhưng bị khóa,
+        // không được lọt mảnh thuộc tính data-xoa-* ra giao diện.
+        $this->actingAs($staff)
+            ->get(route('admin.loaisanpham.danhsach'))
+            ->assertOk()
+            ->assertSee('disabled')
+            ->assertDontSee('data-xoa-loai')
+            ->assertDontSee('data-xoa-ten');
 
         $this->actingAs($admin)
             ->get(route('admin.sanpham.danhsach'))

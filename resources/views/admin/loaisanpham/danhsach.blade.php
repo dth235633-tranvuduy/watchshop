@@ -81,7 +81,7 @@
                         <td class="text-center pe-4">
                             @if(auth()->user()->role === 'admin')<button type="button" class="btn btn-sm btn-soft-danger px-3" data-xoa-loai="loaisanpham" data-xoa-id="{{ $loai->id }}" data-xoa-ten="loại sản phẩm {{ $loai->tenloai }}">
                                 <i class="fas fa-trash"></i>
-                            </button>@else<button type="button" class="btn btn-sm btn-soft-danger px-3" disabled>id }}" data-xoa-ten="loại sản phẩm {{ $loai->tenloai }}">
+                            </button>@else<button type="button" class="btn btn-sm btn-soft-danger px-3" disabled>
                                 <i class="fas fa-trash"></i>
                             </button>@endif
                         </td>

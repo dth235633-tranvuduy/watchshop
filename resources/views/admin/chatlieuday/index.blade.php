@@ -89,7 +89,7 @@
                             </button>@endif
                         </td>
                         <td class="text-center pe-4">
-                            @if(auth()->user()->role === 'admin')<button type="button" class="btn btn-sm btn-soft-danger px-3" data-xoa-loai="chatlieuday" data-xoa-id="{{ $item->id }}" data-xoa-ten="chất liệu dây {{ $item->tenchatlieu }}"><i class="fas fa-trash"></i></button>@else<button type="button" class="btn btn-sm btn-soft-danger px-3" disabled>id }}" data-xoa-ten="chất liệu dây {{ $item->tenchatlieu }}"><i class="fas fa-trash"></i></button>@endif
+                            @if(auth()->user()->role === 'admin')<button type="button" class="btn btn-sm btn-soft-danger px-3" data-xoa-loai="chatlieuday" data-xoa-id="{{ $item->id }}" data-xoa-ten="chất liệu dây {{ $item->tenchatlieu }}"><i class="fas fa-trash"></i></button>@else<button type="button" class="btn btn-sm btn-soft-danger px-3" disabled><i class="fas fa-trash"></i></button>@endif
                         </td>
                     </tr>
                 @empty
