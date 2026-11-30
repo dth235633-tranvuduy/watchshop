@@ -185,7 +185,7 @@
                                                                     @if($dg)
                                                                         <span class="small">
                                                                             @for($sao = 1; $sao <= 5; $sao++)
-                                                                                <i class="fas fa-star" style="color:{{ $sao <= $dg->sosao ? 'var(--ws-gold)' : '#ddd6c4' }};"></i>
+                                                                                <i class="fas fa-star {{ $sao <= $dg->sosao ? 'sao-sang' : 'sao-mo' }}"></i>
                                                                             @endfor
                                                                         </span>
                                                                         <span class="small text-muted">
@@ -292,9 +292,9 @@
                                                 @foreach($cacBuoc as $i => $tenBuoc)
                                                     <div class="flex-fill text-center position-relative">
                                                         @if($i > 0)
-                                                            <span class="position-absolute" style="top:11px; left:-50%; width:100%; border-top:2px solid {{ $i <= $buocHienTai ? 'var(--ws-gold)' : 'var(--ws-line)' }};"></span>
+                                                            <span class="position-absolute buoc-noi {{ $i <= $buocHienTai ? 'buoc-noi-xong' : '' }}" style="top:11px; left:-50%; width:100%;"></span>
                                                         @endif
-                                                        <span class="d-inline-flex justify-content-center align-items-center rounded-circle position-relative" style="width:24px; height:24px; background:{{ $i <= $buocHienTai ? 'var(--ws-gold)' : '#e9e5da' }}; color:{{ $i <= $buocHienTai ? '#fff' : '#8a8578' }};">
+                                                        <span class="d-inline-flex justify-content-center align-items-center rounded-circle position-relative buoc-tron {{ $i <= $buocHienTai ? 'buoc-tron-xong' : '' }}" style="width:24px; height:24px;">
                                                             @if($i < $buocHienTai)
                                                                 <i class="fas fa-check" style="font-size:11px;"></i>
                                                             @else
@@ -315,7 +315,7 @@
                                         <div class="ps-4" style="border-left:2px solid var(--ws-line); margin-left:6px;">
                                             @foreach($mocThoiGian as $moc)
                                                 <div class="position-relative {{ $loop->last ? '' : 'pb-3' }}">
-                                                    <span class="position-absolute rounded-circle" style="left:-30px; top:4px; width:12px; height:12px; background:{{ $loop->last ? 'var(--ws-gold)' : '#c8c2b4' }};"></span>
+                                                    <span class="position-absolute rounded-circle moc-cham {{ $loop->last ? 'moc-cham-cuoi' : '' }}" style="left:-30px; top:4px; width:12px; height:12px;"></span>
                                                     <div class="fw-semibold {{ $loop->last ? '' : 'text-muted' }}">{{ $moc['ten'] }}</div>
                                                     <div class="small text-muted">{{ optional($moc['luc'])->format('H:i · d/m/Y') }}</div>
                                                     @if($moc['ghichu'])
@@ -501,6 +501,14 @@
     .star-rating input:checked ~ .star-label,
     .star-rating .star-label:hover,
     .star-rating .star-label:hover ~ .star-label { color: var(--ws-gold); }
+    .sao-sang { color: var(--ws-gold); }
+    .sao-mo { color: #ddd6c4; }
+    .buoc-noi { border-top: 2px solid var(--ws-line); }
+    .buoc-noi-xong { border-top-color: var(--ws-gold); }
+    .buoc-tron { background: #e9e5da; color: #8a8578; }
+    .buoc-tron-xong { background: var(--ws-gold); color: #fff; }
+    .moc-cham { background: #c8c2b4; }
+    .moc-cham-cuoi { background: var(--ws-gold); }
 </style>
 
 @foreach($user->DonHang as $dh)
