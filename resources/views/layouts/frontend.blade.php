@@ -206,7 +206,7 @@
         .product-card .product-image { transition: transform .45s ease; }
         .product-card:hover .product-image { transform: scale(1.06); }
         .product-brand { text-transform: uppercase; letter-spacing: .12em; font-weight: 700; color: var(--ws-gold); font-size: .72rem; }
-        .product-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.9em; }
+        .product-name { display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.9em; }
         .product-name a:hover { color: var(--ws-gold) !important; }
         .product-spec-mini { font-size: .78rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .product-spec-mini i { color: var(--ws-gold); }

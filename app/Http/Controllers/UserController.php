@@ -6,6 +6,7 @@ use App\Exports\NguoiDungExport;
 use App\Models\PhieuNhap;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 use Maatwebsite\Excel\Facades\Excel;
@@ -124,7 +125,7 @@ class UserController extends Controller
     {
         $user = User::findOrFail($id);
 
-        if ($user->id === auth()->id()) {
+        if ($user->id === Auth::id()) {
             return back()->with('error', 'Không thể xóa tài khoản đang đăng nhập.');
         }
 
@@ -146,7 +147,7 @@ class UserController extends Controller
     {
         $user = User::findOrFail($id);
 
-        if ($user->id === auth()->id()) {
+        if ($user->id === Auth::id()) {
             return back()->with('error', 'Không thể vô hiệu hóa tài khoản đang đăng nhập.');
         }
 

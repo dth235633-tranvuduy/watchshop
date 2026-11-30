@@ -6,6 +6,7 @@ use App\Mail\HangVeEmail;
 use App\Models\DangKyHangVe;
 use App\Models\PhieuNhap;
 use App\Models\SanPham;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use RuntimeException;
@@ -67,7 +68,7 @@ class StockReceiptService
         $receipt = DB::transaction(function () use ($supplierId, $items, $receivedAt, $note, $capNhatGiaBan, &$thongBaoHangVe): PhieuNhap {
             $receipt = PhieuNhap::create([
                 'nhacungcap_id' => $supplierId,
-                'user_id' => auth()->id(),
+                'user_id' => Auth::id(),
                 'ma_phieu' => 'PN-'.now()->format('YmdHis').'-'.strtoupper(substr(bin2hex(random_bytes(3)), 0, 6)),
                 'ngaynhap' => $receivedAt ?: now(),
                 'ghichu' => $note,
