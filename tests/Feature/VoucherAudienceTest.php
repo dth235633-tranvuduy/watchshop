@@ -55,6 +55,30 @@ class VoucherAudienceTest extends TestCase
         return $this->post(route('user.voucher.apdung'), ['code' => $code]);
     }
 
+    public function test_cart_page_has_voucher_form_and_applying_from_cart_shows_discount(): void
+    {
+        $this->taoVoucher('GIAM100', 'tat_ca');
+        [, $gio] = $this->taoSanPhamVaGio();
+        $user = User::factory()->create(['role' => 'user', 'is_active' => true]);
+
+        // Trang giỏ hàng có sẵn ô nhập mã giảm giá (trước đây ô này chỉ có ở trang thanh toán).
+        $this->actingAs($user)->withSession($gio)
+            ->get(route('frontend.giohang'))
+            ->assertOk()
+            ->assertSee('Nhập mã giảm giá')
+            ->assertSee(route('user.voucher.apdung'), false);
+
+        // Áp dụng ngay tại giỏ rồi quay lại giỏ: thấy số tiền được giảm.
+        $this->actingAs($user)->withSession($gio)
+            ->post(route('user.voucher.apdung'), ['code' => 'GIAM100'])
+            ->assertRedirect();
+
+        $this->actingAs($user)
+            ->get(route('frontend.giohang'))
+            ->assertOk()
+            ->assertSee('100.000');
+    }
+
     public function test_customer_cannot_apply_staff_voucher(): void
     {
         $this->taoVoucher('STAFFONLY', 'nhan_vien');

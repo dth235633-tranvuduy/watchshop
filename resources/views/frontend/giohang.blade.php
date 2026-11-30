@@ -78,6 +78,13 @@
         <div class="col-lg-4">
             <div class="vip-card p-4 sticky-top" style="top:100px;">
                 <h5 class="mb-4">Tóm tắt đơn hàng</h5>
+                <form method="POST" action="{{ route('user.voucher.apdung') }}" class="input-group mb-2">
+                    @csrf
+                    <input name="code" class="form-control" placeholder="Nhập mã giảm giá"
+                           value="{{ $voucher['code'] ?? '' }}" maxlength="50">
+                    <button class="btn btn-outline-gold" type="submit">Áp dụng</button>
+                </form>
+                <p class="small text-muted mb-3"><i class="fas fa-ticket me-1"></i>Một số mã chỉ dành cho nhóm khách nhất định — hệ thống sẽ thông báo nếu mã không áp dụng cho bạn.</p>
                 <div class="d-flex justify-content-between mb-2">
                     <span>Tổng tiền</span>
                     <strong>{{ number_format($total, 0, ',', '.') }} đ</strong>
