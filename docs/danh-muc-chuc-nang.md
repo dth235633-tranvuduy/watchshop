@@ -265,6 +265,8 @@ Sinh tự động từ docblock trong mã nguồn.
 
 - `user()` — Quan hệ: bản ghi nhật ký thuộc về một người dùng.
 - `record()` — Ghi một bản ghi nhật ký hoạt động cho người dùng (hành động, tên route, URL, địa chỉ IP và trình duyệt).
+- `nhanHanhDong()` — Nhãn hành động ngắn gọn bằng tiếng Việt (Xem, Thêm mới, Cập nhật, Xóa, Đăng nhập...)
+- `moTaBangChu()` — Dịch bản ghi nhật ký thành một câu tiếng Việt dễ đọc (ai đã làm gì, với đối tượng nào),
 
 ### `ChiTietPhieuNhap` — `app/Models/ChiTietPhieuNhap.php`
 

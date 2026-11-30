@@ -20,9 +20,7 @@ class LichSuExport implements FromQuery, ShouldAutoSize, WithHeadings
             'Thời gian',
             'Người thực hiện',
             'Hành động',
-            'Chi tiết',
-            'Phương thức',
-            'Đường dẫn',
+            'Nội dung',
             'Địa chỉ IP',
         ];
     }
@@ -47,10 +45,8 @@ class LichSuExport implements FromQuery, ShouldAutoSize, WithHeadings
             $stt,
             $row->created_at?->format('d/m/Y H:i:s') ?? '-',
             $row->user?->name ?? 'Khách / Hệ thống',
-            $row->action,
-            $row->description ?? '',
-            $row->method,
-            $row->url,
+            $row->nhanHanhDong(),
+            $row->moTaBangChu(),
             $row->ip_address ?? '',
         ];
     }

@@ -20,15 +20,18 @@ class AdminActivityLogController extends Controller
         $logs = ActivityLog::query()
             ->with('user:id,name,email')
             ->when($request->filled('user_id'), fn ($query) => $query->where('user_id', $request->integer('user_id')))
-            ->when($request->filled('method'), fn ($query) => $query->where('method', $request->string('method')->toString()))
+            ->when($request->filled('action'), fn ($query) => $query->where('action', $request->string('action')->toString()))
             ->when($request->filled('date_from'), fn ($query) => $query->whereDate('created_at', '>=', $request->date('date_from')))
             ->when($request->filled('date_to'), fn ($query) => $query->whereDate('created_at', '<=', $request->date('date_to')))
             ->when($request->filled('search'), function ($query) use ($request): void {
                 $search = $request->string('search')->toString();
                 $query->where(function ($query) use ($search): void {
                     $query->where('description', 'like', "%{$search}%")
-                        ->orWhere('url', 'like', "%{$search}%")
-                        ->orWhere('ip_address', 'like', "%{$search}%");
+                        ->orWhere('ip_address', 'like', "%{$search}%")
+                        ->orWhereHas('user', function ($userQuery) use ($search): void {
+                            $userQuery->where('name', 'like', "%{$search}%")
+                                ->orWhere('email', 'like', "%{$search}%");
+                        });
                 });
             })
             ->latest()

@@ -24,14 +24,14 @@
         <form method="GET" class="row g-3 align-items-end">
             <div class="col-md-4">
                 <label class="form-label small fw-semibold">Tìm kiếm</label>
-                <input type="text" name="search" value="{{ request('search') }}" class="form-control" placeholder="Mô tả, URL hoặc IP">
+                <input type="text" name="search" value="{{ request('search') }}" class="form-control" placeholder="Tên người dùng, nội dung hoặc IP">
             </div>
             <div class="col-md-2">
-                <label class="form-label small fw-semibold">Phương thức</label>
-                <select name="method" class="form-select">
+                <label class="form-label small fw-semibold">Loại hành động</label>
+                <select name="action" class="form-select">
                     <option value="">Tất cả</option>
-                    @foreach(['GET', 'POST', 'PUT', 'PATCH', 'DELETE'] as $method)
-                        <option value="{{ $method }}" @selected(request('method') === $method)>{{ $method }}</option>
+                    @foreach(['view' => 'Xem', 'create' => 'Thêm mới', 'update' => 'Cập nhật', 'delete' => 'Xóa', 'login' => 'Đăng nhập', 'register' => 'Đăng ký'] as $value => $label)
+                        <option value="{{ $value }}" @selected(request('action') === $value)>{{ $label }}</option>
                     @endforeach
                 </select>
             </div>
@@ -46,14 +46,14 @@
     <div class="card-header"><i class="fas fa-clock-rotate-left"></i>Danh sách bản ghi ({{ $logs->total() }})</div>
     <div class="table-responsive">
         <table class="table table-vip table-hover align-middle mb-0">
-            <thead><tr><th>Thời gian</th><th>Người dùng</th><th>Hành động</th><th>Chi tiết</th><th>IP</th><th class="text-end">Xóa</th></tr></thead>
+            <thead><tr><th>Thời gian</th><th>Người thực hiện</th><th>Hành động</th><th>Nội dung</th><th>IP</th><th class="text-end">Xóa</th></tr></thead>
             <tbody>
                 @forelse($logs as $log)
                     <tr>
                         <td class="small text-nowrap">{{ $log->created_at->format('d/m/Y H:i:s') }}</td>
                         <td><strong>{{ $log->user?->name ?? 'Không xác định' }}</strong><br><small class="text-muted">{{ $log->user?->email }}</small></td>
-                        <td><span class="badge rounded-pill bg-gold-soft">{{ strtoupper($log->action) }}</span><br><small class="text-muted">{{ $log->method }}</small></td>
-                        <td><div>{{ $log->description }}</div><small class="text-muted text-break">{{ $log->route_name ?? $log->url }}</small></td>
+                        <td><span class="badge rounded-pill bg-gold-soft">{{ $log->nhanHanhDong() }}</span></td>
+                        <td>{{ $log->moTaBangChu() }}</td>
                         <td class="small">{{ $log->ip_address ?? '—' }}</td>
                         <td class="text-end"><form method="POST" action="{{ route('admin.lichsu.xoa', $log) }}" onsubmit="return confirm('Xóa bản ghi này?')">@csrf @method('DELETE')<button class="btn btn-sm btn-soft-danger" title="Xóa"><i class="fas fa-trash"></i></button></form></td>
                     </tr>

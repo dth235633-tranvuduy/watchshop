@@ -18,7 +18,9 @@ class ActivityLogMiddleware
     {
         $response = $next($request);
 
-        if ($request->user()) {
+        // Không ghi nhật ký cho endpoint tự làm mới số liệu Dashboard (gọi mỗi
+        // 30 giây) — ghi vào chỉ làm loãng lịch sử, khó kiểm soát thao tác thật.
+        if ($request->user() && $request->route()?->getName() !== 'admin.dashboard.capnhat') {
             $method = $request->method();
             $action = match ($method) {
                 'GET', 'HEAD' => 'view',
