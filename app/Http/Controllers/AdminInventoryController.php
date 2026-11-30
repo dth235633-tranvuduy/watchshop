@@ -99,7 +99,7 @@ class AdminInventoryController extends Controller
     public function storeSupplier(Request $request)
     {
         $validated = $request->validate([
-            'tennhacungcap' => ['required', 'string', 'max:255'],
+            'tennhacungcap' => ['required', 'string', 'max:255', 'unique:nhacungcap,tennhacungcap'],
             'email' => ['nullable', 'email', 'max:255'],
             'sodienthoai' => ['nullable', 'string', 'max:30'],
             'diachi' => ['nullable', 'string', 'max:255'],

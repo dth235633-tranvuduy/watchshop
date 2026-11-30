@@ -179,6 +179,11 @@ Sinh tự động từ docblock trong mã nguồn.
 ### `NhaCungCapController` — `app/Http/Controllers/NhaCungCapController.php`
 
 - `getDanhSach()` — Trang danh sách nhà cung cấp ở khu vực quản trị.
+- `getThem()` — Trang thêm mới nhà cung cấp.
+- `postThem()` — Xử lý thêm mới nhà cung cấp (tên không được trùng).
+- `getSua()` — Trang sửa nhà cung cấp.
+- `postSua()` — Xử lý cập nhật nhà cung cấp (tên không được trùng với nhà cung cấp khác).
+- `getXoa()` — Xóa nhà cung cấp — chặn khi đã có phiếu nhập thuộc nhà cung cấp này.
 - `postNhap()` — Tải file Excel nhà cung cấp lên và đọc dữ liệu vào trang xem trước — chưa lưu vào cơ sở dữ liệu.
 - `getNhapXemTruoc()` — Trang xem trước dữ liệu Excel nhà cung cấp: hiển thị mọi dòng để chỉnh sửa trước khi lưu.
 - `postNhapXacNhan()` — Xác nhận nhập Excel nhà cung cấp: lưu các dòng ở trang xem trước vào cơ sở dữ liệu.

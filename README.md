@@ -120,6 +120,7 @@ Khu vực quản trị nằm tại `/admin` và yêu cầu tài khoản có `rol
 - CRUD loại sản phẩm.
 - CRUD thương hiệu.
 - CRUD sản phẩm, bao gồm hình ảnh, tồn kho, giá, giảm giá và thông số kỹ thuật.
+- CRUD nhà cung cấp ngay tại trang danh sách nhà cung cấp (tên không được trùng; xóa đi qua hộp thoại nhập lại mật khẩu và bị chặn nếu nhà cung cấp đã có phiếu nhập).
 - Quản lý trạng thái đơn hàng.
 - Xem, cập nhật và xóa đơn hàng. Đổi trạng thái đơn luôn đi kèm xử lý kho tương ứng: chuyển sang "Đã hủy" sẽ hoàn tồn kho và trả lượt voucher (đơn đã thanh toán không hủy được tại đây), mở lại đơn đã hủy sẽ trừ kho lại (chặn nếu kho không đủ); đơn COD chuyển sang "Đã giao" được tự ghi nhận đã thanh toán. Chỉ xóa được đơn đã hủy.
 - Quản lý đổi/trả, kho hàng và phiếu nhập (giá bán tự tính từ giá nhập × 1.15).
@@ -356,7 +357,7 @@ Các lệnh tải dữ liệu bên ngoài cần kết nối mạng. Hãy kiểm 
 
 ## Kiểm thử và định dạng mã nguồn
 
-Bộ kiểm thử tự động hiện có **172 test** (PHPUnit, chạy trên SQLite in-memory), bao phủ luồng đặt hàng của khách có tài khoản và khách vãng lai, xác nhận thanh toán chuyển khoản 2 phía (khách báo chuyển khoản — admin đối soát), đăng nhập bằng số điện thoại và bằng Google, khôi phục mật khẩu qua email, email xác nhận đơn hàng, phân quyền nhân viên/admin, voucher theo đối tượng, đổi/trả, nhập kho, nhập Excel qua bước xem trước/chỉnh sửa và xuất Excel ở mọi module quản trị, thông báo hàng về qua email, sắp xếp sản phẩm theo giá và trang liên hệ, cùng tính nhất quán giữa trạng thái đơn — tồn kho — lượt dùng voucher và việc tổng tiền đơn luôn khớp tổng các dòng chi tiết.
+Bộ kiểm thử tự động hiện có **177 test** (PHPUnit, chạy trên SQLite in-memory), bao phủ luồng đặt hàng của khách có tài khoản và khách vãng lai, xác nhận thanh toán chuyển khoản 2 phía (khách báo chuyển khoản — admin đối soát), đăng nhập bằng số điện thoại và bằng Google, khôi phục mật khẩu qua email, email xác nhận đơn hàng, phân quyền nhân viên/admin, voucher theo đối tượng, đổi/trả, nhập kho, nhập Excel qua bước xem trước/chỉnh sửa và xuất Excel ở mọi module quản trị, thông báo hàng về qua email, sắp xếp sản phẩm theo giá và trang liên hệ, cùng tính nhất quán giữa trạng thái đơn — tồn kho — lượt dùng voucher và việc tổng tiền đơn luôn khớp tổng các dòng chi tiết.
 
 **Tìm chức năng trong mã nguồn:** mọi hàm trong `app/` đều có ghi chú chức năng bằng tiếng Việt ngay phía trên hàm; danh mục đầy đủ (hàm nào nằm ở đâu, làm gì) nằm tại `docs/danh-muc-chuc-nang.md` — chỉ cần `Ctrl + F` theo từ khóa như "hoàn kho", "voucher", "xem trước".
 

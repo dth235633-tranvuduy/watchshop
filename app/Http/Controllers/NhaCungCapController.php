@@ -24,6 +24,78 @@ class NhaCungCapController extends Controller
     }
 
     /**
+     * Trang thêm mới nhà cung cấp.
+     */
+    public function getThem(): View
+    {
+        return view('admin.nhacungcap.them');
+    }
+
+    /**
+     * Xử lý thêm mới nhà cung cấp (tên không được trùng).
+     */
+    public function postThem(Request $request): RedirectResponse
+    {
+        $duLieu = $request->validate([
+            'tennhacungcap' => ['required', 'string', 'max:255', 'unique:nhacungcap,tennhacungcap'],
+            'email' => ['nullable', 'email', 'max:255'],
+            'sodienthoai' => ['nullable', 'string', 'max:30'],
+            'diachi' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        NhaCungCap::create($duLieu);
+
+        return redirect()->route('admin.nhacungcap.danhsach')->with('success', 'Đã thêm nhà cung cấp.');
+    }
+
+    /**
+     * Trang sửa nhà cung cấp.
+     */
+    public function getSua(int $id): View
+    {
+        $nhacungcap = NhaCungCap::findOrFail($id);
+
+        return view('admin.nhacungcap.sua', compact('nhacungcap'));
+    }
+
+    /**
+     * Xử lý cập nhật nhà cung cấp (tên không được trùng với nhà cung cấp khác).
+     */
+    public function postSua(Request $request, int $id): RedirectResponse
+    {
+        $nhacungcap = NhaCungCap::findOrFail($id);
+
+        $duLieu = $request->validate([
+            'tennhacungcap' => ['required', 'string', 'max:255', 'unique:nhacungcap,tennhacungcap,'.$id],
+            'email' => ['nullable', 'email', 'max:255'],
+            'sodienthoai' => ['nullable', 'string', 'max:30'],
+            'diachi' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        $nhacungcap->update($duLieu);
+
+        return redirect()->route('admin.nhacungcap.danhsach')->with('success', 'Đã cập nhật nhà cung cấp.');
+    }
+
+    /**
+     * Xóa nhà cung cấp — chặn khi đã có phiếu nhập thuộc nhà cung cấp này.
+     * Chỉ được gọi qua endpoint xác nhận bằng mật khẩu của admin.
+     */
+    public function getXoa(int $id): RedirectResponse
+    {
+        $nhacungcap = NhaCungCap::findOrFail($id);
+
+        if ($nhacungcap->PhieuNhap()->exists()) {
+            return redirect()->route('admin.nhacungcap.danhsach')
+                ->with('error', 'Không thể xóa nhà cung cấp "'.$nhacungcap->tennhacungcap.'" vì đã có phiếu nhập thuộc nhà cung cấp này.');
+        }
+
+        $nhacungcap->delete();
+
+        return redirect()->route('admin.nhacungcap.danhsach')->with('success', 'Đã xóa nhà cung cấp.');
+    }
+
+    /**
      * Tải file Excel nhà cung cấp lên và đọc dữ liệu vào trang xem trước — chưa lưu vào cơ sở dữ liệu.
      */
     public function postNhap(Request $request): RedirectResponse

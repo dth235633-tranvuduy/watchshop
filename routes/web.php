@@ -134,6 +134,10 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'active', 'role:admi
 
     // --- Nhà cung cấp ---
     Route::get('/nhacungcap', [NhaCungCapController::class, 'getDanhSach'])->name('nhacungcap.danhsach');
+    Route::get('/nhacungcap/them', [NhaCungCapController::class, 'getThem'])->name('nhacungcap.them')->middleware('role:admin');
+    Route::post('/nhacungcap/them', [NhaCungCapController::class, 'postThem'])->name('nhacungcap.postthem')->middleware('role:admin');
+    Route::get('/nhacungcap/sua/{id}', [NhaCungCapController::class, 'getSua'])->name('nhacungcap.sua')->middleware('role:admin');
+    Route::post('/nhacungcap/sua/{id}', [NhaCungCapController::class, 'postSua'])->name('nhacungcap.postsua')->middleware('role:admin');
     Route::post('/nhacungcap/nhap', [NhaCungCapController::class, 'postNhap'])->name('nhacungcap.nhap')->middleware('role:admin');
     Route::get('/nhacungcap/nhap/xem-truoc', [NhaCungCapController::class, 'getNhapXemTruoc'])->name('nhacungcap.nhap.xemtruoc')->middleware('role:admin');
     Route::post('/nhacungcap/nhap/xac-nhan', [NhaCungCapController::class, 'postNhapXacNhan'])->name('nhacungcap.nhap.xacnhan')->middleware('role:admin');

@@ -42,6 +42,7 @@ class AdminXacNhanXoaController extends Controller
             'tinhtrang' => app()->call(TinhTrangController::class.'@getXoa', ['id' => $id]),
             'donhang' => app()->call(DonHangController::class.'@getXoa', ['id' => $id]),
             'nguoidung' => app()->call(UserController::class.'@getXoa', ['id' => $id]),
+            'nhacungcap' => app()->call(NhaCungCapController::class.'@getXoa', ['id' => $id]),
             'chatlieuday' => app()->call(ChatLieuDayController::class.'@destroy', ['chatlieuday' => ChatLieuDay::findOrFail($id)]),
             'phongcach' => app()->call(PhongCachController::class.'@destroy', ['phongcach' => PhongCach::findOrFail($id)]),
             'voucher' => app()->call(AdminVoucherController::class.'@destroy', ['voucher' => Voucher::findOrFail($id)]),
