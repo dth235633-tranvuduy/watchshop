@@ -356,7 +356,7 @@ Các lệnh tải dữ liệu bên ngoài cần kết nối mạng. Hãy kiểm 
 
 ## Kiểm thử và định dạng mã nguồn
 
-Bộ kiểm thử tự động hiện có **171 test** (PHPUnit, chạy trên SQLite in-memory), bao phủ luồng đặt hàng của khách có tài khoản và khách vãng lai, xác nhận thanh toán chuyển khoản 2 phía (khách báo chuyển khoản — admin đối soát), đăng nhập bằng số điện thoại và bằng Google, khôi phục mật khẩu qua email, email xác nhận đơn hàng, phân quyền nhân viên/admin, voucher theo đối tượng, đổi/trả, nhập kho, nhập Excel qua bước xem trước/chỉnh sửa và xuất Excel ở mọi module quản trị, thông báo hàng về qua email, sắp xếp sản phẩm theo giá và trang liên hệ, cùng tính nhất quán giữa trạng thái đơn — tồn kho — lượt dùng voucher và việc tổng tiền đơn luôn khớp tổng các dòng chi tiết.
+Bộ kiểm thử tự động hiện có **172 test** (PHPUnit, chạy trên SQLite in-memory), bao phủ luồng đặt hàng của khách có tài khoản và khách vãng lai, xác nhận thanh toán chuyển khoản 2 phía (khách báo chuyển khoản — admin đối soát), đăng nhập bằng số điện thoại và bằng Google, khôi phục mật khẩu qua email, email xác nhận đơn hàng, phân quyền nhân viên/admin, voucher theo đối tượng, đổi/trả, nhập kho, nhập Excel qua bước xem trước/chỉnh sửa và xuất Excel ở mọi module quản trị, thông báo hàng về qua email, sắp xếp sản phẩm theo giá và trang liên hệ, cùng tính nhất quán giữa trạng thái đơn — tồn kho — lượt dùng voucher và việc tổng tiền đơn luôn khớp tổng các dòng chi tiết.
 
 **Tìm chức năng trong mã nguồn:** mọi hàm trong `app/` đều có ghi chú chức năng bằng tiếng Việt ngay phía trên hàm; danh mục đầy đủ (hàm nào nằm ở đâu, làm gì) nằm tại `docs/danh-muc-chuc-nang.md` — chỉ cần `Ctrl + F` theo từ khóa như "hoàn kho", "voucher", "xem trước".
 

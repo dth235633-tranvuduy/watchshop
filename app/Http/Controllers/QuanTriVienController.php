@@ -222,7 +222,8 @@ class QuanTriVienController extends Controller
     }
 
     /**
-     * Latest activity entries for the dashboard timeline.
+     * Danh sách hoạt động gần nhất cho dòng thời gian ở dashboard;
+     * nội dung dùng bản dịch bằng chữ giống hệt trang Lịch sử hoạt động.
      *
      * @return array<int, array{text: string, time: string}>
      */
@@ -234,7 +235,7 @@ class QuanTriVienController extends Controller
             ->take(8)
             ->get()
             ->map(fn ($activity): array => [
-                'text' => ($activity->user?->name ?? 'Hệ thống').' · '.$activity->description,
+                'text' => ($activity->user?->name ?? 'Hệ thống').' · '.$activity->moTaBangChu(),
                 'time' => $activity->created_at?->diffForHumans() ?? '',
             ])
             ->all();

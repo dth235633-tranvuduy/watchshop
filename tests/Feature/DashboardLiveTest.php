@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\ActivityLog;
 use App\Models\DonHang;
 use App\Models\DonHang_ChiTiet;
 use App\Models\HangSanXuat;
@@ -110,5 +111,17 @@ class DashboardLiveTest extends TestCase
             ->assertSee('66,6tr đ')
             ->assertSee('66.649.121 đ')
             ->assertSee('id="kpiUngVien"', false);
+    }
+
+    public function test_dashboard_timeline_shows_activity_in_plain_words(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
+        ActivityLog::record($admin, 'view', 'GET admin/banner', 'admin.banner.danhsach', 'GET', 'http://localhost/admin/banner');
+
+        $this->actingAs($admin)
+            ->get(route('admin.home'))
+            ->assertOk()
+            ->assertSee('Xem danh sách banner')
+            ->assertDontSee('GET admin/banner');
     }
 }
