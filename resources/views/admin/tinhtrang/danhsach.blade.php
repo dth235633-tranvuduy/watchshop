@@ -40,10 +40,10 @@
                             </button>@endif
                         </td>
                         <td class="text-center">
-                            @if(auth()->user()->role === 'admin')<button type="button" class="btn btn-sm btn-danger" data-xoa-loai="tinhtrang" data-xoa-id="{{ $item->id }}" data-xoa-ten="tình trạng {{ $item->tinhtrang }}">
-                                <i class="fas fa-trash"></i> Xóa
-                            </button>@else<button type="button" class="btn btn-sm btn-danger" disabled>
-                                <i class="fas fa-trash"></i> Xóa
+                            @if(auth()->user()->role === 'admin')<button type="button" class="btn btn-sm btn-soft-danger px-3" data-xoa-loai="tinhtrang" data-xoa-id="{{ $item->id }}" data-xoa-ten="tình trạng {{ $item->tinhtrang }}">
+                                <i class="fas fa-trash"></i>
+                            </button>@else<button type="button" class="btn btn-sm btn-soft-danger px-3" disabled>
+                                <i class="fas fa-trash"></i>
                             </button>@endif
                         </td>
                     </tr>

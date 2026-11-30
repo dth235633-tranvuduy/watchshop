@@ -142,10 +142,10 @@
                                     <a href="{{ route('admin.donhang.sua', ['id' => $value->id]) }}" class="btn btn-sm btn-outline-gold px-3">
                                         <i class="fas fa-pen"></i>
                                     </a>
-                                    @if(auth()->user()->role === 'admin')<button type="button" class="btn btn-sm btn-danger" data-xoa-loai="donhang" data-xoa-id="{{ $value->id }}" data-xoa-ten="đơn hàng #{{ $value->id }}">
-                                        <i class="fas fa-trash"></i> Xóa
-                                    </button>@else<button type="button" class="btn btn-sm btn-danger" disabled>
-                                        <i class="fas fa-trash"></i> Xóa
+                                    @if(auth()->user()->role === 'admin')<button type="button" class="btn btn-sm btn-soft-danger px-3" data-xoa-loai="donhang" data-xoa-id="{{ $value->id }}" data-xoa-ten="đơn hàng #{{ $value->id }}">
+                                        <i class="fas fa-trash"></i>
+                                    </button>@else<button type="button" class="btn btn-sm btn-soft-danger px-3" disabled>
+                                        <i class="fas fa-trash"></i>
                                     </button>@endif
                                 </div>
                             </td>
