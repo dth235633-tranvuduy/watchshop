@@ -97,7 +97,8 @@
         </div>
 
         {{-- Thêm nhà cung cấp --}}
-        <div class="col-lg-7">
+        @if(auth()->user()->role === 'admin')
+<div class="col-lg-7">
             <div class="vip-card h-100">
                 <div class="card-header">
                     <i class="fas fa-truck-ramp-box"></i>Thêm nhà cung cấp
@@ -130,6 +131,7 @@
                 </div>
             </div>
         </div>
+@endif
     </div>
 
     {{-- Khách đăng ký báo khi có hàng --}}

@@ -81,6 +81,10 @@ class ActivityLog extends Model
             return 'Xóa';
         }
 
+        if ($route === 'admin.xacnhanxoa') {
+            return 'Xóa';
+        }
+
         if (str_ends_with($route, '.huy')) {
             return 'Hủy';
         }
@@ -140,6 +144,7 @@ class ActivityLog extends Model
             'admin.dashboard.capnhat' => 'Tự động cập nhật số liệu Dashboard',
             'admin.thongke' => 'Xem thống kê doanh thu',
             'admin.thongke.xuat' => 'Xuất Excel thống kê doanh thu',
+            'admin.xacnhanxoa' => 'Xóa dữ liệu (đã nhập lại mật khẩu xác nhận)',
             'admin.lichsu.danhsach' => 'Xem lịch sử hoạt động',
             'admin.lichsu.xuat' => 'Xuất Excel lịch sử hoạt động',
             'admin.lichsu.xoa' => 'Xóa một bản ghi lịch sử hoạt động',

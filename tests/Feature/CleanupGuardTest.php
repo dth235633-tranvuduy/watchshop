@@ -111,7 +111,7 @@ class CleanupGuardTest extends TestCase
         $this->assertSame(1, DonHang::count());
 
         $this->actingAs($admin)
-            ->get(route('admin.sanpham.xoa', $product->id))
+            ->post(route('admin.xacnhanxoa'), ['loai' => 'sanpham', 'id' => $product->id, 'password' => 'password'])
             ->assertSessionHas('error');
         $this->assertDatabaseHas('sanpham', ['id' => $product->id]);
     }
@@ -122,7 +122,7 @@ class CleanupGuardTest extends TestCase
         $product = $this->createProduct();
 
         $this->actingAs($admin)
-            ->get(route('admin.sanpham.xoa', $product->id))
+            ->post(route('admin.xacnhanxoa'), ['loai' => 'sanpham', 'id' => $product->id, 'password' => 'password'])
             ->assertSessionHas('success');
         $this->assertSoftDeleted('sanpham', ['id' => $product->id]);
     }
@@ -133,10 +133,10 @@ class CleanupGuardTest extends TestCase
         $product = $this->createProduct();
 
         $this->actingAs($admin)
-            ->get(route('admin.loaisanpham.xoa', $product->loaisanpham_id))
+            ->post(route('admin.xacnhanxoa'), ['loai' => 'loaisanpham', 'id' => $product->loaisanpham_id, 'password' => 'password'])
             ->assertSessionHas('error');
         $this->actingAs($admin)
-            ->get(route('admin.hangsanxuat.xoa', $product->hangsanxuat_id))
+            ->post(route('admin.xacnhanxoa'), ['loai' => 'hangsanxuat', 'id' => $product->hangsanxuat_id, 'password' => 'password'])
             ->assertSessionHas('error');
 
         $this->assertDatabaseHas('loaisanpham', ['id' => $product->loaisanpham_id]);
@@ -157,7 +157,7 @@ class CleanupGuardTest extends TestCase
         ]);
 
         $this->actingAs($admin)
-            ->get(route('admin.tinhtrang.xoa', $status->id))
+            ->post(route('admin.xacnhanxoa'), ['loai' => 'tinhtrang', 'id' => $status->id, 'password' => 'password'])
             ->assertSessionHas('error');
         $this->assertDatabaseHas('tinhtrang', ['id' => $status->id]);
     }
@@ -176,7 +176,7 @@ class CleanupGuardTest extends TestCase
         ]);
 
         $this->actingAs($admin)
-            ->get(route('admin.nguoidung.xoa', $staff->id))
+            ->post(route('admin.xacnhanxoa'), ['loai' => 'nguoidung', 'id' => $staff->id, 'password' => 'password'])
             ->assertSessionHas('error');
         $this->assertDatabaseHas('users', ['id' => $staff->id]);
     }

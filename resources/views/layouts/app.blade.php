@@ -539,7 +539,54 @@
         </script>
     @endif
 
+    @if(auth()->user() && auth()->user()->role === 'admin')
+        {{-- Hộp thoại xóa dữ liệu: bắt buộc nhập lại mật khẩu admin --}}
+        <div class="modal fade" id="xacNhanXoaModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <form method="POST" action="{{ route('admin.xacnhanxoa') }}" class="modal-content border-0 shadow">
+                    @csrf
+                    <input type="hidden" name="loai" id="xoaLoai">
+                    <input type="hidden" name="id" id="xoaId">
+                    <div class="modal-header flash-modal-header is-error border-0">
+                        <h5 class="modal-title"><i class="fas fa-trash me-2"></i>Xác nhận xóa</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p class="mb-3">Bạn sắp xóa <strong id="xoaTen">mục này</strong>. Hành động này <strong>không khôi phục được</strong>.</p>
+                        <label for="xoaPassword" class="form-label">Nhập lại mật khẩu quản trị viên để xác nhận</label>
+                        <input type="password" name="password" id="xoaPassword" class="form-control" required autocomplete="current-password" placeholder="Mật khẩu của bạn">
+                    </div>
+                    <div class="modal-footer border-0">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy bỏ</button>
+                        <button type="submit" class="btn btn-danger px-4"><i class="fas fa-trash me-1"></i>Xóa</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    @endif
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    @if(auth()->user() && auth()->user()->role === 'admin')
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                var modalEl = document.getElementById('xacNhanXoaModal');
+                if (!modalEl) return;
+                var modal = new bootstrap.Modal(modalEl);
+                document.querySelectorAll('[data-xoa-loai]').forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        document.getElementById('xoaLoai').value = btn.getAttribute('data-xoa-loai');
+                        document.getElementById('xoaId').value = btn.getAttribute('data-xoa-id') || '';
+                        document.getElementById('xoaTen').textContent = btn.getAttribute('data-xoa-ten') || 'mục này';
+                        document.getElementById('xoaPassword').value = '';
+                        modal.show();
+                    });
+                });
+                modalEl.addEventListener('shown.bs.modal', function () {
+                    document.getElementById('xoaPassword').focus();
+                });
+            });
+        </script>
+    @endif
     <script>
     document.addEventListener('DOMContentLoaded', function () {
         window.watchShopInitGroupedNumbers = function (root) {

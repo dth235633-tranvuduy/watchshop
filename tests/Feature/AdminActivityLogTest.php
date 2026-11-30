@@ -43,7 +43,7 @@ class AdminActivityLogTest extends TestCase
         $admin = User::factory()->create(['role' => 'admin']);
         $log = ActivityLog::record($admin, 'test', 'Bản ghi kiểm thử', 'test', 'GET', 'http://localhost/test');
 
-        $this->actingAs($admin)->delete('/admin/lich-su/'.$log->id)
+        $this->actingAs($admin)->post(route('admin.xacnhanxoa'), ['loai' => 'lichsu', 'id' => $log->id, 'password' => 'password'])
             ->assertRedirect();
 
         $this->assertDatabaseMissing('activity_logs', ['id' => $log->id]);

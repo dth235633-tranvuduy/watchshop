@@ -8,9 +8,9 @@
                 <a href="{{ route('admin.tinhtrang.xuat') }}" class="btn btn-outline-warning">
                     <i class="fas fa-file-export me-1"></i>Xuất Excel
                 </a>
-                <a href="{{ route('admin.tinhtrang.them') }}" class="btn btn-warning">
+                @if(auth()->user()->role === 'admin')<a href="{{ route('admin.tinhtrang.them') }}" class="btn btn-warning">
                     <i class="fas fa-plus me-1"></i>Thêm mới
-                </a>
+                </a>@endif
             </div>
         </div>
 
@@ -31,14 +31,14 @@
                         <td class="text-center">{{ $stt++ }}</td>
                         <td>{{ $item->tinhtrang }}</td>
                         <td class="text-center">
-                            <a href="{{ route('admin.tinhtrang.sua', ['id' => $item->id]) }}" class="btn btn-sm btn-outline-gold px-3">
+                            @if(auth()->user()->role === 'admin')<a href="{{ route('admin.tinhtrang.sua', ['id' => $item->id]) }}" class="btn btn-sm btn-outline-gold px-3">
                                 <i class="fas fa-pen"></i>
-                            </a>
+                            </a>@endif
                         </td>
                         <td class="text-center">
-                            <a href="{{ route('admin.tinhtrang.xoa', ['id' => $item->id]) }}" class="btn btn-sm btn-danger" onclick="return confirm('Bạn chắc chắn muốn xóa?')">
+                            @if(auth()->user()->role === 'admin')<button type="button" class="btn btn-sm btn-danger" data-xoa-loai="tinhtrang" data-xoa-id="{{ $item->id }}" data-xoa-ten="tình trạng {{ $item->tinhtrang }}">
                                 <i class="fas fa-trash"></i> Xóa
-                            </a>
+                            </button>@endif
                         </td>
                     </tr>
                     @endforeach

@@ -8,18 +8,21 @@
         <i class="fas fa-gears me-2" style="color:var(--ws-gold);"></i>Danh sách Loại máy
     </h2>
     <div class="d-flex gap-2">
-        <button type="button" class="btn btn-outline-gold px-4 py-2" data-bs-toggle="modal" data-bs-target="#importLoaiModal">
+        @if(auth()->user()->role === 'admin')
+<button type="button" class="btn btn-outline-gold px-4 py-2" data-bs-toggle="modal" data-bs-target="#importLoaiModal">
             <i class="fas fa-file-import me-1"></i>Nhập file Excel
         </button>
+@endif
         <a href="{{ route('admin.loaisanpham.xuat') }}" class="btn btn-outline-gold px-4 py-2">
             <i class="fas fa-file-export me-1"></i>Xuất Excel
         </a>
-        <a href="{{ route('admin.loaisanpham.them') }}" class="btn btn-gold px-4 py-2">
+        @if(auth()->user()->role === 'admin')<a href="{{ route('admin.loaisanpham.them') }}" class="btn btn-gold px-4 py-2">
             <i class="fas fa-plus me-1"></i>Thêm mới
-        </a>
+        </a>@endif
     </div>
 </div>
 
+@if(auth()->user()->role === 'admin')
 <div class="modal fade" id="importLoaiModal" tabindex="-1" aria-labelledby="importLoaiModalLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
@@ -42,6 +45,7 @@
         </div>
     </div>
 </div>
+@endif
 
 <div class="card vip-card overflow-hidden">
     <div class="table-responsive">
@@ -62,14 +66,14 @@
                         <td class="fw-semibold">{{ $loai->tenloai }}</td>
                         <td class="text-muted small">{{ $loai->tenloai_slug ?? '' }}</td>
                         <td class="text-center">
-                            <a href="{{ route('admin.loaisanpham.sua', ['id' => $loai->id]) }}" class="btn btn-sm btn-outline-gold px-3">
+                            @if(auth()->user()->role === 'admin')<a href="{{ route('admin.loaisanpham.sua', ['id' => $loai->id]) }}" class="btn btn-sm btn-outline-gold px-3">
                                 <i class="fas fa-pen"></i>
-                            </a>
+                            </a>@endif
                         </td>
                         <td class="text-center pe-4">
-                            <a href="{{ route('admin.loaisanpham.xoa', ['id' => $loai->id]) }}" class="btn btn-sm btn-soft-danger px-3" onclick="return confirm('Bạn chắc chắn muốn xóa?');">
+                            @if(auth()->user()->role === 'admin')<button type="button" class="btn btn-sm btn-soft-danger px-3" data-xoa-loai="loaisanpham" data-xoa-id="{{ $loai->id }}" data-xoa-ten="loại sản phẩm {{ $loai->tenloai }}">
                                 <i class="fas fa-trash"></i>
-                            </a>
+                            </button>@endif
                         </td>
                     </tr>
                 @empty

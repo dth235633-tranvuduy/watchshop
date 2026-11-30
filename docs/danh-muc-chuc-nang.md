@@ -56,6 +56,10 @@ Sinh tự động từ docblock trong mã nguồn.
 - `index()` — Thống kê doanh thu theo khoảng ngày (chỉ Admin). "Doanh thu" của shop
 - `getXuat()` — Xuất thống kê doanh thu theo khoảng ngày đang lọc ra file Excel, gồm tiền bán, tiền nhập, VAT và doanh thu thực (5%).
 
+### `AdminXacNhanXoaController` — `app/Http/Controllers/AdminXacNhanXoaController.php`
+
+- `postXacNhan()` — Xóa một mục dữ liệu sau khi admin nhập lại đúng mật khẩu của chính mình.
+
 ### `AdminVoucherController` — `app/Http/Controllers/AdminVoucherController.php`
 
 - `index()` — Trang danh sách voucher ở khu vực quản trị.

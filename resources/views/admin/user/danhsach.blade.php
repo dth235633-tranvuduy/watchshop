@@ -73,11 +73,9 @@
                                         <i class="fas fa-trash"></i>
                                     </button>
                                 @else
-                                    <a href="{{ route('admin.nguoidung.xoa', ['id' => $user->id]) }}"
-                                       class="btn btn-sm btn-soft-danger px-3"
-                                       onclick="return confirm('Bạn chắc chắn muốn xóa tài khoản này?')">
+                                    <button type="button" class="btn btn-sm btn-soft-danger px-3" data-xoa-loai="nguoidung" data-xoa-id="{{ $user->id }}" data-xoa-ten="tài khoản {{ $user->name }}">
                                         <i class="fas fa-trash"></i>
-                                    </a>
+                                    </button>
                                 @endif
                             </td>
                         </tr>

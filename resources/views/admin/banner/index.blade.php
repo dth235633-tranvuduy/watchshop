@@ -67,13 +67,9 @@
                             <a href="{{ route('admin.banner.sua', $banner) }}" class="btn btn-sm btn-outline-gold px-3" title="Sửa banner">
                                 <i class="fas fa-pen"></i>
                             </a>
-                            <form class="d-inline" method="POST" action="{{ route('admin.banner.xoa', $banner) }}" onsubmit="return confirm('Xóa banner này?')">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn btn-sm btn-soft-danger px-3" title="Xóa banner">
+                            <button type="button" class="btn btn-sm btn-soft-danger px-3" title="Xóa banner" data-xoa-loai="banner" data-xoa-id="{{ $banner->id }}" data-xoa-ten="banner {{ $banner->tieu_de }}">
                                     <i class="fas fa-trash"></i>
                                 </button>
-                            </form>
                         </td>
                     </tr>
                 @empty

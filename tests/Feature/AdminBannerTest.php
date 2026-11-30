@@ -47,7 +47,7 @@ class AdminBannerTest extends TestCase
         $this->assertSame('Bộ sưu tập 2026', $banner->tieu_de);
         $this->assertTrue($banner->trang_thai);
 
-        $this->actingAs($admin)->delete("/admin/banner/{$banner->id}")
+        $this->actingAs($admin)->post(route('admin.xacnhanxoa'), ['loai' => 'banner', 'id' => $banner->id, 'password' => 'password'])
             ->assertRedirect();
 
         $this->assertDatabaseMissing('banners', ['id' => $banner->id]);

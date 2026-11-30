@@ -6,15 +6,18 @@
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
     <h2 class="mb-0" style="font-family:'Playfair Display',serif; font-weight:800;"><i class="fas fa-palette me-2" style="color:var(--ws-gold);"></i>Phong cách</h2>
     <div class="d-flex gap-2">
-        <button type="button" class="btn btn-outline-gold px-4 py-2" data-bs-toggle="modal" data-bs-target="#importPhongCachModal">
+        @if(auth()->user()->role === 'admin')
+<button type="button" class="btn btn-outline-gold px-4 py-2" data-bs-toggle="modal" data-bs-target="#importPhongCachModal">
             <i class="fas fa-file-import me-1"></i>Nhập file Excel
         </button>
+@endif
         <a href="{{ route('admin.phongcach.xuat') }}" class="btn btn-outline-gold px-4 py-2">
             <i class="fas fa-file-export me-1"></i>Xuất Excel
         </a>
     </div>
 </div>
 
+@if(auth()->user()->role === 'admin')
 <div class="modal fade" id="importPhongCachModal" tabindex="-1" aria-labelledby="importPhongCachModalLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
@@ -37,10 +40,12 @@
         </div>
     </div>
 </div>
+@endif
 
 <div class="card vip-card mb-4">
     <div class="card-body p-4">
-        <form method="POST" action="{{ route('admin.phongcach.store') }}" class="row g-2 align-items-end">
+        @if(auth()->user()->role === 'admin')
+<form method="POST" action="{{ route('admin.phongcach.store') }}" class="row g-2 align-items-end">
             @csrf
             <div class="col-md-9">
                 <label for="tenphongcach" class="form-label fw-semibold">Tên phong cách</label>
@@ -52,6 +57,7 @@
                 <button type="submit" class="btn btn-gold w-100"><i class="fas fa-plus me-1"></i>Thêm mới</button>
             </div>
         </form>
+@endif
     </div>
 </div>
 
@@ -74,17 +80,12 @@
                         <td class="fw-semibold">{{ $item->tenphongcach }}</td>
                         <td class="text-muted small">{{ $item->tenphongcach_slug }}</td>
                         <td class="text-center">
-                            <a href="{{ route('admin.phongcach.sua', $item) }}" class="btn btn-sm btn-outline-gold px-3">
+                            @if(auth()->user()->role === 'admin')<a href="{{ route('admin.phongcach.sua', $item) }}" class="btn btn-sm btn-outline-gold px-3">
                                 <i class="fas fa-pen"></i>
-                            </a>
+                            </a>@endif
                         </td>
                         <td class="text-center pe-4">
-                            <form method="POST" action="{{ route('admin.phongcach.destroy', $item) }}" class="d-inline"
-                                  onsubmit="return confirm('Bạn chắc chắn muốn xóa?');">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn btn-sm btn-soft-danger px-3"><i class="fas fa-trash"></i></button>
-                            </form>
+                            @if(auth()->user()->role === 'admin')<button type="button" class="btn btn-sm btn-soft-danger px-3" data-xoa-loai="phongcach" data-xoa-id="{{ $item->id }}" data-xoa-ten="phong cách {{ $item->tenphongcach }}"><i class="fas fa-trash"></i></button>@endif
                         </td>
                     </tr>
                 @empty

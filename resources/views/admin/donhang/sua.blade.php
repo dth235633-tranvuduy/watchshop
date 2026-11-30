@@ -13,6 +13,10 @@
             <div class="card-body">
                 <form method="POST" action="{{ route('admin.donhang.postsua', ['id' => $donhang->id]) }}">
                     @csrf
+                    @if(auth()->user()->role !== 'admin')
+                        <div class="alert alert-warning py-2 px-3 small mb-3"><i class="fas fa-lock me-1"></i>Nhân viên chỉ xem thông tin đơn hàng — chỉ quản trị viên mới được sửa.</div>
+                    @endif
+                    <fieldset {{ auth()->user()->role !== 'admin' ? 'disabled' : '' }}>
 
                     <div class="mb-3">
                         <label for="tennguoinhan" class="form-label">Họ tên người nhận <span class="text-danger">*</span></label>
@@ -45,6 +49,7 @@
                         <a href="{{ route('admin.donhang.danhsach') }}" class="btn btn-secondary me-2">Hủy bỏ</a>
                         <button type="submit" class="btn btn-warning"><i class="fas fa-save me-1\"></i>Cập nhật</button>
                     </div>
+                    </fieldset>
                 </form>
             </div>
         </div>

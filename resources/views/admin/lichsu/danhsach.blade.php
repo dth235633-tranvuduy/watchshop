@@ -11,11 +11,7 @@
     </div>
     <div class="d-flex gap-2">
         <a href="{{ route('admin.lichsu.xuat') }}" class="btn btn-outline-gold"><i class="fas fa-file-export me-2"></i>Xuất Excel</a>
-        <form method="POST" action="{{ route('admin.lichsu.xoahet') }}" onsubmit="return confirm('Xóa toàn bộ lịch sử hoạt động?')">
-            @csrf
-            @method('DELETE')
-            <button class="btn btn-soft-danger" type="submit"><i class="fas fa-trash me-2"></i>Xóa toàn bộ</button>
-        </form>
+        <button class="btn btn-soft-danger" type="button" data-xoa-loai="lichsuhet" data-xoa-id="" data-xoa-ten="toàn bộ lịch sử hoạt động"><i class="fas fa-trash me-2"></i>Xóa toàn bộ</button>
     </div>
 </div>
 
@@ -55,7 +51,7 @@
                         <td><span class="badge rounded-pill bg-gold-soft">{{ $log->nhanHanhDong() }}</span></td>
                         <td>{{ $log->moTaBangChu() }}</td>
                         <td class="small">{{ $log->ip_address ?? '—' }}</td>
-                        <td class="text-end"><form method="POST" action="{{ route('admin.lichsu.xoa', $log) }}" onsubmit="return confirm('Xóa bản ghi này?')">@csrf @method('DELETE')<button class="btn btn-sm btn-soft-danger" title="Xóa"><i class="fas fa-trash"></i></button></form></td>
+                        <td class="text-end"><button type="button" class="btn btn-sm btn-soft-danger" title="Xóa" data-xoa-loai="lichsu" data-xoa-id="{{ $log->id }}" data-xoa-ten="bản ghi lịch sử #{{ $log->id }}"><i class="fas fa-trash"></i></button></td>
                     </tr>
                 @empty
                     <tr><td colspan="6" class="text-center text-muted py-5">Chưa có lịch sử hoạt động.</td></tr>

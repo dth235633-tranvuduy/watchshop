@@ -8,9 +8,9 @@
                 <a href="{{ route('admin.sanpham.xuat') }}" class="btn btn-outline-gold px-4 py-2">
                     <i class="fas fa-file-export me-1"></i>Xuất Excel
                 </a>
-                <a href="{{ route('admin.sanpham.them') }}" class="btn btn-gold px-4 py-2">
+                @if(auth()->user()->role === 'admin')<a href="{{ route('admin.sanpham.them') }}" class="btn btn-gold px-4 py-2">
                     <i class="fas fa-plus me-1"></i>Thêm mới
-                </a>
+                </a>@endif
             </div>
         </div>
 
@@ -48,14 +48,14 @@
                         <td class="text-center">{{ $value->soluong }}</td>
                         <td class="text-end">{{ number_format($value->dongia, 0, ',', '.') }} đ</td>
                         <td class="text-center">
-                            <a href="{{ route('admin.sanpham.sua', ['id' => $value->id]) }}" class="btn btn-sm btn-outline-gold px-3">
+                            @if(auth()->user()->role === 'admin')<a href="{{ route('admin.sanpham.sua', ['id' => $value->id]) }}" class="btn btn-sm btn-outline-gold px-3">
                                 <i class="fas fa-pen"></i>
-                            </a>
+                            </a>@endif
                         </td>
                         <td class="text-center">
-                            <a href="{{ route('admin.sanpham.xoa', ['id' => $value->id]) }}" class="btn btn-sm btn-danger" onclick="return confirm('Bạn chắc chắn muốn xóa?')">
+                            @if(auth()->user()->role === 'admin')<button type="button" class="btn btn-sm btn-danger" data-xoa-loai="sanpham" data-xoa-id="{{ $value->id }}" data-xoa-ten="sản phẩm {{ $value->tensanpham }}">
                                 <i class="fas fa-trash"></i> Xóa
-                            </a>
+                            </button>@endif
                         </td>
                     </tr>
                     @endforeach

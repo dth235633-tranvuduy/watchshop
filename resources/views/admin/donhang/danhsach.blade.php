@@ -142,9 +142,9 @@
                                     <a href="{{ route('admin.donhang.sua', ['id' => $value->id]) }}" class="btn btn-sm btn-outline-gold px-3">
                                         <i class="fas fa-pen"></i>
                                     </a>
-                                    <a href="{{ route('admin.donhang.xoa', ['id' => $value->id]) }}" class="btn btn-sm btn-danger" onclick="return confirm('Bạn chắc chắn muốn xóa đơn hàng này? Chi tiết đơn hàng cũng sẽ bị xóa.')">
+                                    @if(auth()->user()->role === 'admin')<button type="button" class="btn btn-sm btn-danger" data-xoa-loai="donhang" data-xoa-id="{{ $value->id }}" data-xoa-ten="đơn hàng #{{ $value->id }}">
                                         <i class="fas fa-trash"></i> Xóa
-                                    </a>
+                                    </button>@endif
                                 </div>
                             </td>
                         </tr>

@@ -9,9 +9,11 @@
             <h1 class="mb-0">Danh sách Nhà cung cấp</h1>
         </div>
         <div class="d-flex align-items-center gap-2">
-            <button type="button" class="btn btn-outline-gold px-4 py-2" data-bs-toggle="modal" data-bs-target="#importModal">
+            @if(auth()->user()->role === 'admin')
+<button type="button" class="btn btn-outline-gold px-4 py-2" data-bs-toggle="modal" data-bs-target="#importModal">
                 <i class="fas fa-file-import me-1"></i>Nhập Excel
             </button>
+@endif
             <a href="{{ route('admin.nhacungcap.xuat') }}" class="btn btn-outline-gold px-4 py-2">
                 <i class="fas fa-file-export me-1"></i>Xuất Excel
             </a>
@@ -20,7 +22,8 @@
     </div>
 
     <!-- Modal nhập Excel -->
-    <div class="modal fade" id="importModal" tabindex="-1" aria-labelledby="importModalLabel" aria-hidden="true">
+    @if(auth()->user()->role === 'admin')
+<div class="modal fade" id="importModal" tabindex="-1" aria-labelledby="importModalLabel" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
                 <form method="POST" action="{{ route('admin.nhacungcap.nhap') }}" enctype="multipart/form-data">
@@ -42,6 +45,7 @@
             </div>
         </div>
     </div>
+@endif
 
     <div class="vip-card">
         <div class="table-responsive">

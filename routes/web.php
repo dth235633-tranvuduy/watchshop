@@ -7,6 +7,7 @@ use App\Http\Controllers\AdminInventoryController;
 use App\Http\Controllers\AdminReviewController;
 use App\Http\Controllers\AdminThongKeController;
 use App\Http\Controllers\AdminVoucherController;
+use App\Http\Controllers\AdminXacNhanXoaController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ChatLieuDayController;
 use App\Http\Controllers\DonHangController;
@@ -124,7 +125,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'active', 'role:admi
     Route::get('/kho', [AdminInventoryController::class, 'index'])->name('kho.danhsach');
     Route::get('/kho/nhap', [AdminInventoryController::class, 'create'])->name('kho.them');
     Route::post('/kho/nhap', [AdminInventoryController::class, 'store'])->name('kho.luu');
-    Route::post('/kho/nha-cung-cap', [AdminInventoryController::class, 'storeSupplier'])->name('kho.nhacungcap.luu');
+    Route::post('/kho/nha-cung-cap', [AdminInventoryController::class, 'storeSupplier'])->name('kho.nhacungcap.luu')->middleware('role:admin');
     Route::post('/kho/nhap-excel', [AdminInventoryController::class, 'postNhapExcel'])->name('kho.nhap-excel');
     Route::get('/kho/nhap-excel/xem-truoc', [AdminInventoryController::class, 'getNhapExcelPreview'])->name('kho.nhap-excel-preview');
     Route::post('/kho/xac-nhan-nhap', [AdminInventoryController::class, 'postXacNhanNhap'])->name('kho.xac-nhan-nhap');
@@ -133,9 +134,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'active', 'role:admi
 
     // --- Nhà cung cấp ---
     Route::get('/nhacungcap', [NhaCungCapController::class, 'getDanhSach'])->name('nhacungcap.danhsach');
-    Route::post('/nhacungcap/nhap', [NhaCungCapController::class, 'postNhap'])->name('nhacungcap.nhap');
-    Route::get('/nhacungcap/nhap/xem-truoc', [NhaCungCapController::class, 'getNhapXemTruoc'])->name('nhacungcap.nhap.xemtruoc');
-    Route::post('/nhacungcap/nhap/xac-nhan', [NhaCungCapController::class, 'postNhapXacNhan'])->name('nhacungcap.nhap.xacnhan');
+    Route::post('/nhacungcap/nhap', [NhaCungCapController::class, 'postNhap'])->name('nhacungcap.nhap')->middleware('role:admin');
+    Route::get('/nhacungcap/nhap/xem-truoc', [NhaCungCapController::class, 'getNhapXemTruoc'])->name('nhacungcap.nhap.xemtruoc')->middleware('role:admin');
+    Route::post('/nhacungcap/nhap/xac-nhan', [NhaCungCapController::class, 'postNhapXacNhan'])->name('nhacungcap.nhap.xacnhan')->middleware('role:admin');
     Route::get('/nhacungcap/nhap/huy', [NhaCungCapController::class, 'getNhapHuy'])->name('nhacungcap.nhap.huy');
     Route::get('/nhacungcap/xuat', [NhaCungCapController::class, 'getXuat'])->name('nhacungcap.xuat');
 
@@ -152,69 +153,63 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'active', 'role:admi
 
     // --- LoaiSanPham ---
     Route::get('/loaisanpham', [LoaiSanPhamController::class, 'getDanhSach'])->name('loaisanpham.danhsach');
-    Route::get('/loaisanpham/them', [LoaiSanPhamController::class, 'getThem'])->name('loaisanpham.them');
-    Route::post('/loaisanpham/them', [LoaiSanPhamController::class, 'postThem'])->name('loaisanpham.postthem');
-    Route::get('/loaisanpham/sua/{id}', [LoaiSanPhamController::class, 'getSua'])->name('loaisanpham.sua');
-    Route::post('/loaisanpham/sua/{id}', [LoaiSanPhamController::class, 'postSua'])->name('loaisanpham.postsua');
-    Route::get('/loaisanpham/xoa/{id}', [LoaiSanPhamController::class, 'getXoa'])->name('loaisanpham.xoa');
-    Route::post('/loaisanpham/nhap', [LoaiSanPhamController::class, 'postNhap'])->name('loaisanpham.nhap');
-    Route::get('/loaisanpham/nhap/xem-truoc', [LoaiSanPhamController::class, 'getNhapXemTruoc'])->name('loaisanpham.nhap.xemtruoc');
-    Route::post('/loaisanpham/nhap/xac-nhan', [LoaiSanPhamController::class, 'postNhapXacNhan'])->name('loaisanpham.nhap.xacnhan');
+    Route::get('/loaisanpham/them', [LoaiSanPhamController::class, 'getThem'])->name('loaisanpham.them')->middleware('role:admin');
+    Route::post('/loaisanpham/them', [LoaiSanPhamController::class, 'postThem'])->name('loaisanpham.postthem')->middleware('role:admin');
+    Route::get('/loaisanpham/sua/{id}', [LoaiSanPhamController::class, 'getSua'])->name('loaisanpham.sua')->middleware('role:admin');
+    Route::post('/loaisanpham/sua/{id}', [LoaiSanPhamController::class, 'postSua'])->name('loaisanpham.postsua')->middleware('role:admin');
+    Route::post('/loaisanpham/nhap', [LoaiSanPhamController::class, 'postNhap'])->name('loaisanpham.nhap')->middleware('role:admin');
+    Route::get('/loaisanpham/nhap/xem-truoc', [LoaiSanPhamController::class, 'getNhapXemTruoc'])->name('loaisanpham.nhap.xemtruoc')->middleware('role:admin');
+    Route::post('/loaisanpham/nhap/xac-nhan', [LoaiSanPhamController::class, 'postNhapXacNhan'])->name('loaisanpham.nhap.xacnhan')->middleware('role:admin');
     Route::get('/loaisanpham/nhap/huy', [LoaiSanPhamController::class, 'getNhapHuy'])->name('loaisanpham.nhap.huy');
     Route::get('/loaisanpham/xuat', [LoaiSanPhamController::class, 'getXuat'])->name('loaisanpham.xuat');
 
     Route::get('/chatlieuday', [ChatLieuDayController::class, 'index'])->name('chatlieuday.index');
-    Route::post('/chatlieuday', [ChatLieuDayController::class, 'store'])->name('chatlieuday.store');
-    Route::get('/chatlieuday/{chatlieuday}/sua', [ChatLieuDayController::class, 'edit'])->name('chatlieuday.sua');
-    Route::put('/chatlieuday/{chatlieuday}', [ChatLieuDayController::class, 'update'])->name('chatlieuday.update');
-    Route::delete('/chatlieuday/{chatlieuday}', [ChatLieuDayController::class, 'destroy'])->name('chatlieuday.destroy');
-    Route::post('/chatlieuday/nhap', [ChatLieuDayController::class, 'postNhap'])->name('chatlieuday.nhap');
-    Route::get('/chatlieuday/nhap/xem-truoc', [ChatLieuDayController::class, 'getNhapXemTruoc'])->name('chatlieuday.nhap.xemtruoc');
-    Route::post('/chatlieuday/nhap/xac-nhan', [ChatLieuDayController::class, 'postNhapXacNhan'])->name('chatlieuday.nhap.xacnhan');
+    Route::post('/chatlieuday', [ChatLieuDayController::class, 'store'])->name('chatlieuday.store')->middleware('role:admin');
+    Route::get('/chatlieuday/{chatlieuday}/sua', [ChatLieuDayController::class, 'edit'])->name('chatlieuday.sua')->middleware('role:admin');
+    Route::put('/chatlieuday/{chatlieuday}', [ChatLieuDayController::class, 'update'])->name('chatlieuday.update')->middleware('role:admin');
+    Route::post('/chatlieuday/nhap', [ChatLieuDayController::class, 'postNhap'])->name('chatlieuday.nhap')->middleware('role:admin');
+    Route::get('/chatlieuday/nhap/xem-truoc', [ChatLieuDayController::class, 'getNhapXemTruoc'])->name('chatlieuday.nhap.xemtruoc')->middleware('role:admin');
+    Route::post('/chatlieuday/nhap/xac-nhan', [ChatLieuDayController::class, 'postNhapXacNhan'])->name('chatlieuday.nhap.xacnhan')->middleware('role:admin');
     Route::get('/chatlieuday/nhap/huy', [ChatLieuDayController::class, 'getNhapHuy'])->name('chatlieuday.nhap.huy');
     Route::get('/chatlieuday/xuat', [ChatLieuDayController::class, 'getXuat'])->name('chatlieuday.xuat');
 
     Route::get('/phongcach', [PhongCachController::class, 'index'])->name('phongcach.index');
-    Route::post('/phongcach', [PhongCachController::class, 'store'])->name('phongcach.store');
-    Route::get('/phongcach/{phongcach}/sua', [PhongCachController::class, 'edit'])->name('phongcach.sua');
-    Route::put('/phongcach/{phongcach}', [PhongCachController::class, 'update'])->name('phongcach.update');
-    Route::delete('/phongcach/{phongcach}', [PhongCachController::class, 'destroy'])->name('phongcach.destroy');
-    Route::post('/phongcach/nhap', [PhongCachController::class, 'postNhap'])->name('phongcach.nhap');
-    Route::get('/phongcach/nhap/xem-truoc', [PhongCachController::class, 'getNhapXemTruoc'])->name('phongcach.nhap.xemtruoc');
-    Route::post('/phongcach/nhap/xac-nhan', [PhongCachController::class, 'postNhapXacNhan'])->name('phongcach.nhap.xacnhan');
+    Route::post('/phongcach', [PhongCachController::class, 'store'])->name('phongcach.store')->middleware('role:admin');
+    Route::get('/phongcach/{phongcach}/sua', [PhongCachController::class, 'edit'])->name('phongcach.sua')->middleware('role:admin');
+    Route::put('/phongcach/{phongcach}', [PhongCachController::class, 'update'])->name('phongcach.update')->middleware('role:admin');
+    Route::post('/phongcach/nhap', [PhongCachController::class, 'postNhap'])->name('phongcach.nhap')->middleware('role:admin');
+    Route::get('/phongcach/nhap/xem-truoc', [PhongCachController::class, 'getNhapXemTruoc'])->name('phongcach.nhap.xemtruoc')->middleware('role:admin');
+    Route::post('/phongcach/nhap/xac-nhan', [PhongCachController::class, 'postNhapXacNhan'])->name('phongcach.nhap.xacnhan')->middleware('role:admin');
     Route::get('/phongcach/nhap/huy', [PhongCachController::class, 'getNhapHuy'])->name('phongcach.nhap.huy');
     Route::get('/phongcach/xuat', [PhongCachController::class, 'getXuat'])->name('phongcach.xuat');
 
     // --- HangSanXuat ---
     Route::get('/hangsanxuat', [HangSanXuatController::class, 'getDanhSach'])->name('hangsanxuat.danhsach');
-    Route::get('/hangsanxuat/them', [HangSanXuatController::class, 'getThem'])->name('hangsanxuat.them');
-    Route::post('/hangsanxuat/them', [HangSanXuatController::class, 'postThem'])->name('hangsanxuat.postthem');
-    Route::get('/hangsanxuat/sua/{id}', [HangSanXuatController::class, 'getSua'])->name('hangsanxuat.sua');
-    Route::post('/hangsanxuat/sua/{id}', [HangSanXuatController::class, 'postSua'])->name('hangsanxuat.postsua');
-    Route::get('/hangsanxuat/xoa/{id}', [HangSanXuatController::class, 'getXoa'])->name('hangsanxuat.xoa');
-    Route::post('/hangsanxuat/nhap', [HangSanXuatController::class, 'postNhap'])->name('hangsanxuat.nhap');
-    Route::get('/hangsanxuat/nhap/xem-truoc', [HangSanXuatController::class, 'getNhapXemTruoc'])->name('hangsanxuat.nhap.xemtruoc');
-    Route::post('/hangsanxuat/nhap/xac-nhan', [HangSanXuatController::class, 'postNhapXacNhan'])->name('hangsanxuat.nhap.xacnhan');
+    Route::get('/hangsanxuat/them', [HangSanXuatController::class, 'getThem'])->name('hangsanxuat.them')->middleware('role:admin');
+    Route::post('/hangsanxuat/them', [HangSanXuatController::class, 'postThem'])->name('hangsanxuat.postthem')->middleware('role:admin');
+    Route::get('/hangsanxuat/sua/{id}', [HangSanXuatController::class, 'getSua'])->name('hangsanxuat.sua')->middleware('role:admin');
+    Route::post('/hangsanxuat/sua/{id}', [HangSanXuatController::class, 'postSua'])->name('hangsanxuat.postsua')->middleware('role:admin');
+    Route::post('/hangsanxuat/nhap', [HangSanXuatController::class, 'postNhap'])->name('hangsanxuat.nhap')->middleware('role:admin');
+    Route::get('/hangsanxuat/nhap/xem-truoc', [HangSanXuatController::class, 'getNhapXemTruoc'])->name('hangsanxuat.nhap.xemtruoc')->middleware('role:admin');
+    Route::post('/hangsanxuat/nhap/xac-nhan', [HangSanXuatController::class, 'postNhapXacNhan'])->name('hangsanxuat.nhap.xacnhan')->middleware('role:admin');
     Route::get('/hangsanxuat/nhap/huy', [HangSanXuatController::class, 'getNhapHuy'])->name('hangsanxuat.nhap.huy');
     Route::get('/hangsanxuat/xuat', [HangSanXuatController::class, 'getXuat'])->name('hangsanxuat.xuat');
 
     // --- SanPham ---
     Route::get('/sanpham', [SanPhamController::class, 'getDanhSach'])->name('sanpham.danhsach');
     Route::get('/sanpham/xuat', [SanPhamController::class, 'getXuat'])->name('sanpham.xuat');
-    Route::get('/sanpham/them', [SanPhamController::class, 'getThem'])->name('sanpham.them');
-    Route::post('/sanpham/them', [SanPhamController::class, 'postThem'])->name('sanpham.postthem');
-    Route::get('/sanpham/sua/{id}', [SanPhamController::class, 'getSua'])->name('sanpham.sua');
-    Route::post('/sanpham/sua/{id}', [SanPhamController::class, 'postSua'])->name('sanpham.postsua');
-    Route::get('/sanpham/xoa/{id}', [SanPhamController::class, 'getXoa'])->name('sanpham.xoa');
+    Route::get('/sanpham/them', [SanPhamController::class, 'getThem'])->name('sanpham.them')->middleware('role:admin');
+    Route::post('/sanpham/them', [SanPhamController::class, 'postThem'])->name('sanpham.postthem')->middleware('role:admin');
+    Route::get('/sanpham/sua/{id}', [SanPhamController::class, 'getSua'])->name('sanpham.sua')->middleware('role:admin');
+    Route::post('/sanpham/sua/{id}', [SanPhamController::class, 'postSua'])->name('sanpham.postsua')->middleware('role:admin');
 
     // --- TinhTrang ---
     Route::get('/tinhtrang', [TinhTrangController::class, 'getDanhSach'])->name('tinhtrang.danhsach');
     Route::get('/tinhtrang/xuat', [TinhTrangController::class, 'getXuat'])->name('tinhtrang.xuat');
-    Route::get('/tinhtrang/them', [TinhTrangController::class, 'getThem'])->name('tinhtrang.them');
-    Route::post('/tinhtrang/them', [TinhTrangController::class, 'postThem'])->name('tinhtrang.postthem');
-    Route::get('/tinhtrang/sua/{id}', [TinhTrangController::class, 'getSua'])->name('tinhtrang.sua');
-    Route::post('/tinhtrang/sua/{id}', [TinhTrangController::class, 'postSua'])->name('tinhtrang.postsua');
-    Route::get('/tinhtrang/xoa/{id}', [TinhTrangController::class, 'getXoa'])->name('tinhtrang.xoa');
+    Route::get('/tinhtrang/them', [TinhTrangController::class, 'getThem'])->name('tinhtrang.them')->middleware('role:admin');
+    Route::post('/tinhtrang/them', [TinhTrangController::class, 'postThem'])->name('tinhtrang.postthem')->middleware('role:admin');
+    Route::get('/tinhtrang/sua/{id}', [TinhTrangController::class, 'getSua'])->name('tinhtrang.sua')->middleware('role:admin');
+    Route::post('/tinhtrang/sua/{id}', [TinhTrangController::class, 'postSua'])->name('tinhtrang.postsua')->middleware('role:admin');
 
     // --- DonHang ---
     Route::get('/donhang', [DonHangController::class, 'getDanhSach'])->name('donhang.danhsach');
@@ -225,10 +220,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'active', 'role:admi
     Route::get('/donhang/nhap/huy', [DonHangController::class, 'getNhapHuy'])->name('donhang.nhap.huy');
     Route::get('/donhang/{id}/in', [DonHangController::class, 'getIn'])->name('donhang.in');
     Route::get('/donhang/sua/{id}', [DonHangController::class, 'getSua'])->name('donhang.sua');
-    Route::post('/donhang/sua/{id}', [DonHangController::class, 'postSua'])->name('donhang.postsua');
+    Route::post('/donhang/sua/{id}', [DonHangController::class, 'postSua'])->name('donhang.postsua')->middleware('role:admin');
     Route::patch('/donhang/{id}/trang-thai', [DonHangController::class, 'updateStatus'])->name('donhang.trangthai');
     Route::post('/donhang/{id}/xac-nhan-thanh-toan', [DonHangController::class, 'postXacNhanThanhToan'])->name('donhang.xacnhanthanhtoan');
-    Route::get('/donhang/xoa/{id}', [DonHangController::class, 'getXoa'])->name('donhang.xoa');
 
     // --- Chỉ Admin toàn quyền: tài khoản, voucher, banner, nhật ký, tuyển dụng, thống kê ---
     Route::middleware('role:admin')->group(function () {
@@ -239,7 +233,6 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'active', 'role:admi
         Route::post('/voucher', [AdminVoucherController::class, 'store'])->name('voucher.luu');
         Route::get('/voucher/{voucher}/sua', [AdminVoucherController::class, 'edit'])->name('voucher.sua');
         Route::put('/voucher/{voucher}', [AdminVoucherController::class, 'update'])->name('voucher.capnhat');
-        Route::delete('/voucher/{voucher}', [AdminVoucherController::class, 'destroy'])->name('voucher.xoa');
 
         // --- Banner trang chủ ---
         Route::get('/banner', [AdminBannerController::class, 'index'])->name('banner.danhsach');
@@ -247,13 +240,10 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'active', 'role:admi
         Route::post('/banner', [AdminBannerController::class, 'store'])->name('banner.luu');
         Route::get('/banner/{banner}/sua', [AdminBannerController::class, 'edit'])->name('banner.sua');
         Route::put('/banner/{banner}', [AdminBannerController::class, 'update'])->name('banner.capnhat');
-        Route::delete('/banner/{banner}', [AdminBannerController::class, 'destroy'])->name('banner.xoa');
         Route::patch('/banner/{banner}/trang-thai', [AdminBannerController::class, 'toggle'])->name('banner.trangthai');
 
         Route::get('/lich-su', [AdminActivityLogController::class, 'index'])->name('lichsu.danhsach');
         Route::get('/lich-su/xuat', [AdminActivityLogController::class, 'getXuat'])->name('lichsu.xuat');
-        Route::delete('/lich-su/{activityLog}', [AdminActivityLogController::class, 'destroy'])->name('lichsu.xoa');
-        Route::delete('/lich-su', [AdminActivityLogController::class, 'clear'])->name('lichsu.xoahet');
 
         // --- TuyenDung (Job applications) ---
         Route::get('/tuyendung', [TuyenDungController::class, 'getDanhSach'])->name('tuyendung.danhsach');
@@ -268,10 +258,12 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'active', 'role:admi
         Route::post('/nguoidung/them', [UserController::class, 'postThem'])->name('nguoidung.postthem');
         Route::get('/nguoidung/sua/{id}', [UserController::class, 'getSua'])->name('nguoidung.sua');
         Route::post('/nguoidung/sua/{id}', [UserController::class, 'postSua'])->name('nguoidung.postsua');
-        Route::get('/nguoidung/xoa/{id}', [UserController::class, 'getXoa'])->name('nguoidung.xoa');
         Route::patch('/nguoidung/{id}/trang-thai', [UserController::class, 'postTrangThai'])->name('nguoidung.trangthai');
 
         Route::get('/thong-ke', [AdminThongKeController::class, 'index'])->name('thongke');
+
+        // --- Xóa dữ liệu: bắt buộc nhập lại mật khẩu admin ---
+        Route::post('/xac-nhan-xoa', [AdminXacNhanXoaController::class, 'postXacNhan'])->name('xacnhanxoa');
         Route::get('/thong-ke/xuat', [AdminThongKeController::class, 'getXuat'])->name('thongke.xuat');
     });
 });

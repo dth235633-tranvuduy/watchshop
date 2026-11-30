@@ -226,7 +226,7 @@ class FlowFixTest extends TestCase
         $order = $this->placeOrder($user, $this->createProduct(), 'cod', 1);
 
         $this->actingAs($admin)
-            ->get(route('admin.donhang.xoa', $order->id))
+            ->post(route('admin.xacnhanxoa'), ['loai' => 'donhang', 'id' => $order->id, 'password' => 'password'])
             ->assertSessionHas('error');
         $this->assertDatabaseHas('donhang', ['id' => $order->id]);
 
@@ -234,7 +234,7 @@ class FlowFixTest extends TestCase
             ->patch(route('admin.donhang.trangthai', $order->id), ['tinhtrang_id' => $this->statusId('Đã hủy')]);
 
         $this->actingAs($admin)
-            ->get(route('admin.donhang.xoa', $order->id))
+            ->post(route('admin.xacnhanxoa'), ['loai' => 'donhang', 'id' => $order->id, 'password' => 'password'])
             ->assertSessionHas('success');
         $this->assertDatabaseMissing('donhang', ['id' => $order->id]);
     }
