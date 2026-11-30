@@ -70,6 +70,7 @@ class ActivityLogDisplayTest extends TestCase
 
         $voucherDelete = ActivityLog::record(null, 'view', 'GET admin/voucher/xoa/'.$voucher->id, 'admin.voucher.xoa', 'GET', 'http://localhost/admin/voucher/xoa/'.$voucher->id);
         $this->assertSame('Xóa voucher "GIAM10"', $voucherDelete->moTaBangChu());
+        $this->assertSame('Xóa', $voucherDelete->nhanHanhDong());
 
         $export = ActivityLog::record(null, 'view', 'GET admin/sanpham/xuat', 'admin.sanpham.xuat', 'GET', 'http://localhost/admin/sanpham/xuat');
         $this->assertSame('Xuất Excel danh sách sản phẩm', $export->moTaBangChu());

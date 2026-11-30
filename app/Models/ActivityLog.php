@@ -77,6 +77,14 @@ class ActivityLog extends Model
             return 'Xuất Excel';
         }
 
+        if (str_ends_with($route, '.xoa') || str_ends_with($route, '.destroy')) {
+            return 'Xóa';
+        }
+
+        if (str_ends_with($route, '.huy')) {
+            return 'Hủy';
+        }
+
         if (str_contains($route, 'nhap.xacnhan') || str_contains($route, 'xac-nhan-nhap')) {
             return 'Nhập dữ liệu';
         }
