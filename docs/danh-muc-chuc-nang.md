@@ -4,6 +4,8 @@ Tài liệu này liệt kê mọi hàm (method) trong thư mục `app/` kèm m�
 
 **Cách tìm kiếm:** bấm `Ctrl + F` trong file này (hoặc tìm trong mã nguồn bằng VS Code) theo từ khóa tiếng Việt của chức năng — ví dụ: *hoàn kho*, *voucher*, *xem trước*, *đăng nhập Google* — hoặc theo tên hàm/tên lớp. Khi sửa một hàm, hãy cập nhật luôn dòng ghi chú phía trên nó để tài liệu này không bị cũ.
 
+Muốn xem chức năng theo góc nhìn người dùng (chức năng nào ở đường dẫn nào, ai được dùng, quy tắc nghiệp vụ ra sao), xem `docs/chuc-nang-toan-he-thong.md`.
+
 Sinh tự động từ docblock trong mã nguồn.
 
 ## Controllers — xử lý các trang và luồng nghiệp vụ
