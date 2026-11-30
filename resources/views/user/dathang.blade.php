@@ -30,7 +30,7 @@
     .bank-panel { border: 1.5px dashed rgba(201,162,39,.55); background: rgba(201,162,39,.06); border-radius: 14px; }
 
     .sum-thumb { width: 56px; height: 56px; object-fit: cover; border-radius: 10px; flex: none; }
-    .sum-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.3; }
+    .sum-name { display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.3; }
 </style>
 @endpush
 
