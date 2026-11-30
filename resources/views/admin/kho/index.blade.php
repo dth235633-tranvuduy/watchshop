@@ -34,8 +34,7 @@
     {{-- Tiêu đề + cụm thao tác --}}
     <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
         <div>
-            <p class="text-muted small text-uppercase fw-bold mb-1">Vận hành</p>
-            <h1 class="mb-1">Kho hàng</h1>
+            <h2 class="mb-0" style="font-family:'Playfair Display',serif; font-weight:800;"><i class="fas fa-boxes-stacked me-2" style="color:var(--ws-gold);"></i>Kho hàng</h2>
             <p class="text-muted mb-0">Theo dõi tồn kho, phiếu nhập và nhà cung cấp ở cùng một nơi.</p>
         </div>
         <div class="kho-actions d-flex flex-wrap align-items-center gap-2">

@@ -2,15 +2,15 @@
 
 @section('content')
     <div class="container mt-4">
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <h2><i class="fas fa-list me-2"></i>Danh sách Tình Trạng</h2>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+            <h2 class="mb-0" style="font-family:'Playfair Display',serif; font-weight:800;"><i class="fas fa-list me-2" style="color:var(--ws-gold);"></i>Danh sách Tình Trạng</h2>
             <div class="d-flex gap-2">
                 <a href="{{ route('admin.tinhtrang.xuat') }}" class="btn btn-outline-warning">
                     <i class="fas fa-file-export me-1"></i>Xuất Excel
                 </a>
-                @if(auth()->user()->role === 'admin')<a href="{{ route('admin.tinhtrang.them') }}" class="btn btn-warning">
+                @if(auth()->user()->role === 'admin')<a href="{{ route('admin.tinhtrang.them') }}" class="btn btn-gold">
                     <i class="fas fa-plus me-1"></i>Thêm mới
-                </a>@else<button type="button" class="btn btn-warning" disabled>
+                </a>@else<button type="button" class="btn btn-gold" disabled>
                     <i class="fas fa-plus me-1"></i>Thêm mới
                 </button>@endif
             </div>

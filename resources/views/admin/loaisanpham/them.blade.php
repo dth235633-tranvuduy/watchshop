@@ -23,7 +23,7 @@
                     </div>
                     <div class="d-grid gap-2 d-md-flex justify-content-md-end">
                         <a href="{{ route('admin.loaisanpham.danhsach') }}" class="btn btn-secondary me-2">Hủy bỏ</a>
-                        <button type="submit" class="btn btn-warning">
+                        <button type="submit" class="btn btn-gold">
                             <i class="fas fa-save me-1"></i>Lưu
                         </button>
                     </div>

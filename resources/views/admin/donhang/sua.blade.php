@@ -47,7 +47,7 @@
 
                     <div class="d-grid gap-2 d-md-flex justify-content-md-end">
                         <a href="{{ route('admin.donhang.danhsach') }}" class="btn btn-secondary me-2">Hủy bỏ</a>
-                        <button type="submit" class="btn btn-warning"><i class="fas fa-save me-1\"></i>Cập nhật</button>
+                        <button type="submit" class="btn btn-gold"><i class="fas fa-save me-1\"></i>Cập nhật</button>
                     </div>
                     </fieldset>
                 </form>
@@ -74,7 +74,7 @@
                         @enderror
                     </div>
                     <div class="col-md-4">
-                        <button type="submit" class="btn btn-primary w-100"><i class="fas fa-sync-alt me-1"></i>Cập nhật trạng thái</button>
+                        <button type="submit" class="btn btn-gold w-100"><i class="fas fa-sync-alt me-1"></i>Cập nhật trạng thái</button>
                     </div>
                 </form>
                 <p class="small mt-2 mb-1">Thanh toán: <strong class="{{ $donhang->da_thanh_toan ? 'text-success' : ($donhang->cho_xac_nhan_thanh_toan ? 'text-warning' : 'text-danger') }}">{{ $donhang->nhanThanhToan() }}</strong> · Phương thức: {{ $donhang->phuongthucthanhtoan === 'bank' ? 'Chuyển khoản ngân hàng' : 'Thanh toán khi nhận hàng (COD)' }}</p>

@@ -2,8 +2,8 @@
 
 @section('content')
     <div class="container mt-4">
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <h2><i class="fas fa-copyright me-2"></i>Danh sách Thương hiệu</h2>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+            <h2 class="mb-0" style="font-family:'Playfair Display',serif; font-weight:800;"><i class="fas fa-copyright me-2" style="color:var(--ws-gold);"></i>Danh sách Thương hiệu</h2>
             <div class="d-flex align-items-center gap-2">
                 @if(auth()->user()->role === 'admin')
 <button type="button" class="btn btn-outline-gold px-4 py-2" data-bs-toggle="modal" data-bs-target="#importModal">
@@ -42,7 +42,7 @@
                         </div>
                         <div class="modal-footer">
                             <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
-                            <button type="submit" class="btn btn-warning"><i class="fas fa-eye me-1"></i>Tải lên &amp; Xem trước</button>
+                            <button type="submit" class="btn btn-gold"><i class="fas fa-eye me-1"></i>Tải lên &amp; Xem trước</button>
                         </div>
                     </form>
                 </div>

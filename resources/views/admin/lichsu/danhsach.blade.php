@@ -5,13 +5,12 @@
 @section('content')
 <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
     <div>
-        <p class="text-muted small text-uppercase fw-bold mb-1">Quản trị hệ thống</p>
-        <h1 class="mb-0">Lịch sử hoạt động</h1>
+        <h2 class="mb-0" style="font-family:'Playfair Display',serif; font-weight:800;"><i class="fas fa-clock-rotate-left me-2" style="color:var(--ws-gold);"></i>Lịch sử hoạt động</h2>
         <p class="text-muted mb-0 mt-2">Theo dõi các thao tác đã được thực hiện trên website.</p>
     </div>
     <div class="d-flex gap-2">
-        <a href="{{ route('admin.lichsu.xuat') }}" class="btn btn-outline-gold"><i class="fas fa-file-export me-2"></i>Xuất Excel</a>
-        <button class="btn btn-soft-danger" type="button" data-xoa-loai="lichsuhet" data-xoa-id="" data-xoa-ten="toàn bộ lịch sử hoạt động"><i class="fas fa-trash me-2"></i>Xóa toàn bộ</button>
+        <a href="{{ route('admin.lichsu.xuat') }}" class="btn btn-outline-gold px-4 py-2"><i class="fas fa-file-export me-2"></i>Xuất Excel</a>
+        <button class="btn btn-soft-danger px-4 py-2" type="button" data-xoa-loai="lichsuhet" data-xoa-id="" data-xoa-ten="toàn bộ lịch sử hoạt động"><i class="fas fa-trash me-2"></i>Xóa toàn bộ</button>
     </div>
 </div>
 

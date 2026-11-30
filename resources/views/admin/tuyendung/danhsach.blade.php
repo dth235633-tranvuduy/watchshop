@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-    <h3 class="mb-0" style="font-family:'Playfair Display',serif; font-weight:800;">Đơn ứng tuyển</h3>
+    <h2 class="mb-0" style="font-family:'Playfair Display',serif; font-weight:800;"><i class="fas fa-briefcase me-2" style="color:var(--ws-gold);"></i>Đơn ứng tuyển</h2>
     <div class="d-flex align-items-center gap-2">
         <span class="badge rounded-pill fs-6 px-3 py-2" style="background:rgba(201,162,39,.12); color:#c9a227;">
             {{ $donUngTuyen->where('trangthai', 'cho_duyet')->count() }} chờ duyệt

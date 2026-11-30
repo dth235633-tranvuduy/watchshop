@@ -129,7 +129,7 @@
 
                     <div class="d-grid gap-2 d-md-flex justify-content-md-end">
                         <a href="{{ route('admin.sanpham.danhsach') }}" class="btn btn-secondary me-2">Hủy bỏ</a>
-                        <button type="submit" class="btn btn-warning"><i class="fas fa-save me-1"></i>Cập nhật</button>
+                        <button type="submit" class="btn btn-gold"><i class="fas fa-save me-1"></i>Cập nhật</button>
                         <button type="button" class="btn btn-danger ms-2" data-xoa-loai="sanpham" data-xoa-id="{{ $sanpham->id }}" data-xoa-ten="sản phẩm {{ $sanpham->tensanpham }}"><i class="fas fa-trash me-1"></i>Xóa</button>
                     </div>
                 </form>

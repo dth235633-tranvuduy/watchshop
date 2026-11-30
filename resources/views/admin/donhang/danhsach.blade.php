@@ -2,9 +2,9 @@
 
 @section('content')
     <div class="container mt-4">
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <h2><i class="fas fa-shopping-cart me-2"></i>Danh sách Đơn Hàng</h2>
-            <a href="{{ route('admin.donhang.danhsach') }}" class="btn btn-secondary">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+            <h2 class="mb-0" style="font-family:'Playfair Display',serif; font-weight:800;"><i class="fas fa-shopping-cart me-2" style="color:var(--ws-gold);"></i>Danh sách Đơn Hàng</h2>
+            <a href="{{ route('admin.donhang.danhsach') }}" class="btn btn-outline-gold px-4 py-2">
                 <i class="fas fa-arrow-left me-1"></i>Quay lại
             </a>
         </div>
