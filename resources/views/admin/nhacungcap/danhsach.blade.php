@@ -3,26 +3,25 @@
 @section('title', 'Danh sách Nhà cung cấp - Watch Shop Admin')
 
 @section('content')
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <p class="text-muted small text-uppercase fw-bold mb-1">Kho hàng</p>
-            <h1 class="mb-0">Danh sách Nhà cung cấp</h1>
-        </div>
-        <div class="d-flex align-items-center gap-2">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <h2 class="mb-0" style="font-family:'Playfair Display',serif; font-weight:800;">
+            <i class="fas fa-truck me-2" style="color:var(--ws-gold);"></i>Danh sách Nhà cung cấp
+        </h2>
+        <div class="d-flex flex-wrap gap-2">
             @if(auth()->user()->role === 'admin')
-<button type="button" class="btn btn-outline-gold px-4 py-2" data-bs-toggle="modal" data-bs-target="#importModal">
-                <i class="fas fa-file-import me-1"></i>Nhập Excel
+            <button type="button" class="btn btn-outline-gold px-4 py-2" data-bs-toggle="modal" data-bs-target="#importModal">
+                <i class="fas fa-file-import me-1"></i>Nhập file Excel
             </button>
-@endif
-@if(auth()->user()->role === 'admin')
-            <a href="{{ route('admin.nhacungcap.them') }}" class="btn btn-gold px-4 py-2">
-                <i class="fas fa-plus me-1"></i>Thêm mới
-            </a>
-@endif
+            @endif
             <a href="{{ route('admin.nhacungcap.xuat') }}" class="btn btn-outline-gold px-4 py-2">
                 <i class="fas fa-file-export me-1"></i>Xuất Excel
             </a>
-            <a href="{{ route('admin.kho.danhsach') }}" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-1"></i>Quay lại kho hàng</a>
+            @if(auth()->user()->role === 'admin')
+            <a href="{{ route('admin.nhacungcap.them') }}" class="btn btn-gold px-4 py-2">
+                <i class="fas fa-plus me-1"></i>Thêm mới
+            </a>
+            @endif
+            <a href="{{ route('admin.kho.danhsach') }}" class="btn btn-outline-gold px-4 py-2"><i class="fas fa-arrow-left me-1"></i>Quay lại kho hàng</a>
         </div>
     </div>
 
