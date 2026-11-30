@@ -45,9 +45,11 @@
             <a href="{{ route('admin.kho.xuat') }}" class="btn btn-outline-gold px-3 py-2">
                 <i class="fas fa-file-export me-2"></i>Xuất phiếu nhập
             </a>
-            <a href="{{ route('admin.kho.them') }}" class="btn btn-gold px-3 py-2">
+            @if(auth()->user()->role === 'admin')<a href="{{ route('admin.kho.them') }}" class="btn btn-gold px-3 py-2">
                 <i class="fas fa-boxes-stacked me-2"></i>Tạo phiếu nhập
-            </a>
+            </a>@else<button type="button" class="btn btn-gold px-3 py-2" disabled>
+                <i class="fas fa-boxes-stacked me-2"></i>Tạo phiếu nhập
+            </button>@endif
         </div>
     </div>
 
@@ -88,16 +90,17 @@
                 </div>
                 @if($lowStock->isNotEmpty())
                     <div class="card-body pt-0 text-end">
-                        <a href="{{ route('admin.kho.them', ['sanpham' => $lowStock->pluck('id')->all()]) }}" class="btn btn-sm btn-gold">
+                        @if(auth()->user()->role === 'admin')<a href="{{ route('admin.kho.them', ['sanpham' => $lowStock->pluck('id')->all()]) }}" class="btn btn-sm btn-gold">
                             <i class="fas fa-file-import me-1"></i>Tạo phiếu nhập cho các sản phẩm này
-                        </a>
+                        </a>@else<button type="button" class="btn btn-sm btn-gold" disabled>
+                            <i class="fas fa-file-import me-1"></i>Tạo phiếu nhập cho các sản phẩm này
+                        </button>@endif
                     </div>
                 @endif
             </div>
         </div>
 
         {{-- Thêm nhà cung cấp --}}
-        @if(auth()->user()->role === 'admin')
 <div class="col-lg-7">
             <div class="vip-card h-100">
                 <div class="card-header">
@@ -108,22 +111,22 @@
                         @csrf
                         <div class="col-md-6">
                             <label for="tennhacungcap" class="form-label small fw-semibold mb-1">Tên nhà cung cấp <span class="text-danger">*</span></label>
-                            <input id="tennhacungcap" name="tennhacungcap" class="form-control" placeholder="Ví dụ: Công ty TNHH Đồng Hồ ABC" required>
+                            <input id="tennhacungcap" name="tennhacungcap" class="form-control" placeholder="Ví dụ: Công ty TNHH Đồng Hồ ABC" {{ auth()->user()->role !== 'admin' ? 'disabled' : '' }} required>
                         </div>
                         <div class="col-md-6">
                             <label for="email" class="form-label small fw-semibold mb-1">Email</label>
-                            <input id="email" name="email" type="email" class="form-control" placeholder="lienhe@congty.vn">
+                            <input id="email" name="email" type="email" class="form-control" placeholder="lienhe@congty.vn" {{ auth()->user()->role !== 'admin' ? 'disabled' : '' }}>
                         </div>
                         <div class="col-md-6">
                             <label for="sodienthoai" class="form-label small fw-semibold mb-1">Số điện thoại</label>
-                            <input id="sodienthoai" name="sodienthoai" class="form-control" placeholder="0900 000 000">
+                            <input id="sodienthoai" name="sodienthoai" class="form-control" placeholder="0900 000 000" {{ auth()->user()->role !== 'admin' ? 'disabled' : '' }}>
                         </div>
                         <div class="col-md-6">
                             <label for="diachi" class="form-label small fw-semibold mb-1">Địa chỉ</label>
-                            <input id="diachi" name="diachi" class="form-control" placeholder="Số nhà, đường, quận/huyện, tỉnh/thành">
+                            <input id="diachi" name="diachi" class="form-control" placeholder="Số nhà, đường, quận/huyện, tỉnh/thành" {{ auth()->user()->role !== 'admin' ? 'disabled' : '' }}>
                         </div>
                         <div class="col-12">
-                            <button class="btn btn-outline-gold px-3 py-2" type="submit">
+                            <button class="btn btn-outline-gold px-3 py-2" type="submit" {{ auth()->user()->role !== 'admin' ? 'disabled' : '' }}>
                                 <i class="fas fa-floppy-disk me-2"></i>Lưu nhà cung cấp
                             </button>
                         </div>
@@ -131,7 +134,6 @@
                 </div>
             </div>
         </div>
-@endif
     </div>
 
     {{-- Khách đăng ký báo khi có hàng --}}

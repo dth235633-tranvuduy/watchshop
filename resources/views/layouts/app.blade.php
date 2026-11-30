@@ -443,31 +443,27 @@
                                 <li class="nav-item">
                                     <a class="nav-link {{ request()->routeIs('admin.thongke') ? 'active' : '' }}" href="{{ route('admin.thongke') }}"><i class="fas fa-chart-line"></i>Thống kê doanh thu</a>
                                 </li>
+                            @endif
                                 <li class="nav-item">
                                     <a class="nav-link {{ request()->routeIs('admin.nguoidung.*') ? 'active' : '' }}" href="{{ route('admin.nguoidung.danhsach') }}"><i class="fas fa-users"></i>Người dùng</a>
                                 </li>
                                 <li class="nav-item">
                                     <a class="nav-link {{ request()->routeIs('admin.lichsu.*') ? 'active' : '' }}" href="{{ route('admin.lichsu.danhsach') }}"><i class="fas fa-clock-rotate-left"></i>Lịch sử</a>
                                 </li>
-                            @endif
                         </ul>
                     </div>
                     <div class="sidebar-section">
                         <div class="sidebar-section-title">Marketing</div>
                         <ul class="navbar-nav">
-                            @if(auth()->user()?->role === 'admin')
                                 <li class="nav-item">
                                     <a class="nav-link {{ request()->routeIs('admin.voucher.*') ? 'active' : '' }}" href="{{ route('admin.voucher.danhsach') }}"><i class="fas fa-ticket"></i>Voucher</a>
                                 </li>
-                            @endif
                             <li class="nav-item">
                                 <a class="nav-link {{ request()->routeIs('admin.danhgia.*') ? 'active' : '' }}" href="{{ route('admin.danhgia.danhsach') }}"><i class="fas fa-star"></i>Đánh giá</a>
                             </li>
-                            @if(auth()->user()?->role === 'admin')
                                 <li class="nav-item">
                                     <a class="nav-link {{ request()->routeIs('admin.banner.*') ? 'active' : '' }}" href="{{ route('admin.banner.danhsach') }}"><i class="fas fa-images"></i>Banner</a>
                                 </li>
-                            @endif
                         </ul>
                     </div>
                 </div>

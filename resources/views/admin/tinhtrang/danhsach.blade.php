@@ -10,7 +10,9 @@
                 </a>
                 @if(auth()->user()->role === 'admin')<a href="{{ route('admin.tinhtrang.them') }}" class="btn btn-warning">
                     <i class="fas fa-plus me-1"></i>Thêm mới
-                </a>@endif
+                </a>@else<button type="button" class="btn btn-warning" disabled>
+                    <i class="fas fa-plus me-1"></i>Thêm mới
+                </button>@endif
             </div>
         </div>
 
@@ -33,10 +35,14 @@
                         <td class="text-center">
                             @if(auth()->user()->role === 'admin')<a href="{{ route('admin.tinhtrang.sua', ['id' => $item->id]) }}" class="btn btn-sm btn-outline-gold px-3">
                                 <i class="fas fa-pen"></i>
-                            </a>@endif
+                            </a>@else<button type="button" class="btn btn-sm btn-outline-gold px-3" disabled>
+                                <i class="fas fa-pen"></i>
+                            </button>@endif
                         </td>
                         <td class="text-center">
                             @if(auth()->user()->role === 'admin')<button type="button" class="btn btn-sm btn-danger" data-xoa-loai="tinhtrang" data-xoa-id="{{ $item->id }}" data-xoa-ten="tình trạng {{ $item->tinhtrang }}">
+                                <i class="fas fa-trash"></i> Xóa
+                            </button>@else<button type="button" class="btn btn-sm btn-danger" disabled>id }}" data-xoa-ten="tình trạng {{ $item->tinhtrang }}">
                                 <i class="fas fa-trash"></i> Xóa
                             </button>@endif
                         </td>

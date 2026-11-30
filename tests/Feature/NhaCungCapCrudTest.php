@@ -92,10 +92,12 @@ class NhaCungCapCrudTest extends TestCase
         $this->assertDatabaseMissing('nhacungcap', ['tennhacungcap' => 'NCC Lén']);
         $this->assertSame('NCC Gốc', $supplier->fresh()->tennhacungcap);
 
-        // Danh sách vẫn xem được nhưng không thấy nút thêm/sửa/xóa.
+        // Danh sách vẫn xem được; nút thêm/sửa/xóa vẫn hiện nhưng bị khóa, không bấm được.
         $this->actingAs($staff)
             ->get(route('admin.nhacungcap.danhsach'))
             ->assertOk()
+            ->assertSee('Thêm mới')
+            ->assertSee('disabled')
             ->assertDontSee('data-xoa-loai')
             ->assertDontSee(route('admin.nhacungcap.them'));
     }

@@ -8,9 +8,11 @@
         <p class="text-muted small text-uppercase fw-bold mb-1">Marketing</p>
         <h1 class="mb-0">Banner trang chủ</h1>
     </div>
-    <a href="{{ route('admin.banner.them') }}" class="btn btn-gold px-4 py-2">
+    @if(auth()->user()->role === 'admin')<a href="{{ route('admin.banner.them') }}" class="btn btn-gold px-4 py-2">
         <i class="fas fa-plus me-2"></i>Thêm banner
-    </a>
+    </a>@else<button type="button" class="btn btn-gold px-4 py-2" disabled>
+        <i class="fas fa-plus me-2"></i>Thêm banner
+    </button>@endif
 </div>
 
 <div class="vip-card">
@@ -56,7 +58,7 @@
                             <form method="POST" action="{{ route('admin.banner.trangthai', $banner) }}" class="d-inline">
                                 @csrf
                                 @method('PATCH')
-                                <button type="submit"
+                                <button type="submit" {{ auth()->user()->role !== 'admin' ? 'disabled' : '' }}
                                         class="btn btn-sm {{ $banner->trang_thai ? 'btn-success' : 'btn-outline-secondary' }}"
                                         onclick="return confirm('{{ $banner->trang_thai ? 'Tắt' : 'Bật' }} banner này?')">
                                     {{ $banner->trang_thai ? 'Đang bật' : 'Đã tắt' }}
@@ -64,12 +66,17 @@
                             </form>
                         </td>
                         <td class="text-end text-nowrap pe-4">
-                            <a href="{{ route('admin.banner.sua', $banner) }}" class="btn btn-sm btn-outline-gold px-3" title="Sửa banner">
+                            @if(auth()->user()->role === 'admin')<a href="{{ route('admin.banner.sua', $banner) }}" class="btn btn-sm btn-outline-gold px-3" title="Sửa banner">
                                 <i class="fas fa-pen"></i>
                             </a>
                             <button type="button" class="btn btn-sm btn-soft-danger px-3" title="Xóa banner" data-xoa-loai="banner" data-xoa-id="{{ $banner->id }}" data-xoa-ten="banner {{ $banner->tieu_de }}">
                                     <i class="fas fa-trash"></i>
-                                </button>
+                                </button>@else<button type="button" class="btn btn-sm btn-outline-gold px-3" title="Sửa banner" disabled>
+                                <i class="fas fa-pen"></i>
+                            </button>
+                            <button type="button" class="btn btn-sm btn-soft-danger px-3" title="Xóa banner" disabled>
+                                    <i class="fas fa-trash"></i>
+                                </button>@endif
                         </td>
                     </tr>
                 @empty

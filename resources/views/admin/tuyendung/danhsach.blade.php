@@ -54,7 +54,7 @@
                             <form method="POST" action="{{ route('admin.tuyendung.capnhat', $don->id) }}" class="d-inline">
                                 @csrf
                                 @method('PATCH')
-                                <select name="trangthai" onchange="this.form.submit()"
+                                <select name="trangthai" onchange="this.form.submit()" {{ auth()->user()->role !== 'admin' ? 'disabled' : '' }}
                                         class="form-select form-select-sm rounded-pill d-inline-block w-auto fw-semibold
                                         @if($don->trangthai === 'cho_duyet') text-warning border-warning
                                         @elseif($don->trangthai === 'da_duyet') text-success border-success

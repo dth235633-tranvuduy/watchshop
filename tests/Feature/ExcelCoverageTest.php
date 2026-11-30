@@ -64,17 +64,17 @@ class ExcelCoverageTest extends TestCase
         }
     }
 
-    public function test_staff_cannot_use_admin_only_exports_but_can_use_shared_ones(): void
+    public function test_staff_can_export_everything_except_revenue_statistics(): void
     {
         $staff = User::factory()->create(['role' => 'staff']);
 
-        // Trang chỉ dành cho admin: nhân viên bị RoleMiddleware chuyển về trang chủ cửa hàng.
-        $this->actingAs($staff)->get(route('admin.nguoidung.xuat'))->assertRedirect('/');
-        $this->actingAs($staff)->get(route('admin.voucher.xuat'))->assertRedirect('/');
+        // Chỉ còn thống kê doanh thu là của riêng admin: nhân viên bị RoleMiddleware chuyển về trang chủ cửa hàng.
         $this->actingAs($staff)->get(route('admin.thongke.xuat'))->assertRedirect('/');
-        $this->actingAs($staff)->get(route('admin.tuyendung.xuat'))->assertRedirect('/');
-        $this->actingAs($staff)->get(route('admin.lichsu.xuat'))->assertRedirect('/');
 
+        $this->actingAs($staff)->get(route('admin.nguoidung.xuat'))->assertOk();
+        $this->actingAs($staff)->get(route('admin.voucher.xuat'))->assertOk();
+        $this->actingAs($staff)->get(route('admin.tuyendung.xuat'))->assertOk();
+        $this->actingAs($staff)->get(route('admin.lichsu.xuat'))->assertOk();
         $this->actingAs($staff)->get(route('admin.danhgia.xuat'))->assertOk();
         $this->actingAs($staff)->get(route('admin.doitra.xuat'))->assertOk();
         $this->actingAs($staff)->get(route('admin.tinhtrang.xuat'))->assertOk();

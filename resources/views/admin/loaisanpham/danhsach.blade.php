@@ -12,13 +12,19 @@
 <button type="button" class="btn btn-outline-gold px-4 py-2" data-bs-toggle="modal" data-bs-target="#importLoaiModal">
             <i class="fas fa-file-import me-1"></i>Nhập file Excel
         </button>
+@else
+<button type="button" class="btn btn-outline-gold px-4 py-2" disabled>
+            <i class="fas fa-file-import me-1"></i>Nhập file Excel
+        </button>
 @endif
         <a href="{{ route('admin.loaisanpham.xuat') }}" class="btn btn-outline-gold px-4 py-2">
             <i class="fas fa-file-export me-1"></i>Xuất Excel
         </a>
         @if(auth()->user()->role === 'admin')<a href="{{ route('admin.loaisanpham.them') }}" class="btn btn-gold px-4 py-2">
             <i class="fas fa-plus me-1"></i>Thêm mới
-        </a>@endif
+        </a>@else<button type="button" class="btn btn-gold px-4 py-2" disabled>
+            <i class="fas fa-plus me-1"></i>Thêm mới
+        </button>@endif
     </div>
 </div>
 
@@ -68,10 +74,14 @@
                         <td class="text-center">
                             @if(auth()->user()->role === 'admin')<a href="{{ route('admin.loaisanpham.sua', ['id' => $loai->id]) }}" class="btn btn-sm btn-outline-gold px-3">
                                 <i class="fas fa-pen"></i>
-                            </a>@endif
+                            </a>@else<button type="button" class="btn btn-sm btn-outline-gold px-3" disabled>
+                                <i class="fas fa-pen"></i>
+                            </button>@endif
                         </td>
                         <td class="text-center pe-4">
                             @if(auth()->user()->role === 'admin')<button type="button" class="btn btn-sm btn-soft-danger px-3" data-xoa-loai="loaisanpham" data-xoa-id="{{ $loai->id }}" data-xoa-ten="loại sản phẩm {{ $loai->tenloai }}">
+                                <i class="fas fa-trash"></i>
+                            </button>@else<button type="button" class="btn btn-sm btn-soft-danger px-3" disabled>id }}" data-xoa-ten="loại sản phẩm {{ $loai->tenloai }}">
                                 <i class="fas fa-trash"></i>
                             </button>@endif
                         </td>

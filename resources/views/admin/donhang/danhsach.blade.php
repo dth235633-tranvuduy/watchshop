@@ -144,6 +144,8 @@
                                     </a>
                                     @if(auth()->user()->role === 'admin')<button type="button" class="btn btn-sm btn-danger" data-xoa-loai="donhang" data-xoa-id="{{ $value->id }}" data-xoa-ten="đơn hàng #{{ $value->id }}">
                                         <i class="fas fa-trash"></i> Xóa
+                                    </button>@else<button type="button" class="btn btn-sm btn-danger" disabled>id }}" data-xoa-ten="đơn hàng #{{ $value->id }}">
+                                        <i class="fas fa-trash"></i> Xóa
                                     </button>@endif
                                 </div>
                             </td>

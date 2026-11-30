@@ -123,13 +123,13 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'active', 'role:admi
 
     // --- Kho hàng & nhập hàng ---
     Route::get('/kho', [AdminInventoryController::class, 'index'])->name('kho.danhsach');
-    Route::get('/kho/nhap', [AdminInventoryController::class, 'create'])->name('kho.them');
-    Route::post('/kho/nhap', [AdminInventoryController::class, 'store'])->name('kho.luu');
+    Route::get('/kho/nhap', [AdminInventoryController::class, 'create'])->name('kho.them')->middleware('role:admin');
+    Route::post('/kho/nhap', [AdminInventoryController::class, 'store'])->name('kho.luu')->middleware('role:admin');
     Route::post('/kho/nha-cung-cap', [AdminInventoryController::class, 'storeSupplier'])->name('kho.nhacungcap.luu')->middleware('role:admin');
-    Route::post('/kho/nhap-excel', [AdminInventoryController::class, 'postNhapExcel'])->name('kho.nhap-excel');
-    Route::get('/kho/nhap-excel/xem-truoc', [AdminInventoryController::class, 'getNhapExcelPreview'])->name('kho.nhap-excel-preview');
-    Route::post('/kho/xac-nhan-nhap', [AdminInventoryController::class, 'postXacNhanNhap'])->name('kho.xac-nhan-nhap');
-    Route::get('/kho/huy-nhap-excel', [AdminInventoryController::class, 'huyNhapExcel'])->name('kho.huy-nhap-excel');
+    Route::post('/kho/nhap-excel', [AdminInventoryController::class, 'postNhapExcel'])->name('kho.nhap-excel')->middleware('role:admin');
+    Route::get('/kho/nhap-excel/xem-truoc', [AdminInventoryController::class, 'getNhapExcelPreview'])->name('kho.nhap-excel-preview')->middleware('role:admin');
+    Route::post('/kho/xac-nhan-nhap', [AdminInventoryController::class, 'postXacNhanNhap'])->name('kho.xac-nhan-nhap')->middleware('role:admin');
+    Route::get('/kho/huy-nhap-excel', [AdminInventoryController::class, 'huyNhapExcel'])->name('kho.huy-nhap-excel')->middleware('role:admin');
     Route::get('/kho/xuat', [AdminInventoryController::class, 'getXuat'])->name('kho.xuat');
 
     // --- Nhà cung cấp ---
@@ -228,36 +228,37 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'active', 'role:admi
     Route::patch('/donhang/{id}/trang-thai', [DonHangController::class, 'updateStatus'])->name('donhang.trangthai');
     Route::post('/donhang/{id}/xac-nhan-thanh-toan', [DonHangController::class, 'postXacNhanThanhToan'])->name('donhang.xacnhanthanhtoan');
 
-    // --- Chỉ Admin toàn quyền: tài khoản, voucher, banner, nhật ký, tuyển dụng, thống kê ---
+    // --- Nhân viên được xem + xuất (không thêm/sửa/xóa): voucher, banner, nhật ký, tuyển dụng, tài khoản ---
+    Route::get('/voucher', [AdminVoucherController::class, 'index'])->name('voucher.danhsach');
+    Route::get('/voucher/xuat', [AdminVoucherController::class, 'getXuat'])->name('voucher.xuat');
+    Route::get('/banner', [AdminBannerController::class, 'index'])->name('banner.danhsach');
+    Route::get('/lich-su', [AdminActivityLogController::class, 'index'])->name('lichsu.danhsach');
+    Route::get('/lich-su/xuat', [AdminActivityLogController::class, 'getXuat'])->name('lichsu.xuat');
+    Route::get('/tuyendung', [TuyenDungController::class, 'getDanhSach'])->name('tuyendung.danhsach');
+    Route::get('/tuyendung/xuat', [TuyenDungController::class, 'getXuat'])->name('tuyendung.xuat');
+    Route::get('/tuyendung/{id}/cv', [TuyenDungController::class, 'getCv'])->name('tuyendung.cv');
+    Route::get('/nguoidung', [UserController::class, 'getDanhSach'])->name('nguoidung.danhsach');
+    Route::get('/nguoidung/xuat', [UserController::class, 'getXuat'])->name('nguoidung.xuat');
+
+    // --- Chỉ Admin: thêm/sửa/xóa các mục trên + thống kê doanh thu + xóa có mật khẩu ---
     Route::middleware('role:admin')->group(function () {
         // --- Mã giảm giá ---
-        Route::get('/voucher', [AdminVoucherController::class, 'index'])->name('voucher.danhsach');
-        Route::get('/voucher/xuat', [AdminVoucherController::class, 'getXuat'])->name('voucher.xuat');
         Route::get('/voucher/them', [AdminVoucherController::class, 'create'])->name('voucher.them');
         Route::post('/voucher', [AdminVoucherController::class, 'store'])->name('voucher.luu');
         Route::get('/voucher/{voucher}/sua', [AdminVoucherController::class, 'edit'])->name('voucher.sua');
         Route::put('/voucher/{voucher}', [AdminVoucherController::class, 'update'])->name('voucher.capnhat');
 
         // --- Banner trang chủ ---
-        Route::get('/banner', [AdminBannerController::class, 'index'])->name('banner.danhsach');
         Route::get('/banner/them', [AdminBannerController::class, 'create'])->name('banner.them');
         Route::post('/banner', [AdminBannerController::class, 'store'])->name('banner.luu');
         Route::get('/banner/{banner}/sua', [AdminBannerController::class, 'edit'])->name('banner.sua');
         Route::put('/banner/{banner}', [AdminBannerController::class, 'update'])->name('banner.capnhat');
         Route::patch('/banner/{banner}/trang-thai', [AdminBannerController::class, 'toggle'])->name('banner.trangthai');
 
-        Route::get('/lich-su', [AdminActivityLogController::class, 'index'])->name('lichsu.danhsach');
-        Route::get('/lich-su/xuat', [AdminActivityLogController::class, 'getXuat'])->name('lichsu.xuat');
-
         // --- TuyenDung (Job applications) ---
-        Route::get('/tuyendung', [TuyenDungController::class, 'getDanhSach'])->name('tuyendung.danhsach');
-        Route::get('/tuyendung/xuat', [TuyenDungController::class, 'getXuat'])->name('tuyendung.xuat');
         Route::patch('/tuyendung/{id}', [TuyenDungController::class, 'postCapNhat'])->name('tuyendung.capnhat');
-        Route::get('/tuyendung/{id}/cv', [TuyenDungController::class, 'getCv'])->name('tuyendung.cv');
 
         // --- NguoiDung (User) ---
-        Route::get('/nguoidung', [UserController::class, 'getDanhSach'])->name('nguoidung.danhsach');
-        Route::get('/nguoidung/xuat', [UserController::class, 'getXuat'])->name('nguoidung.xuat');
         Route::get('/nguoidung/them', [UserController::class, 'getThem'])->name('nguoidung.them');
         Route::post('/nguoidung/them', [UserController::class, 'postThem'])->name('nguoidung.postthem');
         Route::get('/nguoidung/sua/{id}', [UserController::class, 'getSua'])->name('nguoidung.sua');

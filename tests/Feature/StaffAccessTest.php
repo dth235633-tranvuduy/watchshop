@@ -2,9 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Models\Banner;
 use App\Models\DonHang;
+use App\Models\DonUngTuyen;
 use App\Models\HangSanXuat;
 use App\Models\LoaiSanPham;
+use App\Models\NhaCungCap;
+use App\Models\PhieuNhap;
 use App\Models\SanPham;
 use App\Models\TinhTrang;
 use App\Models\User;
@@ -29,6 +33,11 @@ class StaffAccessTest extends TestCase
         $this->actingAs($staff)->get(route('admin.kho.danhsach'))->assertOk();
         $this->actingAs($staff)->get(route('admin.doitra.danhsach'))->assertOk();
         $this->actingAs($staff)->get(route('admin.sanpham.danhsach'))->assertOk();
+        $this->actingAs($staff)->get(route('admin.nguoidung.danhsach'))->assertOk();
+        $this->actingAs($staff)->get(route('admin.voucher.danhsach'))->assertOk();
+        $this->actingAs($staff)->get(route('admin.banner.danhsach'))->assertOk();
+        $this->actingAs($staff)->get(route('admin.lichsu.danhsach'))->assertOk();
+        $this->actingAs($staff)->get(route('admin.tuyendung.danhsach'))->assertOk();
     }
 
     public function test_staff_dashboard_hides_revenue(): void
@@ -47,11 +56,113 @@ class StaffAccessTest extends TestCase
     {
         $staff = $this->nhanVien();
 
-        foreach (['admin.nguoidung.danhsach', 'admin.voucher.danhsach', 'admin.banner.danhsach', 'admin.lichsu.danhsach', 'admin.thongke'] as $routeName) {
-            $this->actingAs($staff)
-                ->get(route($routeName))
-                ->assertRedirect(route('frontend.home'));
-        }
+        // Chỉ còn thống kê doanh thu là trang riêng của admin.
+        $this->actingAs($staff)
+            ->get(route('admin.thongke'))
+            ->assertRedirect(route('frontend.home'));
+    }
+
+    public function test_staff_can_view_but_not_modify_newly_opened_pages(): void
+    {
+        $staff = $this->nhanVien();
+        $customer = User::factory()->create(['role' => 'user', 'is_active' => true]);
+        $banner = Banner::create(['tieu_de' => 'Banner Gốc', 'hinh_anh' => 'banner.jpg', 'trang_thai' => true]);
+        $application = DonUngTuyen::create([
+            'hoten' => 'Ứng Viên A',
+            'email' => 'ungvien@example.com',
+            'sodienthoai' => '0900000000',
+            'vitri' => 'Nhân viên bán hàng',
+            'trangthai' => 'cho_duyet',
+        ]);
+
+        // Xem được nhưng mọi thao tác thêm/sửa đều bị chặn ở máy chủ.
+        $this->actingAs($staff)
+            ->post(route('admin.voucher.luu'), ['code' => 'LEN10', 'loai_giam' => 'phantram', 'giatrigiam' => 10])
+            ->assertRedirect(route('frontend.home'));
+        $this->assertDatabaseCount('vouchers', 0);
+
+        $soBannerTruoc = Banner::count();
+        $this->actingAs($staff)
+            ->post(route('admin.banner.luu'), ['tieu_de' => 'Banner Lén'])
+            ->assertRedirect(route('frontend.home'));
+        $this->assertSame($soBannerTruoc, Banner::count());
+
+        $this->actingAs($staff)
+            ->patch(route('admin.banner.trangthai', $banner))
+            ->assertRedirect(route('frontend.home'));
+        $this->assertTrue($banner->fresh()->trang_thai);
+
+        $this->actingAs($staff)
+            ->patch(route('admin.tuyendung.capnhat', $application->id), ['trangthai' => 'da_duyet'])
+            ->assertRedirect(route('frontend.home'));
+        $this->assertSame('cho_duyet', $application->fresh()->trangthai);
+
+        $this->actingAs($staff)
+            ->post(route('admin.nguoidung.postthem'), [
+                'name' => 'Tài Khoản Lén',
+                'email' => 'len@watchshop.local',
+                'role' => 'user',
+                'is_active' => 1,
+                'password' => 'secret123',
+                'password_confirmation' => 'secret123',
+            ])
+            ->assertRedirect(route('frontend.home'));
+        $this->assertDatabaseMissing('users', ['email' => 'len@watchshop.local']);
+
+        $this->actingAs($staff)
+            ->patch(route('admin.nguoidung.trangthai', $customer->id), ['is_active' => 0])
+            ->assertRedirect(route('frontend.home'));
+        $this->assertTrue($customer->fresh()->is_active);
+
+        // Trang tài khoản: nút thêm/sửa/xóa vẫn hiện nhưng bị khóa.
+        $this->actingAs($staff)
+            ->get(route('admin.nguoidung.danhsach'))
+            ->assertOk()
+            ->assertSee('Thêm mới')
+            ->assertSee('disabled')
+            ->assertDontSee('data-xoa-loai')
+            ->assertDontSee(route('admin.nguoidung.them'));
+    }
+
+    public function test_staff_cannot_create_stock_receipts(): void
+    {
+        $staff = $this->nhanVien();
+        $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
+        $supplier = NhaCungCap::create(['tennhacungcap' => 'NCC Phiếu Nhập', 'trangthai' => true]);
+        $category = LoaiSanPham::create(['tenloai' => 'Đồng hồ cơ', 'tenloai_slug' => 'dong-ho-co']);
+        $brand = HangSanXuat::create(['tenhang' => 'Brand D', 'tenhang_slug' => 'brand-d']);
+        $product = SanPham::create([
+            'loaisanpham_id' => $category->id,
+            'hangsanxuat_id' => $brand->id,
+            'tensanpham' => 'Receipt Guard Watch',
+            'tensanpham_slug' => 'receipt-guard-watch',
+            'soluong' => 0,
+            'dongia' => 0,
+        ]);
+
+        // Nhân viên không mở được form tạo phiếu và gửi thẳng dữ liệu cũng bị chặn.
+        $this->actingAs($staff)->get(route('admin.kho.them'))->assertRedirect(route('frontend.home'));
+        $this->actingAs($staff)
+            ->post(route('admin.kho.luu'), [
+                'nhacungcap_id' => $supplier->id,
+                'items' => [['sanpham_id' => $product->id, 'soluong' => 1, 'dongianhap' => 100000]],
+            ])
+            ->assertRedirect(route('frontend.home'));
+        $this->assertSame(0, PhieuNhap::count());
+        $this->assertSame(0, $product->fresh()->soluong);
+
+        // Trang kho vẫn hiện nút Tạo phiếu nhập cho nhân viên nhưng ở trạng thái khóa.
+        $this->actingAs($staff)
+            ->get(route('admin.kho.danhsach'))
+            ->assertOk()
+            ->assertSee('Tạo phiếu nhập')
+            ->assertSee('disabled')
+            ->assertDontSee(route('admin.kho.them'));
+
+        $this->actingAs($admin)
+            ->get(route('admin.kho.danhsach'))
+            ->assertOk()
+            ->assertSee(route('admin.kho.them'));
     }
 
     public function test_admin_can_open_revenue_statistics(): void
@@ -203,7 +314,7 @@ class StaffAccessTest extends TestCase
         $this->assertSame('Khách A', $order->fresh()->tennguoinhan);
     }
 
-    public function test_staff_does_not_see_create_edit_delete_buttons_on_product_list(): void
+    public function test_staff_sees_disabled_create_edit_delete_buttons_on_product_list(): void
     {
         $staff = $this->nhanVien();
         $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
@@ -221,6 +332,8 @@ class StaffAccessTest extends TestCase
         $this->actingAs($staff)
             ->get(route('admin.sanpham.danhsach'))
             ->assertOk()
+            ->assertSee('Thêm mới')
+            ->assertSee('disabled')
             ->assertDontSee('data-xoa-loai')
             ->assertDontSee(route('admin.sanpham.them'))
             ->assertDontSee(route('admin.sanpham.sua', SanPham::first()->id));

@@ -107,10 +107,10 @@ WatchShop mô phỏng quy trình bán đồng hồ trực tuyến:
 Khu vực quản trị tại `/admin` mở cho tài khoản `role = staff` với phạm vi vận hành:
 
 - Xử lý đơn hàng (xác nhận, giao hàng, hoàn tất), xác nhận thanh toán chuyển khoản và yêu cầu đổi/trả.
-- Tạo phiếu nhập kho, xem sản phẩm, danh mục và nhà cung cấp.
+- Xem và xuất Excel được mọi trang quản trị: sản phẩm, danh mục, kho, nhà cung cấp, đơn hàng, tài khoản người dùng, voucher, banner, nhật ký hoạt động và đơn tuyển dụng — chỉ trừ thống kê doanh thu.
 - Ẩn/hiện đánh giá của khách.
-- **Không có quyền xóa bất kỳ dữ liệu nào**, và **không thêm/sửa dữ liệu gốc** (sản phẩm, loại máy, thương hiệu, chất liệu dây, phong cách, nhà cung cấp, tình trạng đơn) — các nút tương ứng được ẩn khỏi giao diện và route bị chặn ở server. Cũng không sửa được thông tin người nhận trên đơn hàng (chỉ xem).
-- Không truy cập được: tài khoản người dùng, voucher, banner, nhật ký hoạt động và thống kê doanh thu.
+- **Không thêm/sửa/xóa được dữ liệu**: không tạo phiếu nhập kho, không thêm/sửa dữ liệu gốc (sản phẩm, loại máy, thương hiệu, chất liệu dây, phong cách, nhà cung cấp, tình trạng đơn, voucher, banner, tài khoản) và không xóa bất kỳ dữ liệu nào. Các nút Thêm/Sửa/Xóa và nút Tạo phiếu nhập vẫn hiển thị trên giao diện nhưng ở trạng thái khóa (không bấm được) đối với nhân viên, đồng thời route tương ứng bị chặn ở server; thông tin người nhận trên đơn hàng cũng chỉ xem, không sửa.
+- Không xem được doanh thu: trang thống kê doanh thu và các số liệu doanh thu trên Dashboard chỉ dành cho quản trị viên.
 
 ### Dành cho quản trị viên
 
@@ -230,7 +230,7 @@ Hệ thống có 4 nhóm người dùng:
 |---|---|---|
 | Khách vãng lai | Chưa đăng nhập (không phải một `role` trong CSDL) | Xem sản phẩm, đặt hàng không cần tài khoản, tra cứu đơn hàng và bảo hành bằng số điện thoại |
 | Khách hàng | `role = user` | Mọi quyền của khách vãng lai, cộng thêm lịch sử đơn, đổi/trả online, đánh giá sản phẩm, dùng voucher |
-| Nhân viên | `role = staff` | Vào `/admin` xử lý đơn hàng, đổi/trả, nhập kho và đánh giá; chỉ xem dữ liệu gốc — không thêm/sửa dữ liệu gốc, không xóa bất kỳ dữ liệu nào; không xem doanh thu, không quản lý tài khoản/voucher/banner |
+| Nhân viên | `role = staff` | Vào `/admin` xử lý đơn hàng, đổi/trả và đánh giá; xem + xuất Excel mọi trang trừ thống kê doanh thu; không tạo phiếu nhập, không thêm/sửa/xóa dữ liệu (các nút vẫn hiện nhưng bị khóa); không xem doanh thu |
 | Quản trị viên | `role = admin` | Toàn quyền, gồm phân quyền tài khoản, voucher, banner, nhật ký hoạt động và thống kê doanh thu; mọi thao tác xóa đều phải nhập lại mật khẩu admin |
 
 Phân quyền được chặn ở tầng route bằng middleware `role`: nhóm route `/admin` dùng `role:admin,staff`; các route chỉ dành cho admin (người dùng, voucher, banner, nhật ký, thống kê) được bọc thêm `role:admin`, và mọi route thêm/sửa dữ liệu gốc cùng toàn bộ thao tác xóa cũng chỉ dành cho admin. Giao diện cũng ẩn các mục tương ứng theo vai trò, nhưng lớp bảo vệ chính là middleware phía server.
@@ -357,7 +357,7 @@ Các lệnh tải dữ liệu bên ngoài cần kết nối mạng. Hãy kiểm 
 
 ## Kiểm thử và định dạng mã nguồn
 
-Bộ kiểm thử tự động hiện có **177 test** (PHPUnit, chạy trên SQLite in-memory), bao phủ luồng đặt hàng của khách có tài khoản và khách vãng lai, xác nhận thanh toán chuyển khoản 2 phía (khách báo chuyển khoản — admin đối soát), đăng nhập bằng số điện thoại và bằng Google, khôi phục mật khẩu qua email, email xác nhận đơn hàng, phân quyền nhân viên/admin, voucher theo đối tượng, đổi/trả, nhập kho, nhập Excel qua bước xem trước/chỉnh sửa và xuất Excel ở mọi module quản trị, thông báo hàng về qua email, sắp xếp sản phẩm theo giá và trang liên hệ, cùng tính nhất quán giữa trạng thái đơn — tồn kho — lượt dùng voucher và việc tổng tiền đơn luôn khớp tổng các dòng chi tiết.
+Bộ kiểm thử tự động hiện có **179 test** (PHPUnit, chạy trên SQLite in-memory), bao phủ luồng đặt hàng của khách có tài khoản và khách vãng lai, xác nhận thanh toán chuyển khoản 2 phía (khách báo chuyển khoản — admin đối soát), đăng nhập bằng số điện thoại và bằng Google, khôi phục mật khẩu qua email, email xác nhận đơn hàng, phân quyền nhân viên/admin, voucher theo đối tượng, đổi/trả, nhập kho, nhập Excel qua bước xem trước/chỉnh sửa và xuất Excel ở mọi module quản trị, thông báo hàng về qua email, sắp xếp sản phẩm theo giá và trang liên hệ, cùng tính nhất quán giữa trạng thái đơn — tồn kho — lượt dùng voucher và việc tổng tiền đơn luôn khớp tổng các dòng chi tiết.
 
 **Tìm chức năng trong mã nguồn:** mọi hàm trong `app/` đều có ghi chú chức năng bằng tiếng Việt ngay phía trên hàm; danh mục đầy đủ (hàm nào nằm ở đâu, làm gì) nằm tại `docs/danh-muc-chuc-nang.md` — chỉ cần `Ctrl + F` theo từ khóa như "hoàn kho", "voucher", "xem trước".
 

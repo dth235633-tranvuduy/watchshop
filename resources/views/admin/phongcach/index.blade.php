@@ -10,6 +10,10 @@
 <button type="button" class="btn btn-outline-gold px-4 py-2" data-bs-toggle="modal" data-bs-target="#importPhongCachModal">
             <i class="fas fa-file-import me-1"></i>Nhập file Excel
         </button>
+@else
+<button type="button" class="btn btn-outline-gold px-4 py-2" disabled>
+            <i class="fas fa-file-import me-1"></i>Nhập file Excel
+        </button>
 @endif
         <a href="{{ route('admin.phongcach.xuat') }}" class="btn btn-outline-gold px-4 py-2">
             <i class="fas fa-file-export me-1"></i>Xuất Excel
@@ -44,20 +48,18 @@
 
 <div class="card vip-card mb-4">
     <div class="card-body p-4">
-        @if(auth()->user()->role === 'admin')
 <form method="POST" action="{{ route('admin.phongcach.store') }}" class="row g-2 align-items-end">
             @csrf
             <div class="col-md-9">
                 <label for="tenphongcach" class="form-label fw-semibold">Tên phong cách</label>
                 <input id="tenphongcach" name="tenphongcach" type="text" maxlength="255" class="form-control"
-                       value="{{ old('tenphongcach') }}" placeholder="Ví dụ: Sang trọng, Thể thao, Quân đội..." required>
+                       value="{{ old('tenphongcach') }}" placeholder="Ví dụ: Sang trọng, Thể thao, Quân đội..." {{ auth()->user()->role !== 'admin' ? 'disabled' : '' }} required>
                 @error('tenphongcach')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
             </div>
             <div class="col-md-3">
-                <button type="submit" class="btn btn-gold w-100"><i class="fas fa-plus me-1"></i>Thêm mới</button>
+                <button type="submit" class="btn btn-gold w-100" {{ auth()->user()->role !== 'admin' ? 'disabled' : '' }}><i class="fas fa-plus me-1"></i>Thêm mới</button>
             </div>
         </form>
-@endif
     </div>
 </div>
 
@@ -82,10 +84,12 @@
                         <td class="text-center">
                             @if(auth()->user()->role === 'admin')<a href="{{ route('admin.phongcach.sua', $item) }}" class="btn btn-sm btn-outline-gold px-3">
                                 <i class="fas fa-pen"></i>
-                            </a>@endif
+                            </a>@else<button type="button" class="btn btn-sm btn-outline-gold px-3" disabled>
+                                <i class="fas fa-pen"></i>
+                            </button>@endif
                         </td>
                         <td class="text-center pe-4">
-                            @if(auth()->user()->role === 'admin')<button type="button" class="btn btn-sm btn-soft-danger px-3" data-xoa-loai="phongcach" data-xoa-id="{{ $item->id }}" data-xoa-ten="phong cách {{ $item->tenphongcach }}"><i class="fas fa-trash"></i></button>@endif
+                            @if(auth()->user()->role === 'admin')<button type="button" class="btn btn-sm btn-soft-danger px-3" data-xoa-loai="phongcach" data-xoa-id="{{ $item->id }}" data-xoa-ten="phong cách {{ $item->tenphongcach }}"><i class="fas fa-trash"></i></button>@else<button type="button" class="btn btn-sm btn-soft-danger px-3" disabled>id }}" data-xoa-ten="phong cách {{ $item->tenphongcach }}"><i class="fas fa-trash"></i></button>@endif
                         </td>
                     </tr>
                 @empty

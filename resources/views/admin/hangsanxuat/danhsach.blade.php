@@ -9,13 +9,19 @@
 <button type="button" class="btn btn-outline-gold px-4 py-2" data-bs-toggle="modal" data-bs-target="#importModal">
                     <i class="fas fa-file-import me-1"></i>Nhập file Excel
                 </button>
+@else
+<button type="button" class="btn btn-outline-gold px-4 py-2" disabled>
+                    <i class="fas fa-file-import me-1"></i>Nhập file Excel
+                </button>
 @endif
                 <a href="{{ route('admin.hangsanxuat.xuat') }}" class="btn btn-outline-gold px-4 py-2">
                     <i class="fas fa-file-export me-1"></i>Xuất Excel
                 </a>
                 @if(auth()->user()->role === 'admin')<a href="{{ route('admin.hangsanxuat.them') }}" class="btn btn-gold px-4 py-2">
                     <i class="fas fa-plus me-1"></i>Thêm mới
-                </a>@endif
+                </a>@else<button type="button" class="btn btn-gold px-4 py-2" disabled>
+                    <i class="fas fa-plus me-1"></i>Thêm mới
+                </button>@endif
             </div>
         </div>
 
@@ -79,10 +85,14 @@
                         <td class="text-center">
                             @if(auth()->user()->role === 'admin')<a href="{{ route('admin.hangsanxuat.sua', ['id' => $value->id]) }}" class="btn btn-sm btn-outline-gold px-3">
                                 <i class="fas fa-pen"></i>
-                            </a>@endif
+                            </a>@else<button type="button" class="btn btn-sm btn-outline-gold px-3" disabled>
+                                <i class="fas fa-pen"></i>
+                            </button>@endif
                         </td>
                         <td class="text-center">
                             @if(auth()->user()->role === 'admin')<button type="button" class="btn btn-sm btn-danger" data-xoa-loai="hangsanxuat" data-xoa-id="{{ $value->id }}" data-xoa-ten="hãng sản xuất {{ $value->tenhang }}">
+                                <i class="fas fa-trash"></i> Xóa
+                            </button>@else<button type="button" class="btn btn-sm btn-danger" disabled>id }}" data-xoa-ten="hãng sản xuất {{ $value->tenhang }}">
                                 <i class="fas fa-trash"></i> Xóa
                             </button>@endif
                         </td>

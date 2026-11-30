@@ -12,6 +12,10 @@
             <button type="button" class="btn btn-outline-gold px-4 py-2" data-bs-toggle="modal" data-bs-target="#importModal">
                 <i class="fas fa-file-import me-1"></i>Nhập file Excel
             </button>
+            @else
+            <button type="button" class="btn btn-outline-gold px-4 py-2" disabled>
+                <i class="fas fa-file-import me-1"></i>Nhập file Excel
+            </button>
             @endif
             <a href="{{ route('admin.nhacungcap.xuat') }}" class="btn btn-outline-gold px-4 py-2">
                 <i class="fas fa-file-export me-1"></i>Xuất Excel
@@ -20,6 +24,10 @@
             <a href="{{ route('admin.nhacungcap.them') }}" class="btn btn-gold px-4 py-2">
                 <i class="fas fa-plus me-1"></i>Thêm mới
             </a>
+            @else
+            <button type="button" class="btn btn-gold px-4 py-2" disabled>
+                <i class="fas fa-plus me-1"></i>Thêm mới
+            </button>
             @endif
             <a href="{{ route('admin.kho.danhsach') }}" class="btn btn-outline-gold px-4 py-2"><i class="fas fa-arrow-left me-1"></i>Quay lại kho hàng</a>
         </div>
@@ -79,6 +87,11 @@
                                         <i class="fas fa-pen"></i>
                                     </a>
                                     <button type="button" class="btn btn-sm btn-soft-danger px-3" data-xoa-loai="nhacungcap" data-xoa-id="{{ $value->id }}" data-xoa-ten="nhà cung cấp {{ $value->tennhacungcap }}">
+                                        <i class="fas fa-trash"></i>
+                                    </button>@else<button type="button" class="btn btn-sm btn-outline-gold px-3" disabled>
+                                        <i class="fas fa-pen"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-soft-danger px-3" disabled>
                                         <i class="fas fa-trash"></i>
                                     </button>@endif
                                 </td>
